@@ -1,18 +1,25 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Geist, JetBrains_Mono, Noto_Sans_Bengali } from 'next/font/google';
 import './globals.css';
+import { AppProviders } from '@/components/providers/AppProviders';
 import { AppShellWrapper } from '@/components/shell/AppShellWrapper';
 
-const inter = Inter({
+const geist = Geist({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-inter',
+  variable: '--font-geist',
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-jetbrains-mono',
+});
+
+const notoSansBengali = Noto_Sans_Bengali({
+  subsets: ['bengali', 'latin'],
+  display: 'swap',
+  variable: '--font-bengali',
 });
 
 export const metadata: Metadata = {
@@ -59,7 +66,7 @@ export default function RootLayout({
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web, Linux (Air-Gapped Kubernetes)',
     description: 'Tier-1 Anti-Money Laundering & Conformal Risk Control Operating System for Central Banks & Enterprise Financial Institutions. 84% noise reduction with provable coverage guarantees.',
-    softwareVersion: 'Platform v3.0 | C-STGB v3.2 Engine',
+    softwareVersion: 'Platform v3.5 | C-STGB v3.2 Engine',
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -73,17 +80,24 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`dark ${inter.variable} ${jetbrainsMono.variable} overflow-x-hidden w-full max-w-full`}>
+    <html
+      lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`dark ${geist.variable} ${jetbrainsMono.variable} ${notoSansBengali.variable} overflow-x-hidden w-full max-w-full`}
+    >
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-[#070B12] text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden w-full max-w-full">
-        <AppShellWrapper>
-          {children}
-        </AppShellWrapper>
+      <body className="min-h-screen bg-canvas text-fg font-sans antialiased selection:bg-accent/25 selection:text-fg overflow-x-hidden w-full max-w-full">
+        <AppProviders>
+          <AppShellWrapper>
+            {children}
+          </AppShellWrapper>
+        </AppProviders>
       </body>
     </html>
   );

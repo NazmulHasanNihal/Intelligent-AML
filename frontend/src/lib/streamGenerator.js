@@ -185,7 +185,7 @@ class TransactionStreamService {
         this.backendHealthy = true;
         this.reconnectAttempts = 0;
         // eslint-disable-next-line no-console
-        console.log('[RealWorldEngine] Connected to backend transaction stream via WebSocket (/ws/stream)');
+        
       };
 
       this.ws.onmessage = (event) => {

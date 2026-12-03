@@ -1,56 +1,71 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ShieldAlert,
-  Clock,
-  CheckCircle2,
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
+  Activity,
   AlertTriangle,
   ArrowUpRight,
-  TrendingUp,
-  Zap,
-  Play,
-  Pause,
-  Layers,
-  Search,
-  Activity,
-  FileText,
-  ExternalLink,
+  ChevronDown,
   ChevronRight,
-  HelpCircle,
-  Building,
-  DollarSign,
-  UserCheck,
+  Clock,
+  FileText,
   GitBranch,
   Lock,
   PlusCircle,
-  Send,
-  Eye,
-  SlidersHorizontal
+  ShieldAlert,
+  SlidersHorizontal,
+  TrendingUp,
 } from 'lucide-react';
-import { useBankingStore } from '@/lib/store';
-import { JURISDICTIONS, formatCurrencyByJurisdiction } from '@/lib/compliance/jurisdictions';
-import { PiiText } from '@/components/ui/PiiText';
-import { CommercialAlert } from '@/lib/data/commercialSeed';
+import { useAppStore } from '@/store/aml-store';
+import { JURISDICTIONS } from '@/lib/compliance/jurisdictions';
+import type { CommercialAlert } from '@/lib/data/commercialSeed';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  PageHeader,
+  PiiText,
+  RiskPill,
+} from '@/components/ui';
+
+const SYNTHETIC_HOURLY_VOLUME = [
+  { hour: '08:00', tier1: 118, tier2: 64 },
+  { hour: '10:00', tier1: 142, tier2: 78 },
+  { hour: '12:00', tier1: 165, tier2: 91 },
+  { hour: '14:00', tier1: 184, tier2: 102 },
+  { hour: '16:00', tier1: 158, tier2: 88 },
+  { hour: '18:00', tier1: 136, tier2: 71 },
+];
 
 export default function SurveillanceOverviewPage() {
   const router = useRouter();
   const {
     activeJurisdiction,
-    setFourEyesModalOpen,
+    baselineTier3Cleared,
     alerts,
-    cases,
     injectAlert,
-    freezeAccount,
-    addToast
-  } = useBankingStore();
+    setFourEyesModalOpen,
+    addToast,
+  } = useAppStore();
 
   const jur = JURISDICTIONS[activeJurisdiction];
 
-  // Active Sandbox State
-  const [testAmount, setTestAmount] = useState<number>(9450);
+  const [sandboxOpen, setSandboxOpen] = useState(false);
+  const [testAmount, setTestAmount] = useState<number>(48500);
   const [testRail, setTestRail] = useState<string>('SWIFT MT700 (LC)');
   const [testPriceDev, setTestPriceDev] = useState<number>(333.7);
   const [testBurst, setTestBurst] = useState<boolean>(true);
@@ -58,15 +73,43 @@ export default function SurveillanceOverviewPage() {
   const [isScoring, setIsScoring] = useState<boolean>(false);
   const [scoringResult, setScoringResult] = useState<any>(null);
 
+  const tier1Count = alerts.filter(
+    (a) => a.tierCode === 1 && a.status !== 'FALSE_POSITIVE_DISMISSED'
+  ).length;
+  const tier2Count = alerts.filter(
+    (a) => a.tierCode === 2 && a.status !== 'FALSE_POSITIVE_DISMISSED'
+  ).length;
+  const total24h = baselineTier3Cleared + tier1Count + tier2Count;
+  const stpRate = Number(((baselineTier3Cleared / total24h) * 100).toFixed(1));
+
+  const tierMixData = useMemo(
+    () => [
+      { name: 'Tier 1 Hold', value: tier1Count, color: '#EF4444' },
+      { name: 'Tier 2 Review', value: tier2Count, color: '#F59E0B' },
+      { name: 'Tier 3 Clear', value: Math.round(baselineTier3Cleared / 100), color: '#10B981' },
+    ],
+    [tier1Count, tier2Count, baselineTier3Cleared]
+  );
+
+  const urgentBreaches = useMemo(
+    () =>
+      alerts
+        .filter((a) => a.tierCode === 1 && a.status !== 'FALSE_POSITIVE_DISMISSED')
+        .slice(0, 3),
+    [alerts]
+  );
+
   const handleRunSandboxScore = async () => {
     setIsScoring(true);
     try {
-      const declaredUnitValuation = Number((9.8 * (1 + Math.max(0, testPriceDev) / 100)).toFixed(2));
+      const declaredUnitValuation = Number(
+        (9.8 * (1 + Math.max(0, testPriceDev) / 100)).toFixed(2)
+      );
       const res = await fetch('/api/v1/score', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount: Number(testAmount),
+          amount: Number(testAmount) || 1000,
           sourceAccount: 'BD22-EBLB-4829-1092-8823',
           targetAccount: 'AE-EBIL-4412-8819-3301',
           rail: testRail,
@@ -74,15 +117,15 @@ export default function SurveillanceOverviewPage() {
           crossBorder: testCountry !== 'United States',
           tbmlData: {
             declaredUnitValuation,
-            benchmarkValuation: 9.80,
-            hsCode: 'HS 5201.00'
-          }
-        })
+            benchmarkValuation: 9.8,
+            hsCode: 'HS 5201.00',
+          },
+        }),
       });
       const data = await res.json();
       setScoringResult(data);
-    } catch (err) {
-      console.error('Scoring error:', err);
+    } catch {
+      addToast('Scoring Unavailable', 'Could not reach local scoring route.', 'critical');
     } finally {
       setIsScoring(false);
     }
@@ -90,14 +133,13 @@ export default function SurveillanceOverviewPage() {
 
   const handleInjectSandboxAlert = () => {
     if (!scoringResult) {
-      addToast('Score Transaction First', 'Run risk scoring before injecting into live queue.', 'accent');
+      addToast('Score First', 'Run C-STGB scoring before injecting into queue.', 'info');
       return;
     }
-
     const newId = `ALT-99${Math.floor(6000 + Math.random() * 3000)}`;
     const newAlert: CommercialAlert = {
       id: newId,
-      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC',
+      timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC',
       account: 'BD22-EBLB-4829-1092-8823',
       entityName: 'Meghna Industrial & Agro Processing Ltd',
       amount: Number(testAmount),
@@ -108,7 +150,12 @@ export default function SurveillanceOverviewPage() {
       counterpartyName: 'Gulf Star Commodities FZE',
       counterpartyBic: 'EBILAEAD',
       counterpartyCountry: testCountry,
-      tier: scoringResult.tierCode === 1 ? 'Tier 1 Hold' : scoringResult.tierCode === 2 ? 'Tier 2 Review' : 'Tier 3 Clear',
+      tier:
+        scoringResult.tierCode === 1
+          ? 'Tier 1 Hold'
+          : scoringResult.tierCode === 2
+            ? 'Tier 2 Review'
+            : 'Tier 3 Clear',
       tierCode: scoringResult.tierCode,
       riskScore: scoringResult.rawProbability,
       status: 'PENDING_TRIAGE',
@@ -119,434 +166,407 @@ export default function SurveillanceOverviewPage() {
       slaMinutesLeft: scoringResult.tierCode === 1 ? 55 : 180,
       flowConservationRatio: scoringResult.invariants.phiFlow,
       velocityBurstScore: scoringResult.invariants.lambdaU,
-      whyFlagged: `Real-time risk score (${scoringResult.rawProbability}) placed in ${scoringResult.conformalSet} with ${testPriceDev}% price divergence.`
+      whyFlagged: `C-STGB sandbox score (${scoringResult.rawProbability}) assigned ${scoringResult.conformalSet} with ${testPriceDev}% customs divergence.`,
     };
-
     injectAlert(newAlert);
   };
 
-  // Tactical Counts
-  const total24h = 148312;
-  const tier1Count = alerts.filter(a => a.tierCode === 1 && a.status !== 'FALSE_POSITIVE_DISMISSED').length;
-  const tier2Count = alerts.filter(a => a.tierCode === 2 && a.status !== 'FALSE_POSITIVE_DISMISSED').length;
-  const tier3Count = total24h - tier1Count - tier2Count;
-  const stpRate = Number(((tier3Count / total24h) * 100).toFixed(1));
-
-  // Urgent High-Risk Breaches
-  const urgentBreaches = alerts.filter(a => a.tierCode === 1).slice(0, 3);
-
   return (
-    <div className="p-4 sm:p-5 lg:p-6 max-w-[1700px] mx-auto space-y-5 sm:space-y-6">
-      {/* Concise Operations Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-semibold text-slate-100">Surveillance Overview</h1>
-          <p className="text-xs font-mono text-slate-400">
-            {jur.name} · {jur.statutoryAct} · Cash CTR {jur.currencySymbol}{jur.ctrThresholdNative.toLocaleString()} {jur.currency}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs font-mono">
-          <Link
-            href="/triage"
-            className="px-3 py-1.5 rounded-md bg-[#0D121A] hover:bg-[#141C27] border border-[#1E2734] text-slate-200 transition-colors"
-          >
-            Open Triage Queue
-          </Link>
-          <Link
-            href="/sar"
-            className="px-3 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold transition-colors"
-          >
-            New STR / SAR
-          </Link>
-        </div>
-      </div>
-
-      {/* 4-Card Tactical KPI Ribbon — All Cards Clickable to Filtered Triage */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: 24h Monitored Volume */}
-        <Link
-          href="/triage?tier=all"
-          className="p-5 bg-[#0F172A] border border-[#1E293B] hover:border-emerald-500/40 rounded-xl transition-all h-full flex flex-col justify-between group cursor-pointer block"
-        >
-          <div>
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-semibold tracking-wide uppercase font-sans">24h Monitored Volume</span>
-              <TrendingUp className="w-4 h-4 text-emerald-400 group-hover:translate-x-0.5 transition-transform" />
-            </div>
-            <div className="text-2xl font-bold font-mono text-slate-100 tabular-nums">
-              {total24h.toLocaleString()}
-            </div>
-            <div className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
-              <span className="text-emerald-400 font-mono font-bold">STP Rate: {stpRate}%</span>
-              <span>straight-through clear</span>
-            </div>
-          </div>
-          <div className="pt-3 border-t border-[#1E293B] mt-4 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Filter All Transactions</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-emerald-400 transition-colors" />
-          </div>
-        </Link>
-
-        {/* Card 2: Tier 1 Quarantined Holds */}
-        <Link
-          href="/triage?tier=tier1"
-          className="p-5 bg-[#0F172A] border border-[#1E293B] hover:border-rose-500/40 rounded-xl transition-all h-full flex flex-col justify-between group cursor-pointer block"
-        >
-          <div>
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-semibold tracking-wide uppercase font-sans">Tier 1 Administrative Hold</span>
-              <ShieldAlert className="w-4 h-4 text-rose-500 group-hover:scale-110 transition-transform" />
-            </div>
-            <div className="text-2xl font-bold font-mono text-rose-400 tabular-nums">
-              {tier1Count.toLocaleString()}
-            </div>
-            <div className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
-              <span className="text-rose-400 font-mono font-bold">Risk Set: Γ = &#123;1&#125;</span>
-              <span>Auto-Quarantined</span>
-            </div>
-          </div>
-          <div className="pt-3 border-t border-[#1E293B] mt-4 flex items-center justify-between text-[11px] text-slate-400">
-            <span className="text-rose-300">View Tier 1 Queue</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-rose-400 transition-colors" />
-          </div>
-        </Link>
-
-        {/* Card 3: Tier 2 Officer Review */}
-        <Link
-          href="/triage?tier=tier2"
-          className="p-5 bg-[#0F172A] border border-[#1E293B] hover:border-amber-500/40 rounded-xl transition-all h-full flex flex-col justify-between group cursor-pointer block"
-        >
-          <div>
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-semibold tracking-wide uppercase font-sans">Tier 2 Officer Review</span>
-              <AlertTriangle className="w-4 h-4 text-amber-500 group-hover:scale-110 transition-transform" />
-            </div>
-            <div className="text-2xl font-bold font-mono text-amber-400 tabular-nums">
-              {tier2Count.toLocaleString()}
-            </div>
-            <div className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
-              <span className="text-amber-400 font-mono font-bold">Ambiguous: Γ = &#123;0, 1&#125;</span>
-              <span>Manual triage</span>
-            </div>
-          </div>
-          <div className="pt-3 border-t border-[#1E293B] mt-4 flex items-center justify-between text-[11px] text-slate-400">
-            <span className="text-amber-300">View Tier 2 Queue</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-amber-400 transition-colors" />
-          </div>
-        </Link>
-
-        {/* Card 4: Clearing Latency SLA */}
-        <div className="p-5 bg-[#0F172A] border border-[#1E293B] rounded-xl h-full flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-semibold tracking-wide uppercase font-sans">Clearing Decision SLA</span>
-              <Clock className="w-4 h-4 text-emerald-400" />
-            </div>
-            <div className="text-2xl font-bold font-mono text-slate-100 tabular-nums">
-              0.45 ms
-            </div>
-            <div className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
-              <span className="text-emerald-400 font-mono font-bold">P99: 0.82 ms</span>
-              <span>Ultra-low sub-millisecond</span>
-            </div>
-          </div>
-          <div className="pt-3 border-t border-[#1E293B] mt-4 flex items-center justify-between text-[11px] text-slate-400 font-mono">
-            <span>Peak: 500 tx/sec</span>
-            <span className="text-emerald-400 font-bold">100% IN BOUNDS</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Grid: Urgent Action Queue & Team SLA Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Urgent Action Queue (7 Cols) */}
-        <div className="lg:col-span-7 bg-[#0F172A] border border-[#1E293B] rounded-xl p-5 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-[#1E293B]">
-            <div>
-              <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2 font-sans">
-                <ShieldAlert className="w-4 h-4 text-rose-500" />
-                Urgent High-Risk Interdiction Queue
-              </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Priority Tier 1 breaches requiring statutory hold enforcement, case escalation, or SAR filing.
-              </p>
-            </div>
-            <Link
-              href="/triage"
-              className="text-xs font-mono text-emerald-400 hover:text-emerald-300 flex items-center gap-1"
-            >
-              <span>View All ({alerts.length.toLocaleString()})</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
+      <PageHeader
+        title="Executive Surveillance Overview"
+        subtitle={`${jur.name} · ${jur.statutoryAct} · Cash CTR ${jur.currencySymbol}${jur.ctrThresholdNative.toLocaleString()} ${jur.currency}`}
+        actions={
+          <>
+            <Link href="/triage">
+              <Button variant="secondary" size="sm">
+                Open Triage Queue
+              </Button>
             </Link>
+            <Link href="/sar">
+              <Button variant="primary" size="sm">
+                New STR / SAR
+              </Button>
+            </Link>
+          </>
+        }
+      />
+
+      {/* 4 Equal-Height KPI Cards (Deep-link via nuqs) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <Link
+          href="/triage?tier=ALL"
+          className="rounded-xl bg-panel border border-line hover:border-accent/50 p-4 flex flex-col justify-between gap-2 transition-colors"
+        >
+          <div className="flex items-center justify-between text-xs text-muted">
+            <span className="font-medium">24h Monitored Volume</span>
+            <TrendingUp className="w-4 h-4 text-accent" strokeWidth={1.5} />
           </div>
+          <div className="text-2xl font-mono font-semibold text-fg tabular-aml">
+            {total24h.toLocaleString()}
+          </div>
+          <div className="flex items-center justify-between text-xs text-muted pt-2 border-t border-line">
+            <span className="font-mono text-tier-3 tabular-aml">STP: {stpRate}%</span>
+            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+          </div>
+        </Link>
 
-          <div className="space-y-3">
-            {urgentBreaches.map((alert) => (
-              <div
-                key={alert.id}
-                className="p-3.5 bg-[#0B0F17] rounded-xl border border-[#1E293B] hover:border-[#334155] transition-all space-y-2.5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                      {alert.tier}
-                    </span>
-                    <span className="font-mono text-xs font-bold text-slate-200">{alert.id}</span>
-                    <span className="text-slate-400 text-xs truncate max-w-[200px] sm:max-w-[280px]">
-                      {alert.entityName}
-                    </span>
-                  </div>
+        <Link
+          href="/triage?tier=T1"
+          className="rounded-xl bg-panel border border-line border-l-2 border-l-tier-1 hover:border-tier-1/60 p-4 flex flex-col justify-between gap-2 transition-colors"
+        >
+          <div className="flex items-center justify-between text-xs text-muted">
+            <span className="font-medium">Tier 1 Hold Queue</span>
+            <ShieldAlert className="w-4 h-4 text-tier-1" strokeWidth={1.5} />
+          </div>
+          <div className="text-2xl font-mono font-semibold text-tier-1 tabular-aml">
+            {tier1Count.toLocaleString()}
+          </div>
+          <div className="flex items-center justify-between text-xs text-muted pt-2 border-t border-line">
+            <span className="font-mono">Γ = {'{1}'} Auto-Hold</span>
+            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+          </div>
+        </Link>
 
-                  <div className="text-right">
-                    <span className="font-mono text-xs font-bold text-rose-400 block tabular-nums">
-                      ${alert.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD
-                    </span>
-                    <span className="text-[10px] font-mono text-slate-500 block">
-                      ৳{alert.amountBdt.toLocaleString()} BDT
-                    </span>
-                  </div>
-                </div>
+        <Link
+          href="/triage?tier=T2"
+          className="rounded-xl bg-panel border border-line border-l-2 border-l-tier-2 hover:border-tier-2/60 p-4 flex flex-col justify-between gap-2 transition-colors"
+        >
+          <div className="flex items-center justify-between text-xs text-muted">
+            <span className="font-medium">Tier 2 Officer Queue</span>
+            <AlertTriangle className="w-4 h-4 text-tier-2" strokeWidth={1.5} />
+          </div>
+          <div className="text-2xl font-mono font-semibold text-tier-2 tabular-aml">
+            {tier2Count.toLocaleString()}
+          </div>
+          <div className="flex items-center justify-between text-xs text-muted pt-2 border-t border-line">
+            <span className="font-mono">Γ = {'{0, 1}'} Review</span>
+            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+          </div>
+        </Link>
 
-                <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                  {alert.whyFlagged}
-                </p>
+        <div className="rounded-xl bg-panel border border-line p-4 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between text-xs text-muted">
+            <span className="font-medium">Clearing Latency SLA</span>
+            <Clock className="w-4 h-4 text-accent" strokeWidth={1.5} />
+          </div>
+          <div className="text-2xl font-mono font-semibold text-fg tabular-aml">0.45 ms</div>
+          <div className="flex items-center justify-between text-xs text-muted pt-2 border-t border-line font-mono tabular-aml">
+            <span>P99: 0.82 ms</span>
+            <span className="text-tier-3 font-semibold">100% IN BOUNDS</span>
+          </div>
+        </div>
+      </div>
 
-                {/* Inline Action Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1E293B] text-xs font-mono">
-                  <div className="flex items-center gap-2">
-                    <span className="text-slate-400">Account:</span>
-                    <PiiText value={alert.account} type="account" className="text-slate-300 font-bold" />
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => router.push(`/triage?alertId=${alert.id}&inspect=true`)}
-                      className="px-2.5 py-1 rounded bg-[#1E293B] hover:bg-[#334155] text-slate-200 transition-colors cursor-pointer text-[11px]"
-                    >
-                      Inspect Wire
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => router.push(`/graph?node=${encodeURIComponent(alert.account)}`)}
-                      className="px-2.5 py-1 rounded bg-purple-950/40 hover:bg-purple-900/60 text-purple-300 border border-purple-800/40 transition-colors cursor-pointer text-[11px] flex items-center gap-1"
-                    >
-                      <GitBranch className="w-3 h-3" />
-                      <span>Graph</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => router.push(`/sar?caseId=${alert.caseId || 'CASE-2026-0881'}`)}
-                      className="px-2.5 py-1 rounded bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-800/40 transition-colors cursor-pointer text-[11px] flex items-center gap-1"
-                    >
-                      <FileText className="w-3 h-3" />
-                      <span>Draft SAR</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFourEyesModalOpen(true, {
-                          actionType: 'ACCOUNT_FREEZE',
-                          actionTitle: `Emergency Administrative Freeze: ${alert.account}`,
-                          targetId: alert.account,
-                          details: `Statutory hold requested under ${jur.statutoryAct}. Entity: ${alert.entityName}. Amount: $${alert.amount.toLocaleString()}.`
-                        });
-                      }}
-                      className="px-2.5 py-1 rounded bg-rose-950/50 hover:bg-rose-900/70 text-rose-300 border border-rose-800/50 transition-colors cursor-pointer text-[11px] flex items-center gap-1"
-                    >
-                      <Lock className="w-3 h-3" />
-                      <span>Freeze (4-Eyes)</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
+      {/* Charts Row: Alert Volume & Tier Mix Donut + SLA Gauge */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-7 rounded-xl bg-panel border border-line p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-fg">Hourly Alert Volume</h2>
+              <p className="text-xs text-muted">Synthetic multi-rail replay telemetry</p>
+            </div>
+            <Badge variant="neutral">Synthetic Data</Badge>
+          </div>
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={SYNTHETIC_HOURLY_VOLUME} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
+                <XAxis dataKey="hour" stroke="#94A3B8" tick={{ fontSize: 12 }} />
+                <YAxis stroke="#94A3B8" tick={{ fontSize: 12 }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'var(--theme-panel)',
+                    borderColor: 'var(--theme-line)',
+                    borderRadius: 8,
+                    fontSize: 12,
+                  }}
+                />
+                <Area type="monotone" dataKey="tier1" name="Tier 1 Hold" stroke="#EF4444" fill="#EF4444" fillOpacity={0.18} />
+                <Area type="monotone" dataKey="tier2" name="Tier 2 Review" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.15} />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Right: Team Workload & SLA Operations Panel (5 Cols) */}
-        <div className="lg:col-span-5 bg-[#0F172A] border border-[#1E293B] rounded-xl p-5 space-y-4 flex flex-col justify-between">
+        <div className="lg:col-span-5 rounded-xl bg-panel border border-line p-4 flex flex-col justify-between gap-3">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-[#1E293B]">
-              <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2 font-sans">
-                <UserCheck className="w-4 h-4 text-emerald-400" />
-                SIU Team Workload & Operational SLA
-              </h2>
-              <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                ACTIVE SHIFT
-              </span>
-            </div>
+            <h2 className="text-sm font-semibold text-fg">Conformal Tier Mix &amp; SLA Compliance</h2>
+            <p className="text-xs text-muted">Empirical Missed-Illicit Rate (FNR): 0.76% (α = 0.01)</p>
+          </div>
 
-            <div className="space-y-3 pt-3">
-              {[
-                { name: 'Amina Rahman, CFE', role: 'Lead Investigator', activeCases: 4, openAlerts: 18, ahtMin: 14.2, status: 'NORMAL' },
-                { name: 'Tanvir Ahmed', role: 'Senior Triage Analyst', activeCases: 3, openAlerts: 24, ahtMin: 18.5, status: 'ELEVATED' },
-                { name: 'Nadia Hossain', role: 'Trade Compliance Specialist', activeCases: 1, openAlerts: 42, ahtMin: 9.4, status: 'NORMAL' },
-                { name: 'Unassigned Escalation Pool', role: 'System Queue', activeCases: 2, openAlerts: 112, ahtMin: 0, status: 'PENDING_DISPATCH' }
-              ].map((member, idx) => (
-                <div key={idx} className="p-3 bg-[#0B0F17] rounded-lg border border-[#1E293B] text-xs">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="font-semibold text-slate-200">{member.name}</span>
-                    <span className="text-[10px] font-mono text-slate-400">{member.role}</span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 text-[11px] font-mono pt-1 text-slate-400">
-                    <div>Alerts: <strong className="text-slate-200 tabular-nums">{member.openAlerts}</strong></div>
-                    <div>Cases: <strong className="text-amber-400 tabular-nums">{member.activeCases}</strong></div>
-                    <div>AHT: <strong className="text-emerald-400 tabular-nums">{member.ahtMin ? `${member.ahtMin}m` : 'Queue'}</strong></div>
-                  </div>
+          <div className="h-40 w-full flex items-center">
+            <div className="w-[55%] h-full" aria-hidden="true" inert>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={tierMixData}
+                    dataKey="value"
+                    innerRadius={38}
+                    outerRadius={58}
+                    paddingAngle={3}
+                    isAnimationActive={false}
+                  >
+                    {tierMixData.map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'var(--theme-panel)',
+                      borderColor: 'var(--theme-line)',
+                      borderRadius: 8,
+                      fontSize: 12,
+                    }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="flex-1 space-y-2 text-xs font-mono">
+              {tierMixData.map((item) => (
+                <div key={item.name} className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 text-muted">
+                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
+                    {item.name}
+                  </span>
+                  <span className="font-semibold text-fg tabular-aml">
+                    {item.name === 'Tier 3 Clear'
+                      ? baselineTier3Cleared.toLocaleString()
+                      : item.value.toLocaleString()}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="pt-3 border-t border-[#1E293B] text-xs text-slate-400 space-y-1 font-mono">
-            <div className="flex justify-between">
-              <span>Alert-to-Case Conversion Rate:</span>
-              <strong className="text-slate-200">1.84%</strong>
+          <div className="space-y-1.5 pt-2 border-t border-line">
+            <div className="flex items-center justify-between text-xs font-mono">
+              <span className="text-muted">SLA Triage Adherence</span>
+              <span className="text-tier-3 font-semibold tabular-aml">98.4% On-Time</span>
             </div>
-            <div className="flex justify-between">
-              <span>Case-to-SAR Filing Ratio:</span>
-              <strong className="text-emerald-400">82.5%</strong>
+            <div className="h-2 w-full rounded-full bg-surface overflow-hidden">
+              <div className="h-full bg-tier-3 rounded-full" style={{ width: '98.4%' }} />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Real-Time Risk Scoring Sandbox (Active Production Simulator) */}
-      <div className="p-5 bg-[#0F172A] border border-[#1E293B] rounded-xl space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#1E293B]">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2 font-sans">
-              <SlidersHorizontal className="w-4 h-4 text-emerald-400" />
-              Real-Time Risk Scoring Sandbox
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Simulate transaction parameter variations to test real-time calibrated risk sets, velocity spikes, and inject alerts into live queue.
-            </p>
-          </div>
-
+      {/* Urgent Action Feed */}
+      <div className="rounded-xl bg-panel border border-line p-4 space-y-3">
+        <div className="flex items-center justify-between pb-2 border-b border-line">
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleRunSandboxScore}
-              disabled={isScoring}
-              className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-slate-950 font-bold text-xs uppercase tracking-wide rounded-lg transition-all cursor-pointer font-mono"
-            >
-              {isScoring ? 'Computing Risk...' : 'Run Scoring Engine'}
-            </button>
-            <button
-              type="button"
-              onClick={handleInjectSandboxAlert}
-              disabled={!scoringResult}
-              className="px-3.5 py-1.5 bg-purple-900/60 hover:bg-purple-800 disabled:opacity-40 text-purple-200 font-bold text-xs uppercase tracking-wide rounded-lg border border-purple-700/50 transition-all cursor-pointer font-mono flex items-center gap-1.5"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>+ Inject Alert Into Live Queue</span>
-            </button>
+            <ShieldAlert className="w-4 h-4 text-tier-1" strokeWidth={1.5} />
+            <h2 className="text-sm font-semibold text-fg">Urgent Tier 1 Interdiction Feed</h2>
           </div>
+          <Link
+            href="/triage"
+            className="text-xs font-mono text-accent hover:underline inline-flex items-center min-h-[28px] px-1 gap-1"
+          >
+            <span>View All ({alerts.length.toLocaleString()})</span>
+            <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+          </Link>
         </div>
 
-        {/* Input Parameters Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs font-mono">
-          <div>
-            <label className="text-slate-400 block mb-1">TRANSACTION AMOUNT (USD)</label>
-            <input
-              type="number"
-              value={testAmount}
-              onChange={(e) => setTestAmount(Number(e.target.value))}
-              className="w-full px-3 py-1.5 rounded bg-[#0B0F17] border border-[#334155] text-slate-100 font-bold"
-            />
-            <span className="text-[10px] text-slate-500 mt-1 block">
-              ≈ ৳{(testAmount * jur.usdFxRate).toLocaleString()} BDT
-            </span>
-          </div>
+        {urgentBreaches.length === 0 ? (
+          <EmptyState title="No Urgent Breaches" description="All Tier 1 alerts cleared." />
+        ) : (
+          <div className="space-y-2.5">
+            {urgentBreaches.map((alert) => (
+              <div
+                key={alert.id}
+                className="rounded-lg bg-surface border border-line p-3.5 space-y-2"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <RiskPill tier="tier-1" label={alert.tier} />
+                    <span className="font-mono text-xs font-semibold text-fg tabular-aml">
+                      {alert.id}
+                    </span>
+                    <span className="text-xs font-medium text-fg">{alert.entityName}</span>
+                  </div>
+                  <div className="text-right font-mono tabular-aml">
+                    <span className="text-xs font-semibold text-tier-1 block">
+                      ${alert.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD
+                    </span>
+                    <span className="text-xs text-muted">
+                      ৳{alert.amountBdt.toLocaleString()} BDT
+                    </span>
+                  </div>
+                </div>
 
-          <div>
-            <label className="text-slate-400 block mb-1">PAYMENT RAIL / PROTOCOL</label>
-            <select
-              value={testRail}
-              onChange={(e) => setTestRail(e.target.value)}
-              className="w-full px-3 py-1.5 rounded bg-[#0B0F17] border border-[#334155] text-slate-100 cursor-pointer"
-            >
-              <option value="SWIFT MT700 (LC)">SWIFT MT700 (Trade LC)</option>
-              <option value="SWIFT MT103">SWIFT MT103 (Cross-Border Wire)</option>
-              <option value="ISO 20022 pacs.008">ISO 20022 pacs.008</option>
-              <option value="RTGS / BEFTN">Domestic RTGS / BEFTN</option>
-              <option value="bKash/Nagad MFS">MFS Agent Clearing Hub</option>
-            </select>
-          </div>
+                <p className="text-xs text-muted">{alert.whyFlagged}</p>
 
-          <div>
-            <label className="text-slate-400 block mb-1">CUSTOMS PRICE DIVERGENCE</label>
-            <input
-              type="number"
-              value={testPriceDev}
-              onChange={(e) => setTestPriceDev(Number(e.target.value))}
-              className="w-full px-3 py-1.5 rounded bg-[#0B0F17] border border-[#334155] text-slate-100 font-bold"
-            />
-            <span className="text-[10px] text-slate-500 mt-1 block">
-              Benchmark vs Declared Unit Price
-            </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line text-xs">
+                  <PiiText value={alert.account} type="account" />
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon={GitBranch}
+                      onClick={() => router.push(`/graph?node=${encodeURIComponent(alert.account)}`)}
+                    >
+                      Graph
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon={FileText}
+                      onClick={() => router.push(`/sar?caseId=${alert.caseId || 'CASE-2026-0881'}`)}
+                    >
+                      Draft SAR
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      icon={Lock}
+                      onClick={() =>
+                        setFourEyesModalOpen(true, {
+                          actionType: 'ACCOUNT_FREEZE',
+                          actionTitle: `Emergency Freeze: ${alert.account}`,
+                          targetId: alert.account,
+                        })
+                      }
+                    >
+                      Freeze (4-Eyes)
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
+        )}
+      </div>
 
-          <div>
-            <label className="text-slate-400 block mb-1">HIGH-VELOCITY BURST</label>
-            <select
-              value={testBurst ? 'true' : 'false'}
-              onChange={(e) => setTestBurst(e.target.value === 'true')}
-              className="w-full px-3 py-1.5 rounded bg-[#0B0F17] border border-[#334155] text-slate-100 cursor-pointer"
-            >
-              <option value="true">Active (&gt;5 events / 10m)</option>
-              <option value="false">Normal (&le; 1 event / hr)</option>
-            </select>
-          </div>
+      {/* Collapsible C-STGB Mathematical Scoring Sandbox */}
+      <div className="rounded-xl bg-panel border border-line overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setSandboxOpen(!sandboxOpen)}
+          aria-expanded={sandboxOpen}
+          className="w-full px-4 py-3 bg-surface border-b border-line flex items-center justify-between text-xs cursor-pointer"
+        >
+          <span className="flex items-center gap-2 font-semibold text-fg">
+            <SlidersHorizontal className="w-4 h-4 text-accent" strokeWidth={1.5} />
+            C-STGB Mathematical Scoring Sandbox (P_illicit, α_u, λ_u(t), Φ_flow, Γ(u))
+          </span>
+          <ChevronDown
+            className={`w-4 h-4 text-muted transition-transform ${sandboxOpen ? 'rotate-180' : ''}`}
+            strokeWidth={1.5}
+          />
+        </button>
 
-          <div>
-            <label className="text-slate-400 block mb-1">COUNTERPARTY COUNTRY</label>
-            <select
-              value={testCountry}
-              onChange={(e) => setTestCountry(e.target.value)}
-              className="w-full px-3 py-1.5 rounded bg-[#0B0F17] border border-[#334155] text-slate-100 cursor-pointer"
-            >
-              <option value="United Arab Emirates (JAFZA)">UAE (JAFZA Free Zone)</option>
-              <option value="Singapore">Singapore (Port Transit)</option>
-              <option value="Switzerland">Switzerland (Industrial)</option>
-              <option value="United States">United States (Domestic)</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Live Scoring Result Banner */}
-        {scoringResult && (
-          <div className="p-4 rounded-xl bg-[#0B0F17] border border-[#1E293B] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
-            <div>
-              <span className="text-slate-400 block mb-1">CALIBRATED DECISION TIER</span>
-              <span className={`text-sm font-bold block ${scoringResult.tierCode === 1 ? 'text-rose-400' : scoringResult.tierCode === 2 ? 'text-amber-400' : 'text-emerald-400'}`}>
-                {scoringResult.tierLabel} ({scoringResult.conformalSet})
-              </span>
+        {sandboxOpen && (
+          <div className="p-4 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs font-mono">
+              <div>
+                <label className="text-muted block mb-1">Amount (USD)</label>
+                <input
+                  type="number"
+                  value={testAmount}
+                  onChange={(e) => setTestAmount(Number(e.target.value))}
+                  className="h-9 w-full rounded-lg bg-surface border border-line px-3 text-fg tabular-aml"
+                />
+              </div>
+              <div>
+                <label className="text-muted block mb-1">Rail</label>
+                <select
+                  value={testRail}
+                  onChange={(e) => setTestRail(e.target.value)}
+                  className="h-9 w-full rounded-lg bg-surface border border-line px-2.5 text-fg"
+                >
+                  <option value="SWIFT MT700 (LC)">SWIFT MT700 (LC)</option>
+                  <option value="SWIFT MT103">SWIFT MT103</option>
+                  <option value="ISO 20022 pacs.008">ISO 20022 pacs.008</option>
+                  <option value="bKash/Nagad MFS">bKash / Nagad MFS</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-muted block mb-1">TBML Divergence (%)</label>
+                <input
+                  type="number"
+                  value={testPriceDev}
+                  onChange={(e) => setTestPriceDev(Number(e.target.value))}
+                  className="h-9 w-full rounded-lg bg-surface border border-line px-3 text-fg tabular-aml"
+                />
+              </div>
+              <div>
+                <label className="text-muted block mb-1">Hawkes Burst</label>
+                <select
+                  value={testBurst ? 'true' : 'false'}
+                  onChange={(e) => setTestBurst(e.target.value === 'true')}
+                  className="h-9 w-full rounded-lg bg-surface border border-line px-2.5 text-fg"
+                >
+                  <option value="true">Active Burst (&gt;5/10m)</option>
+                  <option value="false">Normal Cadence</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-muted block mb-1">Corridor</label>
+                <select
+                  value={testCountry}
+                  onChange={(e) => setTestCountry(e.target.value)}
+                  className="h-9 w-full rounded-lg bg-surface border border-line px-2.5 text-fg"
+                >
+                  <option value="United Arab Emirates (JAFZA)">UAE (JAFZA)</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="United States">United States</option>
+                </select>
+              </div>
             </div>
 
-            <div>
-              <span className="text-slate-400 block mb-1">RAW MODEL PROBABILITY</span>
-              <span className="text-sm font-bold text-slate-100 block tabular-nums">
-                p&#770; = {scoringResult.rawProbability}
-              </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="primary"
+                size="sm"
+                icon={Activity}
+                loading={isScoring}
+                onClick={handleRunSandboxScore}
+              >
+                Compute C-STGB Score
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={PlusCircle}
+                disabled={!scoringResult}
+                onClick={handleInjectSandboxAlert}
+              >
+                + Inject into Live Queue
+              </Button>
             </div>
 
-            <div>
-              <span className="text-slate-400 block mb-1">VELOCITY BURST SCORE</span>
-              <span className="text-sm font-bold text-amber-400 block tabular-nums">
-                &lambda;<sub>u</sub> = {scoringResult.invariants.lambdaU}
-              </span>
-            </div>
-
-            <div>
-              <span className="text-slate-400 block mb-1">FLOW CONSERVATION RATIO</span>
-              <span className="text-sm font-bold text-emerald-400 block tabular-nums">
-                &Phi;<sub>flow</sub> = {scoringResult.invariants.phiFlow}
-              </span>
-            </div>
+            {scoringResult && (
+              <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 rounded-xl bg-surface border border-line p-3 text-xs font-mono tabular-aml">
+                <div>
+                  <span className="text-muted block">P_illicit</span>
+                  <span className="text-fg font-semibold">{scoringResult.rawProbability}</span>
+                </div>
+                <div>
+                  <span className="text-muted block">α_u (Nominal)</span>
+                  <span className="text-fg font-semibold">
+                    {scoringResult.calibration?.alphaIllicit ?? 0.01}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted block">λ_u(t)</span>
+                  <span className="text-tier-2 font-semibold">
+                    {scoringResult.invariants?.lambdaU}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted block">Φ_flow</span>
+                  <span className="text-accent font-semibold">
+                    {scoringResult.invariants?.phiFlow}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted block">Γ(u)</span>
+                  <span className="text-fg font-semibold">
+                    {scoringResult.conformalSet} ({scoringResult.tierLabel})
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

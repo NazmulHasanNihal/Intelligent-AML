@@ -162,7 +162,7 @@ export const ConformalTriageConsole = () => {
                         inbox.map((alert) => (
                   <div
                     key={alert.id}
-                    className="p-3 rounded-lg bg-[#0B0E17] border border-white/[0.06] flex items-center justify-between gap-3 text-xs font-mono hover:border-white/[0.12] transition-colors"
+                    className="p-3 rounded-lg bg-panel border border-white/[0.06] flex items-center justify-between gap-3 text-xs font-mono hover:border-white/[0.12] transition-colors"
                   >
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">

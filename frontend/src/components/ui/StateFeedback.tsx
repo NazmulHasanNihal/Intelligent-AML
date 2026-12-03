@@ -22,18 +22,18 @@ export function EmptyState({
     <div
       role="status"
       aria-live="polite"
-      className="p-8 sm:p-12 text-center rounded-xl bg-[#0F172A]/40 border border-[#1E293B] flex flex-col items-center justify-center my-4"
+      className="p-8 sm:p-12 text-center rounded-xl bg-panel border border-line flex flex-col items-center justify-center my-4"
     >
-      <div className="w-12 h-12 rounded-xl bg-[#1E293B] text-slate-400 flex items-center justify-center mb-3">
+      <div className="w-12 h-12 rounded-xl bg-surface text-muted flex items-center justify-center mb-3">
         <Icon className="w-6 h-6" />
       </div>
-      <h4 className="text-sm font-bold text-slate-200 mb-1">{title}</h4>
-      <p className="text-xs text-slate-400 max-w-md font-sans mb-4">{description}</p>
+      <h4 className="text-sm font-bold text-fg mb-1">{title}</h4>
+      <p className="text-xs text-muted max-w-md font-sans mb-4">{description}</p>
       {actionLabel && onAction && (
         <button
           type="button"
           onClick={onAction}
-          className="px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-[#1E293B] hover:bg-[#334155] text-emerald-400 border border-emerald-500/30 transition-all cursor-pointer"
+          className="px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-surface hover:bg-panel-raised text-accent border border-accent/30 transition-all cursor-pointer"
         >
           {actionLabel}
         </button>
@@ -51,7 +51,7 @@ export function LoadingState({ message = 'Loading institutional telemetry...' }:
     <div
       role="status"
       aria-live="polite"
-      className="p-8 sm:p-12 text-center rounded-xl bg-[#0F172A]/40 border border-[#1E293B] flex flex-col items-center justify-center my-4 animate-pulse"
+      className="p-8 sm:p-12 text-center rounded-xl bg-panel border border-line flex flex-col items-center justify-center my-4 animate-pulse"
     >
       <div className="w-10 h-10 rounded-full border-2 border-emerald-500/30 border-t-emerald-400 animate-spin mb-3" />
       <span className="text-xs font-mono text-slate-300 font-semibold">{message}</span>
@@ -82,7 +82,7 @@ export function ErrorState({
         <AlertTriangle className="w-5 h-5" />
       </div>
       <h4 className="text-sm font-bold text-rose-300 mb-1">{title}</h4>
-      <p className="text-xs text-slate-400 max-w-lg font-mono bg-[#0B0F17] p-2.5 rounded-lg border border-[#1E293B] my-2 text-left break-all">
+      <p className="text-xs text-muted max-w-lg font-mono bg-surface p-2.5 rounded-lg border border-line my-2 text-left break-all">
         {errMsg}
       </p>
       {onRetry && (

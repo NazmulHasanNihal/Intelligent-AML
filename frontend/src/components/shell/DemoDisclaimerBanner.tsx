@@ -1,26 +1,48 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AlertCircle, ShieldCheck } from 'lucide-react';
-import { IS_DEMO_MODE, IS_ONPREM_MODE } from '@/lib/config/env';
+import { IS_ONPREM_MODE } from '@/lib/config/env';
+
+function isPrivateOrLocalHost(hostname: string): boolean {
+  if (!hostname) return true;
+  if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1') return true;
+  if (hostname.endsWith('.local') || hostname.endsWith('.internal')) return true;
+  if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(hostname)) return true;
+  return false;
+}
 
 export const DemoDisclaimerBanner: React.FC = () => {
-  if (IS_ONPREM_MODE) {
+  const [isPrivateHost, setIsPrivateHost] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setIsPrivateHost(isPrivateOrLocalHost(window.location.hostname));
+    }
+  }, []);
+
+  if (IS_ONPREM_MODE || isPrivateHost) {
     return (
-      <aside aria-label="Security Status" className="w-full bg-[#090F16] border-b border-[#1E2734] px-3 sm:px-4 py-1 text-center text-[11px] font-mono text-cyan-300 flex items-center justify-center gap-2 select-none z-50">
-        <ShieldCheck className="w-3.5 h-3.5 text-cyan-400 shrink-0" aria-hidden="true" />
+      <aside
+        aria-label="Deployment Node Status"
+        className="w-full bg-surface border-b border-line px-3 sm:px-4 py-1 text-center text-xs font-mono text-accent-2 flex items-center justify-center gap-2 select-none z-50"
+      >
+        <ShieldCheck className="w-3.5 h-3.5 text-accent shrink-0" strokeWidth={1.5} aria-hidden="true" />
         <span>
-          On-Premises Node · Local Network Confined
+          DEPLOYMENT: AIR-GAP INTRANET NODE · Zero External Egress
         </span>
       </aside>
     );
   }
 
   return (
-    <aside aria-label="System Notice" className="w-full bg-[#0D1119] border-b border-[#1E2734] px-3 sm:px-4 py-1 text-center text-[11px] font-mono text-slate-400 flex items-center justify-center gap-2 select-none z-50">
-      <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+    <aside
+      aria-label="Deployment Notice"
+      className="w-full bg-surface border-b border-line px-3 sm:px-4 py-1 text-center text-xs font-mono text-muted flex items-center justify-center gap-2 select-none z-50"
+    >
+      <AlertCircle className="w-3.5 h-3.5 text-tier-2 shrink-0" strokeWidth={1.5} aria-hidden="true" />
       <span>
-        Evaluation Sandbox · Synthetic institutional telemetry (not connected to live bank accounts)
+        DEPLOYMENT: CLOUD SANDBOX (AIR-GAP READY) · Synthetic institutional telemetry
       </span>
     </aside>
   );

@@ -170,6 +170,8 @@ export function getRelativeTimestamp(hoursAgo: number, minutesAgo: number = 0): 
   return d.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
 }
 
+export const BASELINE_TIER3_CLEARED = 146284;
+
 export const INITIAL_ALERTS: CommercialAlert[] = [
   {
     id: 'ALT-994821',
@@ -177,8 +179,8 @@ export const INITIAL_ALERTS: CommercialAlert[] = [
     timestamp: getRelativeTimestamp(1, 14),
     account: 'BD22-EBLB-4829-1092-8823',
     entityName: 'Meghna Industrial & Agro Processing Ltd',
-    amount: 9450.00,
-    amountBdt: 1134000.00,
+    amount: 48500.00,
+    amountBdt: 5820000.00,
     rail: 'SWIFT MT700 (LC)',
     bic: 'EBLBBDDH',
     counterparty: 'AE-EBIL-1109-8421-4402',
@@ -190,13 +192,13 @@ export const INITIAL_ALERTS: CommercialAlert[] = [
     riskScore: 0.984,
     status: 'UNDER_INVESTIGATION',
     assignee: 'Amina Rahman, CFE (Demo)',
-    typology: 'TBML Over-Invoicing & Sub-Threshold Structuring',
+    typology: 'TBML Over-Invoicing (ASYCUDA Divergence)',
     typologyBadge: 'TBML Over-Invoice',
     decisionSet: 'Γ = {1}',
     slaMinutesLeft: 38,
     flowConservationRatio: 0.998,
     velocityBurstScore: 4.82,
-    whyFlagged: 'Documentary Credit (LC) unit price for raw cotton exceeds ASYCUDA customs valuation by +333.7%, split into duplicate LCs under internal $10,000 correspondent threshold.',
+    whyFlagged: 'Documentary Credit (SWIFT MT700 LC) unit price for raw cotton exceeds ASYCUDA customs valuation by +333.7% across JAFZA corridor.',
     tbmlData: {
       lcNumber: 'LC-2026-CTG-88912',
       hsCode: 'HS 5201.00 (Raw Cotton / Combed Yarn)',
@@ -213,7 +215,7 @@ export const INITIAL_ALERTS: CommercialAlert[] = [
       beneficiaryCustomer: 'Gulf Star Commodities FZE (AE-EBIL-1109-8421-4402)',
       beneficiaryInstitution: 'Emirates NBD Bank (BIC: EBILAEAD)',
       remittanceInfo: 'COMMERCIAL INVOICE #CTG-2026-44102 FOR RAW COMBED COTTON GRADE-A 220 METRIC TONS',
-      regulatoryFlags: ['ASYCUDA_UNIT_PRICE_DIVERGENCE', 'JAFZA_FREE_ZONE_COUNTERPARTY', 'RAPID_LC_DUPLICATION']
+      regulatoryFlags: ['ASYCUDA_UNIT_PRICE_DIVERGENCE_333_7PCT', 'JAFZA_FREE_ZONE_COUNTERPARTY', 'HIGH_RISK_TRADE_CORRIDOR']
     }
   },
   {

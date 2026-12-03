@@ -241,9 +241,9 @@ export const Planar2DGraph = ({
   };
 
   return (
-    <div className="relative w-full h-full bg-[#050816] select-none overflow-hidden flex flex-col">
+    <div className="relative w-full h-full bg-panel select-none overflow-hidden flex flex-col">
       {/* 2D Planar Top Controls */}
-      <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5 p-1 rounded-xl bg-[#090D1C]/90 backdrop-blur-md border border-cyan-500/30 shadow-md">
+      <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5 p-1 rounded-xl bg-panel backdrop-blur-md border border-cyan-500/30 shadow-md">
         <button
           onClick={() => setZoom(prev => Math.min(2.0, prev + 0.15))}
           className="p-1.5 rounded-lg text-slate-300 hover:text-cyan-300 hover:bg-white/5 transition-all cursor-pointer"
@@ -473,7 +473,7 @@ export const Planar2DGraph = ({
       {/* Node Hover Tooltip Card */}
       {hoveredNode && (
         <div 
-          className="absolute pointer-events-none z-30 p-2.5 rounded-xl bg-[#090D1C]/95 backdrop-blur-md border border-cyan-500/40 text-[10px] font-mono text-white shadow-xl space-y-1 w-56"
+          className="absolute pointer-events-none z-30 p-2.5 rounded-xl bg-panel backdrop-blur-md border border-cyan-500/40 text-[10px] font-mono text-white shadow-xl space-y-1 w-56"
           style={{ top: 12, left: 12 }}
         >
           <div className="flex items-center justify-between pb-1 border-b border-cyan-500/20">

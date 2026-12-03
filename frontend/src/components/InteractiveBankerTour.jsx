@@ -25,7 +25,7 @@ const BANKER_STEPS = [
         <p>
           This is your primary morning workstation. Over <b>99.45% of safe customer transfers</b> (corporate payroll, shopping, vendor payments) are automatically cleared in <b>0.45 milliseconds</b>.
         </p>
-        <div className="p-2.5 rounded-lg bg-[#0B0E17] border border-white/[0.06] space-y-1 font-mono text-[11px]">
+        <div className="p-2.5 rounded-lg bg-panel border border-white/[0.06] space-y-1 font-mono text-[11px]">
           <div><b className="text-emerald-400">🟢 GREEN:</b> Auto-cleared instantly (Safe).</div>
           <div><b className="text-amber-400">🟡 YELLOW:</b> Placed in your review queue (Takes 10s to check).</div>
           <div><b className="text-rose-400">🔴 RED:</b> Critical flag, funds held, and ready for SAR filing.</div>
@@ -144,7 +144,7 @@ export const InteractiveBankerTour = ({
       {/* Header */}
       <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-[#113C21] flex items-center justify-center text-white shrink-0 shadow-[var(--skeuo-btn)]">
+          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-line flex items-center justify-center text-white shrink-0 shadow-[var(--skeuo-btn)]">
             <Icon className="w-3.5 h-3.5 text-white" />
           </div>
           <div className="min-w-0">

@@ -336,7 +336,7 @@ export const AlertTriageQueue = ({
             <span className="text-[9px] sm:text-[10px] text-[var(--text-muted)] font-mono block uppercase truncate">TOTAL PROCESSED VOLUME</span>
             <span className="text-base sm:text-lg xl:text-xl font-bold text-[var(--text-primary)] font-mono block truncate">{sharedStats?.processed?.toLocaleString() || '148,312'} tx</span>
           </div>
-          <div className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-[#113C21] flex items-center justify-center text-white shadow-[var(--skeuo-btn)]">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-line flex items-center justify-center text-white shadow-[var(--skeuo-btn)]">
             <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
           </div>
         </div>

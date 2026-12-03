@@ -56,9 +56,6 @@ describe('Commercial AML Compliance & Statutory Rules Suite', () => {
     // Verify initial certified genesis chain
     const chain = getAuditChain();
     const chainResult = await verifyAuditChain(chain);
-    if (!chainResult.isValid) {
-      console.log('DEBUG chainResult:', chainResult);
-    }
     expect(chainResult.isValid).toBe(true);
     expect(chainResult.totalEntries).toBe(chain.length);
   });

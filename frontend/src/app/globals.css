@@ -1,78 +1,154 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
-  /* Institutional Dark Terminal (Obsidian Void / Deep Slate) */
-  --color-canvas: #0B0F17;
-  --color-panel: #131B2B;
-  --color-panel-raised: #1A2438;
-  --color-panel-border: #1E293B;
-  --color-panel-border-subtle: #162032;
+/* ==========================================================================
+   Night Ledger (Dark Default) & Federal Paper (Light) Semantic Tokens
+   ========================================================================== */
+:root,
+[data-theme='dark'],
+.dark {
+  color-scheme: dark;
 
-  /* Typography Colors */
-  --color-text-primary: #F8FAFC;
-  --color-text-secondary: #CBD5E1;
-  --color-text-muted: #94A3B8;
-  --color-text-dim: #64748B;
+  --theme-canvas: #070A12;
+  --theme-panel: #0F1523;
+  --theme-surface: #131B2B;
+  --theme-panel-raised: #162033;
+  --theme-glass: rgba(19, 27, 43, 0.72);
+  --theme-line: rgba(255, 255, 255, 0.10);
+  --theme-line-subtle: rgba(255, 255, 255, 0.06);
 
-  /* Semantic Banking Risk Tiers */
-  --color-tier1-crimson: #EF4444;
-  --color-tier1-crimson-bg: rgba(239, 68, 68, 0.12);
-  --color-tier1-crimson-border: rgba(239, 68, 68, 0.35);
+  --theme-fg: #F1F5F9;
+  --theme-fg-secondary: #CBD5E1;
+  --theme-muted: #94A3B8;
+  --theme-dim: #64748B;
 
-  --color-tier2-amber: #F59E0B;
-  --color-tier2-amber-bg: rgba(245, 158, 11, 0.12);
-  --color-tier2-amber-border: rgba(245, 158, 11, 0.35);
+  --theme-accent: #10B981;
+  --theme-accent-fg: #070A12;
+  --theme-accent-2: #38BDF8;
+  --theme-indigo: #818CF8;
 
-  --color-tier3-emerald: #10B981;
-  --color-tier3-emerald-bg: rgba(16, 185, 129, 0.12);
-  --color-tier3-emerald-border: rgba(16, 185, 129, 0.35);
+  --theme-tier-1: #F87171;
+  --theme-tier-1-fg: #070A12;
+  --theme-tier-1-bg: rgba(239, 68, 68, 0.12);
+  --theme-tier-1-border: rgba(248, 113, 113, 0.40);
 
-  /* Primary Accents */
-  --color-brand-accent: #3B82F6;
-  --color-brand-cyan: #38BDF8;
-  --color-brand-indigo: #818CF8;
+  --theme-tier-2: #F59E0B;
+  --theme-tier-2-bg: rgba(245, 158, 11, 0.12);
+  --theme-tier-2-border: rgba(245, 158, 11, 0.35);
+
+  --theme-tier-3: #10B981;
+  --theme-tier-3-bg: rgba(16, 185, 129, 0.12);
+  --theme-tier-3-border: rgba(16, 185, 129, 0.35);
 }
 
-/* Light Mode Overrides (Federal Banknote) */
 [data-theme='light'],
 .light {
-  --color-canvas: #E9EFEA;
-  --color-panel: #EEF3EE;
-  --color-panel-raised: #E2EAE5;
-  --color-panel-border: #C8D6CD;
-  --color-panel-border-subtle: #D6E2DA;
+  color-scheme: light;
 
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #1E293B;
-  --color-text-muted: #475569;
-  --color-text-dim: #64748B;
+  --theme-canvas: #F4F7F5;
+  --theme-panel: #FFFFFF;
+  --theme-surface: #EDF2EF;
+  --theme-panel-raised: #E4ECE7;
+  --theme-glass: rgba(255, 255, 255, 0.80);
+  --theme-line: rgba(15, 23, 42, 0.12);
+  --theme-line-subtle: rgba(15, 23, 42, 0.07);
 
-  --color-tier1-crimson-bg: #FEE2E2;
-  --color-tier1-crimson-border: #F87171;
+  --theme-fg: #0B1220;
+  --theme-fg-secondary: #1E293B;
+  --theme-muted: #475569;
+  --theme-dim: #64748B;
 
-  --color-tier2-amber-bg: #FEF3C7;
-  --color-tier2-amber-border: #FBBF24;
+  --theme-accent: #1B4D3E;
+  --theme-accent-fg: #FFFFFF;
+  --theme-accent-2: #075985;
+  --theme-indigo: #4F46E5;
 
-  --color-tier3-emerald-bg: #DCFCE7;
-  --color-tier3-emerald-border: #86EFAC;
+  --theme-tier-1: #B91C1C;
+  --theme-tier-1-fg: #FFFFFF;
+  --theme-tier-1-bg: #FEE2E2;
+  --theme-tier-1-border: #F87171;
+
+  --theme-tier-2: #B45309;
+  --theme-tier-2-bg: #FEF3C7;
+  --theme-tier-2-border: #FBBF24;
+
+  --theme-tier-3: #047857;
+  --theme-tier-3-bg: #DCFCE7;
+  --theme-tier-3-border: #86EFAC;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-bengali: var(--font-bengali), var(--font-geist), system-ui, sans-serif;
+
+  /* Core Design System Tokens */
+  --color-canvas: var(--theme-canvas);
+  --color-panel: var(--theme-panel);
+  --color-surface: var(--theme-surface);
+  --color-glass: var(--theme-glass);
+  --color-line: var(--theme-line);
+  --color-fg: var(--theme-fg);
+  --color-muted: var(--theme-muted);
+
+  --color-accent: var(--theme-accent);
+  --color-accent-fg: var(--theme-accent-fg);
+  --color-accent-2: var(--theme-accent-2);
+
+  --color-tier-1: var(--theme-tier-1);
+  --color-tier-1-fg: var(--theme-tier-1-fg);
+  --color-tier-2: var(--theme-tier-2);
+  --color-tier-3: var(--theme-tier-3);
+
+  /* Semantic Aliases for Existing Components */
+  --color-panel-raised: var(--theme-panel-raised);
+  --color-panel-border: var(--theme-line);
+  --color-panel-border-subtle: var(--theme-line-subtle);
+
+  --color-text-primary: var(--theme-fg);
+  --color-text-secondary: var(--theme-fg-secondary);
+  --color-text-muted: var(--theme-muted);
+  --color-text-dim: var(--theme-dim);
+
+  --color-tier1-crimson: var(--theme-tier-1);
+  --color-tier1-crimson-bg: var(--theme-tier-1-bg);
+  --color-tier1-crimson-border: var(--theme-tier-1-border);
+
+  --color-tier2-amber: var(--theme-tier-2);
+  --color-tier2-amber-bg: var(--theme-tier-2-bg);
+  --color-tier2-amber-border: var(--theme-tier-2-border);
+
+  --color-tier3-emerald: var(--theme-tier-3);
+  --color-tier3-emerald-bg: var(--theme-tier-3-bg);
+  --color-tier3-emerald-border: var(--theme-tier-3-border);
+
+  --color-brand-accent: var(--theme-accent);
+  --color-brand-cyan: var(--theme-accent-2);
+  --color-brand-indigo: var(--theme-indigo);
 }
 
 html,
 body {
-  background-color: var(--color-canvas);
-  color: var(--color-text-primary);
+  background-color: var(--theme-canvas);
+  color: var(--theme-fg);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Dynamic Bengali Typography */
+html[lang='bn'],
+html[lang='bn'] body {
+  font-family: var(--font-bengali), var(--font-geist), system-ui, sans-serif;
+  line-height: 1.7;
+}
+
 /* Strict Financial Numerical Alignment */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+.tabular-nums,
+.tabular-aml {
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* Custom Scrollbars */
@@ -84,11 +160,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-panel-border);
+  background: var(--theme-line);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-dim);
+  background: var(--theme-dim);
 }
 
 /* Reduced Motion Support (WCAG 2.2 AA) */
@@ -116,7 +192,6 @@ body {
     font-size: 11pt !important;
   }
 
-  /* Hide app navigation chrome, header rails, and interactive triggers */
   header,
   aside,
   nav,
@@ -127,7 +202,6 @@ body {
     display: none !important;
   }
 
-  /* Expand print containers */
   main {
     padding: 0 !important;
     margin: 0 !important;
@@ -151,4 +225,3 @@ body {
     border-color: #374151 !important;
   }
 }
-

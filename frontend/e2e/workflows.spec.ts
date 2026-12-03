@@ -1,0 +1,190 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Phase 4.2 End-to-End Compliance Workflows & Link Crawl', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('aml_cookie_consent', 'accepted');
+    });
+  });
+
+  test('1. nuqs URL filter persistence across reload on /triage and /governance', async ({ page }) => {
+    await page.goto('/triage');
+    await page.getByRole('radio', { name: 'T1 Urgent' }).click();
+    await expect(page).toHaveURL(/tier=T1/);
+
+    const searchInput = page.getByPlaceholder('Search ID, entity, BIC, typology...');
+    await searchInput.fill('ALT-994821');
+    await expect(page).toHaveURL(/q=ALT-994821/);
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(/tier=T1/);
+    await expect(page).toHaveURL(/q=ALT-994821/);
+    await expect(page.getByText('ALT-994821').first()).toBeVisible();
+
+    await page.goto('/governance');
+    await page.getByRole('tab', { name: /WORM Audit Chain/i }).click();
+    await expect(page).toHaveURL(/tab=audit/);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('button', { name: /Verify SHA-256 Chain/i })).toBeVisible();
+  });
+
+  test('2. react-resizable-panels keyboard & drag resize on /graph and /sar', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const route of ['/graph', '/sar']) {
+      await page.goto(route);
+      const separator = page.locator('[role="separator"]').first();
+      await expect(separator).toBeVisible();
+
+      const firstPanel = page.locator('[data-panel]').first();
+      const beforeBox = await firstPanel.boundingBox();
+      expect(beforeBox).not.toBeNull();
+
+      // Keyboard resize
+      await separator.focus();
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForTimeout(80);
+      const afterKeyBox = await firstPanel.boundingBox();
+      expect(afterKeyBox!.width).not.toBe(beforeBox!.width);
+
+      // Drag resize back
+      const sepBox = await separator.boundingBox();
+      await page.mouse.move(sepBox!.x + sepBox!.width / 2, sepBox!.y + sepBox!.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(sepBox!.x + 60, sepBox!.y + sepBox!.height / 2, { steps: 6 });
+      await page.mouse.up();
+      await page.waitForTimeout(80);
+      const afterDragBox = await firstPanel.boundingBox();
+      expect(afterDragBox!.width).toBeGreaterThan(afterKeyBox!.width);
+    }
+  });
+
+  test('3. sonner Undo toast on /triage batch FP dismissal & vaul mobile drawer on 390x844', async ({
+    page,
+  }) => {
+    await page.goto('/triage');
+    const rowCheckbox = page.getByLabel('Select row ALT-994821').first();
+    await rowCheckbox.check();
+
+    await page.getByRole('button', { name: /Dismiss FP/i }).click();
+    const undoBtn = page.getByRole('button', { name: /^Undo$/i }).first();
+    await expect(undoBtn).toBeVisible();
+    await undoBtn.click();
+    await expect(page.getByText(/Restored 1 alert\(s\) to queue/i)).toBeVisible();
+
+    // vaul mobile navigation drawer at 390x844
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const mobileMenuBtn = page.getByRole('button', { name: /Open menu|menu/i }).first();
+    await expect(mobileMenuBtn).toBeVisible();
+    await mobileMenuBtn.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
+  test('4. FileDropzone SHA-256 ingestion on /tbml and /rfi', async ({ page }) => {
+    const samplePdf = {
+      name: 'bill-of-entry-48500.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\nIntelligent-AML Synthetic Evidence Packet\n'),
+    };
+
+    for (const route of ['/tbml', '/rfi']) {
+      await page.goto(route);
+      const fileInput = page.locator('input[type="file"]').first();
+      await fileInput.setInputFiles(samplePdf);
+      await expect(page.getByText('bill-of-entry-48500.pdf')).toBeVisible();
+      await expect(page.getByText(/SHA-256/i).first()).toBeVisible();
+    }
+  });
+
+  test('5. SAR swarm replay, edit diff, ML-jargon sanitize, 4-Eyes gate & goAML XML export', async ({
+    page,
+  }) => {
+    await page.goto('/sar');
+
+    // Replay Swarm
+    await page.getByRole('button', { name: /Replay Swarm/i }).click();
+    await expect(page.getByText(/2\. Graph Tracer/i)).toBeVisible();
+
+    // Edit Diff toggle
+    await page.getByRole('button', { name: /Show Officer Edit Diff/i }).click();
+    await expect(page.getByRole('button', { name: /Edit Narrative/i })).toBeVisible();
+    await page.getByRole('button', { name: /Edit Narrative/i }).click();
+
+    // Inject ML jargon -> verify blocker + 1-Click Sanitize
+    const textarea = page.getByLabel('Statutory SAR narrative');
+    const origText = await textarea.inputValue();
+    await textarea.fill(`${origText}\nDiagnostic note: GNN softmax and Hawkes neural conformal set score.`);
+    await expect(page.getByText(/ML-Jargon Leakage Blocked/i)).toBeVisible();
+    await page.getByRole('button', { name: /1-Click Sanitize/i }).click();
+    await expect(page.getByText(/ML-Jargon Leakage Blocked/i)).toBeHidden();
+
+    // Complete 4-Eyes Maker-Checker gate with 6-digit MFA
+    await page.getByRole('button', { name: /4-Eyes Filing Gate/i }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.locator('#four-eyes-mfa').fill('482910');
+    await page.getByRole('button', { name: /Sign & Enforce 4-Eyes Action/i }).click();
+    await expect(page.getByRole('button', { name: /4-Eyes Signed/i })).toBeVisible();
+
+    // Verify XML download triggers cleanly
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: /Export \.xml/i }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/\.xml$/);
+  });
+
+  test('6. RFI anti-tipping-off lock + 1-click neutral commercial rewrite & WORM verify/tamper/restore', async ({
+    page,
+  }) => {
+    await page.goto('/rfi');
+    const rfiTextarea = page.getByLabel('RFI message body');
+    await rfiTextarea.fill('Please verify this SAR and money laundering alert for BFIU investigation.');
+    await expect(page.getByText(/Criminal Anti-Tipping-Off Lock/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Rewrite to Neutral Commercial Language/i }).click();
+    await expect(page.getByText(/Criminal Anti-Tipping-Off Lock/i)).toBeHidden();
+
+    // Governance WORM chain verify, tamper, restore
+    await page.goto('/governance?tab=audit');
+    await page.getByRole('button', { name: /Verify SHA-256 Chain/i }).click();
+    await expect(page.getByText(/Verified \(/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Simulate Tamper Attack/i }).click();
+    await expect(page.getByText(/TAMPER DETECTED/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Restore Valid Chain/i }).click();
+    await expect(page.getByText(/Verified \(/i)).toBeVisible();
+  });
+
+  test('7. Internal link crawler returns HTTP 200 across all application routes & /robots.txt', async ({
+    request,
+  }) => {
+    const routes = [
+      '/',
+      '/app',
+      '/triage',
+      '/screening',
+      '/customers',
+      '/cases',
+      '/cases/CASE-2026-0881',
+      '/graph',
+      '/tbml',
+      '/sar',
+      '/rfi',
+      '/rules',
+      '/recourse',
+      '/governance',
+      '/styleguide',
+      '/privacy',
+      '/terms',
+      '/cookies',
+      '/robots.txt',
+      '/manifest.webmanifest',
+    ];
+
+    for (const r of routes) {
+      const res = await request.get(r);
+      expect(res.status(), `Expected HTTP 200 for ${r}, got ${res.status()}`).toBe(200);
+    }
+  });
+});

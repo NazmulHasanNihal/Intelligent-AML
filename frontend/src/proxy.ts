@@ -85,8 +85,8 @@ export { proxy as middleware };
 export const config = {
   matcher: [
     /*
-     * Match all request paths except static files, favicon, robots.txt, sitemap.xml, fonts, and images
+     * Match all request paths except static files, favicon, robots.txt, sitemap.xml, manifest.webmanifest, fonts, and images
      */
-    '/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2)$).*)',
   ],
 };

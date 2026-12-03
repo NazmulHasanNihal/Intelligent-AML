@@ -175,7 +175,7 @@ export const LiveScoringConsole = ({ presetScenario, onNavigateToGraph, onNaviga
                 type="text"
                 value={srcId}
                 onChange={(e) => setSrcId(e.target.value)}
-                className="w-full bg-[#0B0E17] border border-white/[0.1] rounded-lg px-3 py-1.5 text-xs font-mono text-indigo-200 focus:outline-none focus:border-indigo-500 transition-colors"
+                className="w-full bg-panel border border-white/[0.1] rounded-lg px-3 py-1.5 text-xs font-mono text-indigo-200 focus:outline-none focus:border-indigo-500 transition-colors"
               />
             </div>
             <div>
@@ -184,7 +184,7 @@ export const LiveScoringConsole = ({ presetScenario, onNavigateToGraph, onNaviga
                 type="text"
                 value={dstId}
                 onChange={(e) => setDstId(e.target.value)}
-                className="w-full bg-[#0B0E17] border border-white/[0.1] rounded-lg px-3 py-1.5 text-xs font-mono text-indigo-200 focus:outline-none focus:border-indigo-500 transition-colors"
+                className="w-full bg-panel border border-white/[0.1] rounded-lg px-3 py-1.5 text-xs font-mono text-indigo-200 focus:outline-none focus:border-indigo-500 transition-colors"
               />
             </div>
           </div>
@@ -211,7 +211,7 @@ export const LiveScoringConsole = ({ presetScenario, onNavigateToGraph, onNaviga
               <select
                 value={paymentRail}
                 onChange={(e) => setPaymentRail(e.target.value)}
-                className="w-full bg-[#0B0E17] border border-white/[0.1] rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                className="w-full bg-panel border border-white/[0.1] rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
               >
                 <option>Wire (SWIFT)</option>
                 <option>Bitcoin (UTXO)</option>
@@ -226,7 +226,7 @@ export const LiveScoringConsole = ({ presetScenario, onNavigateToGraph, onNaviga
               <select
                 value={jurisdiction}
                 onChange={(e) => setJurisdiction(e.target.value)}
-                className="w-full bg-[#0B0E17] border border-white/[0.1] rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                className="w-full bg-panel border border-white/[0.1] rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
               >
                 <option>Domestic (Clean)</option>
                 <option>FATF Grey List</option>
@@ -237,7 +237,7 @@ export const LiveScoringConsole = ({ presetScenario, onNavigateToGraph, onNaviga
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 pt-1">
-            <label className="flex items-center gap-2 p-2 rounded-lg bg-[#0B0E17] border border-white/[0.08] cursor-pointer hover:border-white/[0.15] transition-colors">
+            <label className="flex items-center gap-2 p-2 rounded-lg bg-panel border border-white/[0.08] cursor-pointer hover:border-white/[0.15] transition-colors">
               <input
                 type="checkbox"
                 checked={burstVelocity}
@@ -247,7 +247,7 @@ export const LiveScoringConsole = ({ presetScenario, onNavigateToGraph, onNaviga
               <span className="text-[11px] text-slate-300">Rapid Burst (&lt;60s)</span>
             </label>
 
-            <label className="flex items-center gap-2 p-2 rounded-lg bg-[#0B0E17] border border-white/[0.08] cursor-pointer hover:border-white/[0.15] transition-colors">
+            <label className="flex items-center gap-2 p-2 rounded-lg bg-panel border border-white/[0.08] cursor-pointer hover:border-white/[0.15] transition-colors">
               <input
                 type="checkbox"
                 checked={fastPath}
@@ -278,7 +278,7 @@ export const LiveScoringConsole = ({ presetScenario, onNavigateToGraph, onNaviga
               <h2 className="text-sm font-semibold text-white">Neural Anomaly Posterior Risk</h2>
               <p className="text-[11px] text-slate-400 font-mono">Dual-stream Spatio-Temporal GraphBoost</p>
             </div>
-            <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-[#0B0E17] text-slate-300 border border-white/[0.08]">
+            <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-panel text-slate-300 border border-white/[0.08]">
               {result?.tx_id || 'N/A'}
             </span>
           </div>
@@ -312,11 +312,11 @@ export const LiveScoringConsole = ({ presetScenario, onNavigateToGraph, onNaviga
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div className="p-2 rounded bg-[#0B0E17] border border-white/[0.06]">
+                <div className="p-2 rounded bg-panel border border-white/[0.06]">
                   <span className="text-slate-500 text-[9px] block">DECISION TIER</span>
                   <span className="text-indigo-300 font-semibold">{`{ ${result.conformal_prediction_set.join(', ')} }`}</span>
                 </div>
-                <div className="p-2 rounded bg-[#0B0E17] border border-white/[0.06]">
+                <div className="p-2 rounded bg-panel border border-white/[0.06]">
                   <span className="text-slate-500 text-[9px] block">MEASURED LATENCY</span>
                   <span className="text-emerald-400 font-semibold">{result.total_latency_ms} ms</span>
                 </div>
@@ -336,7 +336,7 @@ export const LiveScoringConsole = ({ presetScenario, onNavigateToGraph, onNaviga
                 {onNavigateToGraph && (
                   <button
                     onClick={onNavigateToGraph}
-                    className="flex-1 py-2 px-2.5 rounded-lg bg-[#182030] hover:bg-[#1E283C] text-slate-200 border border-white/[0.1] font-medium text-[11px] flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 py-2 px-2.5 rounded-lg bg-surface hover:bg-surface text-slate-200 border border-white/[0.1] font-medium text-[11px] flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <span>Inspect 2-Hop Graph</span>
                     <ArrowRight className="w-3 h-3 text-slate-400" />

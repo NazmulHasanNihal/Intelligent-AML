@@ -55,7 +55,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               </p>
 
               {this.state.error && (
-                <div className="mt-3 p-3 rounded-lg bg-[#0F172A] border border-[#1E293B] text-xs font-mono text-rose-300 overflow-x-auto">
+                <div className="mt-3 p-3 rounded-lg bg-panel border border-line text-xs font-mono text-tier-1 overflow-x-auto">
                   {this.state.error.message || String(this.state.error)}
                 </div>
               )}
@@ -64,7 +64,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 <button
                   type="button"
                   onClick={this.handleReset}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-600 hover:bg-rose-500 text-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-tier-1 hover:opacity-90 text-white transition-colors cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Retry View
@@ -77,7 +77,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                       window.location.href = '/';
                     }
                   }}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1E293B] hover:bg-[#334155] text-slate-200 border border-[#334155] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-surface hover:bg-panel-raised text-fg border border-line transition-colors cursor-pointer"
                 >
                   <Home className="w-3.5 h-3.5" />
                   Return to Dashboard

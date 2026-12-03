@@ -69,7 +69,7 @@ export const AccountProfileDrawer = ({ account, isOpen, onClose, onOpenGraph, on
                 <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white font-bold shrink-0 shadow-[var(--skeuo-btn)] ${
                   profile.riskScore >= 0.70 ? 'bg-rose-950/80 border border-rose-500/60 text-rose-300' :
                   profile.riskScore >= 0.30 ? 'bg-amber-950/80 border border-amber-500/60 text-amber-300' :
-                  'bg-gradient-to-b from-[#257843] to-[#144726] border border-[#113C21] text-white'
+                  'bg-gradient-to-b from-[#257843] to-[#144726] border border-line text-white'
                 }`}>
                   {isCorp ? <Building2 className="w-5 h-5" /> : <User className="w-5 h-5" />}
                 </div>

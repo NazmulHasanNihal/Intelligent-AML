@@ -2,8 +2,11 @@
 // Prevents internal AML suspicion, GNN, or law enforcement language from leaking into customer notices
 
 const FORBIDDEN_AML_TERMS = [
+  /\bAML\b/i,
+  /\bAnti-Money Laundering\b/i,
   /\bSAR\b/i,
   /\bSTR\b/i,
+  /\bSuspicious\b/i,
   /\bSuspicious Activity\b/i,
   /\bMoney Laundering\b/i,
   /\bSmurfing\b/i,

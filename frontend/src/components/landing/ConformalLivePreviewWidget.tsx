@@ -1,273 +1,196 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ShieldAlert, AlertTriangle, CheckCircle2, Zap, ArrowRight, Activity, Layers, Scale } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Layers } from 'lucide-react';
+import { RiskPill, type RiskTier } from '@/components/ui';
 
 interface Scenario {
-  id: 'tier1' | 'tier2' | 'tier3';
-  tierLabel: string;
-  tierColor: 'rose' | 'amber' | 'emerald';
+  id: 'tbml' | 'structuring' | 'payroll';
+  tabLabel: string;
+  tier: RiskTier;
   title: string;
   subtitle: string;
-  conformalSet: string;
   setNotation: string;
   calibratedScore: number;
-  fastPathLatencyUs: number;
-  quantileCutoff: string;
+  latencyUs: number;
   statutoryAction: string;
-  invariants: {
-    name: string;
-    value: string;
-    weight: number;
-    description: string;
-  }[];
+  invariants: { name: string; value: string; weight: number }[];
 }
 
 const SCENARIOS: Scenario[] = [
   {
-    id: 'tier1',
-    tierLabel: 'Tier 1 Hold',
-    tierColor: 'rose',
-    title: 'TBML Over-Invoicing & Near-CTR Structuring',
-    subtitle: 'SWIFT MT700 Documentary Credit + ৳954,000 Cash Deposit Layering',
-    conformalSet: '{ 1 } (Guaranteed Illicit)',
+    id: 'tbml',
+    tabLabel: 'TBML LC Over-Invoicing',
+    tier: 'tier-1',
+    title: 'SWIFT MT700 Documentary Credit ($48,500)',
+    subtitle: 'Meghna Industrial -> Gulf Star FZE (JAFZA)',
     setNotation: 'Γ(u) = { 1 }',
-    calibratedScore: 0.942,
-    fastPathLatencyUs: 68,
-    quantileCutoff: 'q̂^(1) = 0.812 (Score ≥ q̂^(1))',
-    statutoryAction: 'Immediate Settlement Freeze & BFIU STR-1 goAML Filing (MLPA 2012 § 25)',
+    calibratedScore: 0.984,
+    latencyUs: 68,
+    statutoryAction: 'Immediate Hold & BFIU STR-1 Docket',
     invariants: [
-      { name: 'ASYCUDA Price Divergence', value: '+333.7%', weight: 95, description: 'Declared $42.50 vs Benchmark $9.80 / kg' },
-      { name: 'CTR Structuring Proximity', value: '0.954 (৳954k)', weight: 88, description: 'Beneath statutory ৳1,000,000 threshold' },
-      { name: 'Pass-Through Mass Balance', value: 'Φ = 0.992', weight: 82, description: 'Rapid zero-balance drainage < 12h' },
-      { name: 'Hawkes Arrival Burst Intensity', value: 'λ = 4.82/hr', weight: 74, description: 'Abnormal transaction velocity spike' }
-    ]
+      { name: 'ASYCUDA Unit Divergence', value: '+333.7%', weight: 96 },
+      { name: 'Flow Conservation (Φ)', value: '0.998', weight: 90 },
+      { name: 'Hawkes Arrival Burst (λ)', value: '4.82 / hr', weight: 82 },
+      { name: 'Corridor Dispersion', value: 'JAFZA Hub', weight: 74 },
+    ],
   },
   {
-    id: 'tier2',
-    tierLabel: 'Tier 2 Review',
-    tierColor: 'amber',
-    title: 'Cross-Border MFS Velocity Burst',
-    subtitle: 'Ambiguous Conformal Set — Prioritized Human Compliance Triage',
-    conformalSet: '{ 0, 1 } (Ambiguous / Boundary)',
+    id: 'structuring',
+    tabLabel: '৳954k Cash Structuring',
+    tier: 'tier-2',
+    title: 'Multi-Branch MFS Cash Split (৳954,000)',
+    subtitle: 'Delta River Logistics -> 3 Cash Counters (< 45m)',
     setNotation: 'Γ(u) = { 0, 1 }',
-    calibratedScore: 0.584,
-    fastPathLatencyUs: 142,
-    quantileCutoff: 'q̂^(0) = 0.185 ≤ Score < q̂^(1) = 0.812',
-    statutoryAction: 'Escalated to Maker-Checker Docket with 12-Invariant SHAP Waterfall',
+    calibratedScore: 0.642,
+    latencyUs: 138,
+    statutoryAction: 'Prioritized Analyst Triage + RFI Ready',
     invariants: [
-      { name: 'Cross-Border Dispersion', value: '65.0% Offshore', weight: 62, description: 'High-frequency MFS agent payouts' },
-      { name: 'Network Entropy Drop', value: '-0.41 bits', weight: 55, description: 'Constrained fan-out topology' },
-      { name: 'Pass-Through Mass Balance', value: 'Φ = 0.812', weight: 48, description: 'Partial overnight holding buffer' },
-      { name: 'Hawkes Arrival Burst Intensity', value: 'λ = 2.91/hr', weight: 42, description: 'Moderate deviation from account baseline' }
-    ]
+      { name: 'BDT CTR Proximity', value: '95.4% of ৳1M', weight: 88 },
+      { name: 'Branch Burst Velocity', value: '3.90 / hr', weight: 72 },
+      { name: 'Mass Balance Ratio', value: '0.884', weight: 60 },
+      { name: 'Degree Asymmetry (ψ)', value: '0.710', weight: 52 },
+    ],
   },
   {
-    id: 'tier3',
-    tierLabel: 'Tier 3 Clear',
-    tierColor: 'emerald',
-    title: 'Verified Corporate Payroll & Supplier Settlement',
-    subtitle: 'Autonomous Micro-Clearance — Zero Human Latency',
-    conformalSet: '{ 0 } (Guaranteed Benign)',
+    id: 'payroll',
+    tabLabel: 'Corporate Payroll',
+    tier: 'tier-3',
+    title: 'Verified Monthly Payroll (BEFTN)',
+    subtitle: 'Bengal Knitwear -> 412 Verified Staff Accounts',
     setNotation: 'Γ(u) = { 0 }',
     calibratedScore: 0.021,
-    fastPathLatencyUs: 24,
-    quantileCutoff: 'Score < q̂^(0) = 0.185 (FNR ≤ α = 1.00%)',
-    statutoryAction: 'Instant Straight-Through Processing (STP) Auto-Clearance',
+    latencyUs: 24,
+    statutoryAction: 'Auto-Cleared (FNR 0.76% <= α = 0.01)',
     invariants: [
-      { name: 'Cadence Regularity', value: '0.990 (Monthly)', weight: 15, description: 'Established cyclic commercial payroll' },
-      { name: 'Verified Corporate Identity', value: 'KYC Level 3', weight: 8, description: 'Direct RTGS clearing via EBLBBDDH' },
-      { name: 'Pass-Through Mass Balance', value: 'Φ = 0.041', weight: 5, description: 'Normal liquidity absorption' },
-      { name: 'Hawkes Arrival Burst Intensity', value: 'λ = 0.12/hr', weight: 2, description: 'Zero anomalous transaction velocity' }
-    ]
-  }
+      { name: 'Cadence Regularity', value: '0.990 Monthly', weight: 14 },
+      { name: 'Authorized AD License', value: 'KYC L3', weight: 8 },
+      { name: 'Passthrough Ratio (Φ)', value: '0.041', weight: 5 },
+      { name: 'Burst Intensity (λ)', value: '0.12 / hr', weight: 3 },
+    ],
+  },
 ];
 
 export const ConformalLivePreviewWidget: React.FC = () => {
-  const [activeScenarioId, setActiveScenarioId] = useState<'tier1' | 'tier2' | 'tier3'>('tier1');
-  const scenario = SCENARIOS.find((s) => s.id === activeScenarioId)!;
+  const [activeId, setActiveId] = useState<Scenario['id']>('tbml');
+  const scenario = SCENARIOS.find((s) => s.id === activeId) ?? SCENARIOS[0]!;
+
+  const barColor =
+    scenario.tier === 'tier-1'
+      ? 'bg-tier-1'
+      : scenario.tier === 'tier-2'
+        ? 'bg-tier-2'
+        : 'bg-tier-3';
+
+  const scoreColor =
+    scenario.tier === 'tier-1'
+      ? 'text-tier-1'
+      : scenario.tier === 'tier-2'
+        ? 'text-tier-2'
+        : 'text-tier-3';
 
   return (
-    <div className="w-full rounded-xl bg-[#0D121A] border border-[#1E2734] overflow-hidden text-slate-100">
-      {/* Widget Header */}
-      <div className="px-5 py-3.5 bg-[#090D14] border-b border-[#1E2734] flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-200 block">
-            Conformal Risk Classifier
-          </span>
-          <p className="text-[11px] font-mono text-slate-400">
-            Nominal 1 - α = 99.00% coverage · Select a transaction profile
-          </p>
-        </div>
+    <div className="relative rounded-2xl bg-panel border border-line shadow-xl overflow-hidden text-fg">
+      {/* Subtle 1px Top Accent Highlight */}
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-accent/60 to-transparent" />
 
-        {/* 3 Scenario Switcher Tabs */}
-        <div className="flex items-center bg-[#0D121A] p-1 rounded-lg border border-[#1E2734] text-xs font-mono">
+      <div className="px-4 py-3 bg-surface border-b border-line flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-mono font-semibold text-fg">
+          Live Conformal Triage Preview
+        </span>
+        <div
+          role="tablist"
+          aria-label="Conformal prediction preview scenarios"
+          className="flex flex-wrap items-center gap-1"
+        >
           {SCENARIOS.map((sc) => {
-            const isSelected = sc.id === activeScenarioId;
+            const active = sc.id === activeId;
             return (
               <button
                 key={sc.id}
                 type="button"
-                onClick={() => setActiveScenarioId(sc.id)}
-                className={`px-3 py-1 rounded-md font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  isSelected
-                    ? sc.tierColor === 'rose'
-                      ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-                      : sc.tierColor === 'amber'
-                      ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                      : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveId(sc.id)}
+                className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-panel text-accent font-semibold border border-accent/40'
+                    : 'text-muted hover:text-fg'
                 }`}
               >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    sc.tierColor === 'rose'
-                      ? 'bg-rose-400'
-                      : sc.tierColor === 'amber'
-                      ? 'bg-amber-400'
-                      : 'bg-emerald-400'
-                  }`}
-                />
-                <span>{sc.tierLabel}</span>
+                {sc.tabLabel}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Main Inspection Grid */}
-      <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Calibrated Score & Conformal Set (5 Cols) */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="p-4 rounded-xl bg-[#0F172A] border border-[#1E293B]">
-            <div className="flex items-center justify-between text-xs font-mono text-slate-400 mb-1">
-              <span>Calibrated C-STGB Risk Score</span>
-              <span className="text-cyan-400 font-bold">{scenario.fastPathLatencyUs} µs Latency</span>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={scenario.id}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.18 }}
+          className="p-5 space-y-4"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-fg">{scenario.title}</div>
+              <div className="text-xs text-muted mt-0.5">{scenario.subtitle}</div>
             </div>
-            <div className="flex items-baseline gap-3 my-2">
-              <span
-                className={`text-4xl font-extrabold font-mono tracking-tight ${
-                  scenario.tierColor === 'rose'
-                    ? 'text-rose-400'
-                    : scenario.tierColor === 'amber'
-                    ? 'text-amber-400'
-                    : 'text-emerald-400'
-                }`}
-              >
+            <RiskPill tier={scenario.tier} />
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="rounded-lg bg-surface border border-line p-3">
+              <span className="text-xs font-mono text-muted block">P(Illicit)</span>
+              <span className={`text-xl font-mono font-semibold tabular-aml ${scoreColor}`}>
                 {scenario.calibratedScore.toFixed(3)}
               </span>
-              <span className="text-xs font-mono text-slate-400">/ 1.000 max risk</span>
             </div>
-
-            {/* Score Bar */}
-            <div className="w-full h-2.5 rounded-full bg-[#0B0F17] overflow-hidden border border-[#1E293B] relative my-3">
-              <div
-                className={`h-full transition-all duration-500 rounded-full ${
-                  scenario.tierColor === 'rose'
-                    ? 'bg-gradient-to-r from-amber-500 to-rose-500'
-                    : scenario.tierColor === 'amber'
-                    ? 'bg-amber-500'
-                    : 'bg-emerald-500'
-                }`}
-                style={{ width: `${scenario.calibratedScore * 100}%` }}
-              />
-            </div>
-
-            <div className="flex items-center justify-between text-[10px] font-mono text-slate-500">
-              <span>0.000 (Safe)</span>
-              <span>q̂^(0)=0.185</span>
-              <span>q̂^(1)=0.812</span>
-              <span>1.000 (Illicit)</span>
-            </div>
-          </div>
-
-          {/* Conformal Prediction Set Badge */}
-          <div className="p-4 rounded-xl bg-[#0F172A] border border-[#1E293B] space-y-2">
-            <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
-              Conformal Prediction Set Output
-            </span>
-            <div className="flex items-center gap-2">
-              <span
-                className={`px-3 py-1 rounded-lg text-sm font-mono font-bold border ${
-                  scenario.tierColor === 'rose'
-                    ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                    : scenario.tierColor === 'amber'
-                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                    : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                }`}
-              >
+            <div className="rounded-lg bg-surface border border-line p-3">
+              <span className="text-xs font-mono text-muted block">Conformal Set</span>
+              <span className="text-sm font-mono font-semibold text-fg tabular-aml">
                 {scenario.setNotation}
               </span>
-              <span className="text-xs font-mono text-slate-300">{scenario.conformalSet}</span>
             </div>
-            <p className="text-[11px] font-mono text-slate-400 pt-1">
-              Cutoff Rule: <strong className="text-slate-200">{scenario.quantileCutoff}</strong>
-            </p>
+            <div className="rounded-lg bg-surface border border-line p-3">
+              <span className="text-xs font-mono text-muted block">FastPath</span>
+              <span className="text-sm font-mono font-semibold text-accent-2 tabular-aml">
+                {scenario.latencyUs} µs
+              </span>
+            </div>
           </div>
 
-          {/* Statutory Action */}
-          <div className="p-3.5 rounded-xl bg-[#0B0F17] border border-[#1E293B] text-xs font-mono text-slate-300">
-            <span className="text-[10px] text-slate-400 block mb-1 uppercase tracking-wider">
-              Autonomous Institutional Action:
-            </span>
-            <span className="text-slate-100 font-semibold">{scenario.statutoryAction}</span>
-          </div>
-        </div>
-
-        {/* Right Column: Top 4 Invariant Feature Attributions (7 Cols) */}
-        <div className="lg:col-span-7 bg-[#0F172A] border border-[#1E293B] rounded-xl p-4 sm:p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-[#1E293B] mb-4">
-              <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-emerald-400" />
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-200">
-                  Top 4 Shapley Invariant Attributions
-                </span>
-              </div>
-              <span className="text-[10px] font-mono text-slate-400">12-D Canonical Space</span>
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 text-xs font-mono text-muted">
+              <Layers className="w-3.5 h-3.5 text-accent" strokeWidth={1.5} />
+              <span>Top 4 Physical Invariants</span>
             </div>
-
-            <div className="space-y-3.5">
-              {scenario.invariants.map((inv) => (
-                <div key={inv.name} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="font-semibold text-slate-200">{inv.name}</span>
-                    <span
-                      className={`font-bold ${
-                        scenario.tierColor === 'rose'
-                          ? 'text-rose-400'
-                          : scenario.tierColor === 'amber'
-                          ? 'text-amber-400'
-                          : 'text-emerald-400'
-                      }`}
-                    >
-                      {inv.value}
-                    </span>
-                  </div>
-                  <div className="w-full h-1.5 rounded-full bg-[#0B0F17] overflow-hidden border border-[#1E293B]">
-                    <div
-                      className={`h-full rounded-full transition-all duration-500 ${
-                        scenario.tierColor === 'rose'
-                          ? 'bg-rose-500'
-                          : scenario.tierColor === 'amber'
-                          ? 'bg-amber-500'
-                          : 'bg-emerald-500'
-                      }`}
-                      style={{ width: `${inv.weight}%` }}
-                    />
-                  </div>
-                  <p className="text-[10px] font-sans text-slate-400">{inv.description}</p>
+            {scenario.invariants.map((inv) => (
+              <div key={inv.name} className="space-y-1">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="text-fg">{inv.name}</span>
+                  <span className="font-semibold text-fg tabular-aml">{inv.value}</span>
                 </div>
-              ))}
-            </div>
+                <div className="h-1.5 w-full rounded-full bg-surface overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+                    style={{ width: `${inv.weight}%` }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
 
-          <div className="pt-4 border-t border-[#1E293B] mt-4 flex items-center justify-between text-[11px] font-mono text-slate-400">
-            <span>FastPath In-Memory Scoring</span>
-            <span className="text-emerald-400 font-bold">&lt; 200 µs Target Verified</span>
+          <div className="pt-2 border-t border-line flex items-center justify-between text-xs font-mono">
+            <span className="text-muted">Action</span>
+            <span className="text-fg font-semibold">{scenario.statutoryAction}</span>
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 };

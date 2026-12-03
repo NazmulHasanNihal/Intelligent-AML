@@ -31,7 +31,7 @@ export const BankerAuthModal = ({ isOpen, onClose }) => {
         {/* Header */}
         <div className="p-3.5 sm:p-4 bg-[var(--bg-card-elevated)] border-b border-[var(--border-subtle)] flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-[#113C21] flex items-center justify-center text-white shrink-0 shadow-[var(--skeuo-btn)]">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-line flex items-center justify-center text-white shrink-0 shadow-[var(--skeuo-btn)]">
               <Key className="w-4 h-4 text-white" />
             </div>
             <div className="min-w-0">

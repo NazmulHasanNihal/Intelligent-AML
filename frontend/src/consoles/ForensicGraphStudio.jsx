@@ -197,7 +197,7 @@ export const ForensicGraphStudio = ({ activeCase, onNavigateToSAR, onOpenAccount
         </div>
 
         {/* View Mode Toggle: 3D Force-Directed vs 2D Planar Canvas */}
-        <div className="flex items-center gap-1.5 font-mono text-[10px] shrink-0 bg-[#070D1E] p-1 rounded-xl border border-cyan-500/30">
+        <div className="flex items-center gap-1.5 font-mono text-[10px] shrink-0 bg-panel p-1 rounded-xl border border-cyan-500/30">
           <button
             onClick={() => setGraphMode('2D')}
             className={`px-3 py-1 rounded-lg font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
@@ -255,7 +255,7 @@ export const ForensicGraphStudio = ({ activeCase, onNavigateToSAR, onOpenAccount
 
           <button
             onClick={handleExportPNG}
-            className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#0B152B] border border-cyan-500/30 text-cyan-300 hover:text-white hover:border-cyan-400 transition-all flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-panel border border-cyan-500/30 text-cyan-300 hover:text-white hover:border-cyan-400 transition-all flex items-center gap-1 cursor-pointer"
             title="Download high-resolution image for court / FinCEN filing"
           >
             <Download className="w-3 h-3" />
@@ -276,7 +276,7 @@ export const ForensicGraphStudio = ({ activeCase, onNavigateToSAR, onOpenAccount
             />
           </form>
 
-          <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#0B152B] border border-cyan-500/30">
+          <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-panel border border-cyan-500/30">
             <button
               type="button"
               onClick={() => setCourtPruningActive(prev => !prev)}
@@ -309,7 +309,7 @@ export const ForensicGraphStudio = ({ activeCase, onNavigateToSAR, onOpenAccount
       </div>
 
       {/* Interactive Timeline Scrubber & Path Finding Strip */}
-      <div className="p-2 sm:p-2.5 rounded-xl bg-[#070D1E] border border-cyan-500/25 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono shadow-inner">
+      <div className="p-2 sm:p-2.5 rounded-xl bg-panel border border-cyan-500/25 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono shadow-inner">
         {/* Timeline Scrubber */}
         <div className="flex items-center gap-2.5 flex-1 min-w-[280px]">
           <button
@@ -367,17 +367,17 @@ export const ForensicGraphStudio = ({ activeCase, onNavigateToSAR, onOpenAccount
           
           {/* Top Left HUD Telemetry Overlay */}
           <div className="absolute top-3 left-3 z-10 pointer-events-none flex items-center gap-2">
-            <div className="px-2.5 py-1 rounded-lg bg-[#050816]/90 backdrop-blur-md border border-cyan-500/40 text-[9px] font-mono text-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.25)] flex items-center gap-1.5">
+            <div className="px-2.5 py-1 rounded-lg bg-panel backdrop-blur-md border border-cyan-500/40 text-[9px] font-mono text-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.25)] flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
               <span>{graphMode === '2D' ? '2D PLANAR FORENSIC VIEW' : '3D SPECTRAL DISPERSION ACTIVE'}</span>
             </div>
-            <div className="hidden sm:flex px-2 py-1 rounded-lg bg-[#050816]/80 backdrop-blur-md border border-indigo-500/30 text-[9px] font-mono text-slate-300">
+            <div className="hidden sm:flex px-2 py-1 rounded-lg bg-panel backdrop-blur-md border border-indigo-500/30 text-[9px] font-mono text-slate-300">
               {graphMode === '2D' ? 'SVG Canvas • 60 FPS • High Clarity' : 'WebGL 3D Engine • 120 FPS'}
             </div>
           </div>
 
           {/* Bottom Left Prismatic Legend Overlay */}
-          <div className="absolute bottom-3 left-3 z-10 pointer-events-none hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#050816]/90 backdrop-blur-md border border-cyan-500/30 text-[9px] font-mono shadow-[0_0_15px_rgba(6,182,212,0.2)]">
+          <div className="absolute bottom-3 left-3 z-10 pointer-events-none hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-panel backdrop-blur-md border border-cyan-500/30 text-[9px] font-mono shadow-[0_0_15px_rgba(6,182,212,0.2)]">
             <span className="flex items-center gap-1 text-cyan-300"><span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#00f2fe]" /> Originator</span>
             <span className="text-slate-600">•</span>
             <span className="flex items-center gap-1 text-rose-300"><span className="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_#ff0055]" /> Conduit Mules</span>
@@ -388,7 +388,7 @@ export const ForensicGraphStudio = ({ activeCase, onNavigateToSAR, onOpenAccount
           </div>
 
           {/* View Canvas Container */}
-          <div className="rounded-xl overflow-hidden flex-1 relative h-full w-full bg-[#050816]">
+          <div className="rounded-xl overflow-hidden flex-1 relative h-full w-full bg-panel">
             {graphMode === '2D' ? (
               <Planar2DGraph
                 selectedNode={selectedNode}

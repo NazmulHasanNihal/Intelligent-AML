@@ -2,101 +2,97 @@
 
 import React, { useState } from 'react';
 import {
-  MailQuestion,
-  ShieldAlert,
-  AlertTriangle,
-  UploadCloud,
-  FileCheck2,
-  Clock,
-  CheckCircle2,
-  Plus,
-  ArrowRight,
-  Lock,
-  Building,
-  Calendar,
-  Send,
   Bell,
-  Check,
-  X,
-  FileText
+  FileText,
+  MailQuestion,
+  Send,
+  ShieldAlert,
+  Sparkles,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { scanTextForTippingOff } from '@/lib/compliance/tippingOff';
-import { PiiText } from '@/components/ui/PiiText';
-import { useBankingStore } from '@/lib/store';
-import { computeFileSha256 } from '@/lib/audit/hashChain';
+import { useAppStore } from '@/store/aml-store';
+import {
+  Badge,
+  Button,
+  FileDropzone,
+  Input,
+  PageHeader,
+  PiiText,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  ResizableWorkspace,
+  type IngestedEvidenceFile,
+} from '@/components/ui';
 
-interface RfiRequestItem {
+interface RfiItem {
   id: string;
   caseId: string;
   targetEntity: string;
   accountNumber: string;
   reason: string;
-  deadlineDays: number;
-  status: 'ISSUED_PENDING' | 'DOCUMENT_UPLOADED' | 'REMINDER_DISPATCHED';
+  status: 'ISSUED_PENDING' | 'REMINDER_DISPATCHED' | 'DOCUMENT_UPLOADED';
   issuedAt: string;
-  requiredDocuments: string[];
 }
 
-const INITIAL_RFIS: RfiRequestItem[] = [
+const NEUTRAL_TEMPLATES = [
   {
-    id: 'RFI-2026-0042',
-    caseId: 'CASE-2026-0881',
-    targetEntity: 'Meghna Industrial & Agro Processing Ltd',
-    accountNumber: 'BD22-EBLB-4829-1092-8823',
-    reason: 'Routine institutional documentation refresh for LC-2026-CTG-88912 commercial invoice verification.',
-    deadlineDays: 7,
-    status: 'ISSUED_PENDING',
-    issuedAt: '2026-09-02 09:00:00 UTC',
-    requiredDocuments: ['Customs Bill of Entry', 'Supplier Commercial Invoice']
+    label: 'LC Commercial Invoice Refresh',
+    text: 'Routine institutional documentation refresh for commercial invoice and customs bill of entry verification.',
   },
   {
-    id: 'RFI-2026-0043',
-    caseId: 'CASE-2026-0882',
-    targetEntity: 'Tanvir Ahmed Logistics',
-    accountNumber: 'BD22-SCBL-9912-3341-7719',
-    reason: 'Periodic customer due diligence update and agent aggregation turnover review.',
-    deadlineDays: 5,
-    status: 'ISSUED_PENDING',
-    issuedAt: '2026-09-02 10:15:00 UTC',
-    requiredDocuments: ['Trade License', 'Agent Commission Settlement Statement']
-  }
+    label: 'Annual KYC Turnover Update',
+    text: 'Periodic customer due diligence update and trade license renewal pursuant to standard banking terms.',
+  },
+  {
+    label: 'MFS Settlement Reconciliation',
+    text: 'Standard merchant settlement statement verification for monthly account reconciliation.',
+  },
 ];
 
 export default function RfiHubPage() {
-  const { addToast, addAuditEntry } = useBankingStore();
-  const [rfis, setRfis] = useState<RfiRequestItem[]>(INITIAL_RFIS);
+  const { addAuditEntry } = useAppStore();
+  const [rfis, setRfis] = useState<RfiItem[]>([
+    {
+      id: 'RFI-2026-0042',
+      caseId: 'CASE-2026-0881',
+      targetEntity: 'Meghna Industrial & Agro Processing Ltd',
+      accountNumber: 'BD22-EBLB-4829-1092-8823',
+      reason: 'Routine institutional documentation refresh for LC-2026-CTG-88912 commercial invoice verification.',
+      status: 'ISSUED_PENDING',
+      issuedAt: '2026-12-03 09:00:00 UTC',
+    },
+    {
+      id: 'RFI-2026-0043',
+      caseId: 'CASE-2026-0894',
+      targetEntity: 'Delta River Logistics & Freight Agency',
+      accountNumber: 'BD22-SCBL-9912-3341-7719',
+      reason: 'Periodic customer due diligence update and agent commission settlement statement review.',
+      status: 'ISSUED_PENDING',
+      issuedAt: '2026-12-03 10:15:00 UTC',
+    },
+  ]);
 
-  // New RFI Form State
+  const [selectedRfiId, setSelectedRfiId] = useState('RFI-2026-0042');
   const [targetEntity, setTargetEntity] = useState('Meghna Industrial & Agro Processing Ltd');
-  const [targetAccount, setTargetAccount] = useState('BD22-EBLB-4829-1092-8823');
-  const [rfiReason, setRfiReason] = useState('Routine institutional documentation refresh for LC-2026-CTG-88912 commercial invoice verification.');
-  const [deadlineDays, setDeadlineDays] = useState(7);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
+  const [accountNumber, setAccountNumber] = useState('BD22-EBLB-4829-1092-8823');
+  const [rfiMessage, setRfiMessage] = useState(NEUTRAL_TEMPLATES[0]!.text);
+  const [files, setFiles] = useState<IngestedEvidenceFile[]>([]);
+  const [isSending, setIsSending] = useState(false);
 
-  // Live anti-tipping-off check
-  const tippingOffCheck = scanTextForTippingOff(rfiReason);
+  const scan = scanTextForTippingOff(rfiMessage);
+  const selectedRfi = rfis.find((r) => r.id === selectedRfiId) || rfis[0];
 
-  const handleRewriteCompliant = () => {
-    setRfiReason(
-      'Periodic account documentation refresh and commercial invoice verification pursuant to standard institutional customer due diligence procedures.'
-    );
-    addToast('Rewritten to Safe Text', 'Prohibited statutory terms replaced with standard commercial KYC language.', 'success');
+  const handleRewriteNeutral = () => {
+    setRfiMessage(NEUTRAL_TEMPLATES[0]!.text);
+    toast.success('Rewritten to Neutral Commercial Language');
   };
 
-  const handleCreateRfi = async (e: React.FormEvent) => {
+  const handleDispatchRfi = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (tippingOffCheck.containsTippingOff) {
-      addToast(
-        'Anti-Tipping-Off Block',
-        'Prohibited AML/SAR language detected (BSA 31 U.S.C. § 5318(g)(2) / MLPA 2012 § 6). Rewrite cleanly.',
-        'critical'
-      );
-      return;
-    }
-
-    const requiredDocuments = ['Customs Bill of Entry', 'Supplier Commercial Invoice'];
-    let createdId = `RFI-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    if (scan.containsTippingOff) return;
+    setIsSending(true);
     try {
       const res = await fetch('/api/v1/rfi', {
         method: 'POST',
@@ -104,323 +100,211 @@ export default function RfiHubPage() {
         body: JSON.stringify({
           caseId: 'CASE-2026-0881',
           targetEntity,
-          accountNumber: targetAccount,
-          reason: rfiReason,
-          deadlineDays: Number(deadlineDays),
-          requiredDocuments
-        })
+          accountNumber,
+          reason: rfiMessage,
+          deadlineDays: 7,
+          requiredDocuments: ['Commercial Invoice', 'Customs Bill of Entry'],
+        }),
       });
-      if (res.status === 422) {
-        const errData = await res.json();
-        addToast('Server Tipping-Off Rejection', errData.message || 'Prohibited terminology blocked.', 'critical');
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error('RFI Blocked', { description: data.message || 'Tipping-off violation' });
         return;
       }
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.rfi?.id) createdId = data.rfi.id;
-      }
-    } catch {
-      // Fall back to deterministic client creation
+      const nextItem: RfiItem = {
+        id: data?.rfi?.id || `RFI-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+        caseId: 'CASE-2026-0881',
+        targetEntity,
+        accountNumber,
+        reason: rfiMessage,
+        status: 'ISSUED_PENDING',
+        issuedAt: new Date().toISOString().slice(0, 19).replace('T', ' ') + ' UTC',
+      };
+      setRfis((prev) => [nextItem, ...prev]);
+      setSelectedRfiId(nextItem.id);
+      await addAuditEntry('RFI_DISPATCHED', `Neutral RFI ${nextItem.id} sent to ${targetEntity}.`, accountNumber);
+      toast.success('Neutral RFI Dispatched', { description: `${nextItem.id} sent cleanly.` });
+    } finally {
+      setIsSending(false);
     }
-
-    const newRfi = {
-      id: createdId,
-      caseId: 'CASE-2026-0881',
-      targetEntity,
-      accountNumber: targetAccount,
-      reason: rfiReason,
-      deadlineDays: Number(deadlineDays),
-      status: 'ISSUED_PENDING' as const,
-      issuedAt: new Date().toISOString().replace('T', ' ').slice(0, 19),
-      requiredDocuments
-    };
-
-    setRfis([newRfi, ...rfis]);
-    addToast('RFI Dispatched', `Issued ${newRfi.id} to ${targetEntity}. Server tipping-off guard passed.`, 'success');
-    addAuditEntry({
-      eventType: 'DOCUMENT_UPLOADED',
-      entityId: newRfi.id,
-      details: `Dispatched customer RFI notice for ${targetEntity}. Reason verified safe under MLPA 2012 § 6.`,
-      actionBy: 'Amina Rahman, CFE (Lead Investigator)'
-    });
   };
 
-  const handleSendReminder = (rfiId: string) => {
+  const handleTriggerReminder = (id: string) => {
     setRfis((prev) =>
-      prev.map((r) =>
-        r.id === rfiId ? { ...r, status: 'REMINDER_DISPATCHED' as any } : r
-      )
+      prev.map((r) => (r.id === id ? { ...r, status: 'REMINDER_DISPATCHED' } : r))
     );
-    addToast('Reminder Sent', `Automated compliance reminder dispatched for ${rfiId}.`, 'info');
+    toast.info(`Reminder dispatched for ${id}`);
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const leftPane = (
+    <div className="space-y-3 text-xs">
+      <div className="font-semibold text-fg">Active RFI Inbox ({rfis.length})</div>
+      <div className="space-y-2">
+        {rfis.map((item) => (
+          <div
+            key={item.id}
+            className={`w-full rounded-xl border p-3 transition-colors ${
+              selectedRfi?.id === item.id
+                ? 'bg-surface border-accent ring-1 ring-accent/30'
+                : 'bg-panel border-line hover:bg-surface'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedRfiId(item.id)}
+              className="w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-md"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono font-semibold text-accent">{item.id}</span>
+                <Badge
+                  variant={
+                    item.status === 'DOCUMENT_UPLOADED'
+                      ? 'cleared'
+                      : item.status === 'REMINDER_DISPATCHED'
+                        ? 'review'
+                        : 'neutral'
+                  }
+                >
+                  {item.status.replace(/_/g, ' ')}
+                </Badge>
+              </div>
+              <div className="font-medium text-fg mt-1">{item.targetEntity}</div>
+            </button>
+            <PiiText value={item.accountNumber} type="account" className="text-muted mt-1" />
+          </div>
+        ))}
+      </div>
 
-    setUploadStatus('Computing client SHA-256 hash & verifying server seal...');
-    try {
-      const buffer = await file.arrayBuffer();
-      const clientHash = await computeFileSha256(buffer);
-      let finalHash = clientHash;
+      {selectedRfi && (
+        <div className="rounded-xl bg-surface border border-line p-3 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-fg">Lifecycle Controls ({selectedRfi.id})</span>
+            <Button
+              variant="outline"
+              size="sm"
+              icon={Bell}
+              onClick={() => handleTriggerReminder(selectedRfi.id)}
+            >
+              Send Reminder
+            </Button>
+          </div>
+          <p className="text-muted">{selectedRfi.reason}</p>
+        </div>
+      )}
+    </div>
+  );
 
-      try {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('rfiId', rfis[0]?.id || 'RFI-2026-0042');
-        formData.append('clientSha256', clientHash);
-        const res = await fetch('/api/v1/rfi/upload', { method: 'POST', body: formData });
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.sha256) finalHash = data.sha256;
-        }
-      } catch {
-        // Retain WebCrypto digest fallback
-      }
+  const rightPane = (
+    <div className="space-y-4 text-xs">
+      <form onSubmit={handleDispatchRfi} className="space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <span className="font-semibold text-fg flex items-center gap-1.5">
+            <MailQuestion className="w-4 h-4 text-accent" strokeWidth={1.5} />
+            Compose Anti-Tipping-Off Protected RFI
+          </span>
 
-      setUploadStatus(`Verified & Anchored! SHA-256: ${finalHash.slice(0, 20)}...`);
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" icon={FileText}>
+                Neutral Templates
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-72 space-y-1.5">
+              {NEUTRAL_TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.label}
+                  type="button"
+                  onClick={() => setRfiMessage(tpl.text)}
+                  className="w-full text-left rounded-md px-2.5 py-2 text-xs hover:bg-surface text-fg cursor-pointer"
+                >
+                  {tpl.label}
+                </button>
+              ))}
+            </PopoverContent>
+          </Popover>
+        </div>
 
-      // Update first RFI status
-      setRfis((prev) =>
-        prev.map((r, i) =>
-          i === 0 ? { ...r, status: 'DOCUMENT_UPLOADED' as any } : r
-        )
-      );
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <Input label="Recipient Entity" value={targetEntity} onChange={(e) => setTargetEntity(e.target.value)} />
+          <Input label="Account" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} />
+        </div>
 
-      addAuditEntry({
-        eventType: 'DOCUMENT_UPLOADED',
-        entityId: rfis[0]?.id || 'RFI-2026-0042',
-        details: `Customer uploaded ${file.name} for RFI response. Anchored SHA-256: ${finalHash}`,
-        actionBy: 'Customer Portal Ingestion'
-      });
-      addToast('Document Verified', `${file.name} server-hashed and attached to RFI record.`, 'success');
-    } catch (err) {
-      setUploadStatus('Failed to compute file digest.');
-    }
-  };
+        <textarea
+          rows={4}
+          value={rfiMessage}
+          onChange={(e) => setRfiMessage(e.target.value)}
+          aria-label="RFI message body"
+          className={`w-full rounded-xl border p-3 text-xs text-fg bg-panel focus-visible:outline-none focus-visible:ring-2 ${
+            scan.containsTippingOff
+              ? 'border-tier-1 focus-visible:ring-tier-1'
+              : 'border-line focus-visible:ring-accent'
+          }`}
+        />
+
+        {scan.containsTippingOff && (
+          <div
+            role="alert"
+            className="rounded-xl border border-tier1-crimson-border bg-tier1-crimson-bg p-3 space-y-2"
+          >
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="font-semibold text-tier-1 flex items-center gap-1.5">
+                <ShieldAlert className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                Criminal Anti-Tipping-Off Lock (MLPA 2012 § 6 / 31 U.S.C. § 5318(g)(2))
+              </span>
+              <Button variant="danger" size="sm" icon={Sparkles} onClick={handleRewriteNeutral}>
+                Rewrite to Neutral Commercial Language
+              </Button>
+            </div>
+            <p className="text-tier-1 font-mono">
+              Prohibited phrases: {scan.matchedPhrases.join(', ')}
+            </p>
+          </div>
+        )}
+
+        <Button
+          type="submit"
+          variant={scan.containsTippingOff ? 'danger' : 'primary'}
+          size="md"
+          icon={Send}
+          disabled={scan.containsTippingOff}
+          loading={isSending}
+          className="w-full"
+        >
+          {scan.containsTippingOff ? 'Dispatch Blocked (Tipping-Off Detected)' : 'Dispatch Neutral RFI'}
+        </Button>
+      </form>
+
+      <FileDropzone
+        files={files}
+        onFilesAdded={(added) => {
+          setFiles((prev) => [...prev, ...added]);
+          if (selectedRfi) {
+            setRfis((prev) =>
+              prev.map((r) => (r.id === selectedRfi.id ? { ...r, status: 'DOCUMENT_UPLOADED' } : r))
+            );
+          }
+          toast.success('Customer Response Hashed & Logged');
+        }}
+        onRemoveFile={(id) => setFiles((prev) => prev.filter((f) => f.id !== id))}
+        label="Customer Portal Response Dropzone (Live SHA-256)"
+      />
+    </div>
+  );
 
   return (
-    <div className="p-4 sm:p-5 lg:p-6 max-w-[1750px] mx-auto space-y-5">
-      {/* Page Title */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2 font-sans">
-            <MailQuestion className="w-5 h-5 text-indigo-400" />
-            Compliance Request for Information (RFI) Hub
-          </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Controlled counterparty outreach with live Anti-Tipping-Off Guard (31 U.S.C. § 5318(g)(2) &amp; MLPA 2012 § 6).
-          </p>
-        </div>
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-4">
+      <PageHeader
+        title="Compliance RFI Hub"
+        subtitle="Real-time anti-tipping-off lock and WebCrypto SHA-256 document verification."
+        badge={<Badge variant="accent" dot>MLPA 2012 § 6 Guard Active</Badge>}
+      />
 
-        <div className="flex items-center gap-2">
-          <div className="px-3 py-1.5 rounded-lg bg-[#0F172A] border border-[#334155] text-xs font-mono text-slate-300">
-            <span>Active Outbound Notices: <strong>{rfis.length} Requests</strong></span>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Split Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left Column: Author Safe RFI Notice Form */}
-        <div className="lg:col-span-6 bg-[#0F172A] border border-[#1E293B] rounded-2xl p-5 shadow-2xl space-y-4">
-          <div>
-            <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2 font-mono">
-              <Send className="w-4 h-4 text-indigo-400" />
-              Author Statutory-Safe Customer Notice
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Strictly prohibits AML, SAR, or law enforcement language to avoid tipping off customers under penalty of law.
-            </p>
-          </div>
-
-          <form onSubmit={handleCreateRfi} className="space-y-4 text-xs font-sans">
-            <div>
-              <label className="text-slate-400 block mb-1 font-mono uppercase text-[10px]">Target Corporate Entity</label>
-              <input
-                type="text"
-                required
-                value={targetEntity}
-                onChange={(e) => setTargetEntity(e.target.value)}
-                className="w-full px-3 py-2 bg-[#0B0F17] border border-[#334155] rounded-lg text-slate-100 focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="text-slate-400 block mb-1 font-mono uppercase text-[10px]">Account Number (Masked)</label>
-              <input
-                type="text"
-                required
-                value={targetAccount}
-                onChange={(e) => setTargetAccount(e.target.value)}
-                className="w-full px-3 py-2 bg-[#0B0F17] border border-[#334155] rounded-lg text-slate-100 focus:outline-none focus:border-indigo-500 font-mono"
-              />
-            </div>
-
-            {/* RFI Reason with Live Anti-Tipping-Off Scanner */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-slate-400 font-mono uppercase text-[10px]">Customer-Facing Notice Reason</label>
-                {tippingOffCheck.containsTippingOff ? (
-                  <span className="text-[10px] font-mono font-bold text-rose-400 animate-pulse flex items-center gap-1">
-                    <AlertTriangle className="w-3 h-3" />
-                    TIPPING-OFF VIOLATION DETECTED
-                  </span>
-                ) : (
-                  <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" />
-                    Statutory Language Compliant
-                  </span>
-                )}
-              </div>
-
-              <textarea
-                value={rfiReason}
-                onChange={(e) => setRfiReason(e.target.value)}
-                rows={4}
-                className={`w-full p-3 bg-[#0B0F17] border rounded-xl text-xs font-mono text-slate-100 focus:outline-none transition-colors ${
-                  tippingOffCheck.containsTippingOff
-                    ? 'border-rose-500 focus:border-rose-400'
-                    : 'border-[#334155] focus:border-indigo-500'
-                }`}
-              />
-
-              {/* Tipping-Off Alert Banner with 1-Click Fix */}
-              {tippingOffCheck.containsTippingOff && (
-                <div className="mt-2 p-3 bg-rose-950/40 border border-rose-800 rounded-xl space-y-2 text-xs text-rose-300">
-                  <div className="flex items-center justify-between">
-                    <span>
-                      Contains prohibited terms: <strong>{tippingOffCheck.matchedPhrases.join(', ')}</strong>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleRewriteCompliant}
-                      className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white font-semibold text-[11px] cursor-pointer"
-                    >
-                      1-Click Safe Rewrite
-                    </button>
-                  </div>
-                  <p className="text-[10px] text-rose-400">
-                    Disclosing AML investigations or SAR status constitutes an offense under MLPA 2012 § 6.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-slate-400 block mb-1 font-mono uppercase text-[10px]">Response Deadline</label>
-                <select
-                  value={deadlineDays}
-                  onChange={(e) => setDeadlineDays(Number(e.target.value))}
-                  className="w-full px-3 py-2 bg-[#0B0F17] border border-[#334155] rounded-lg text-slate-100 cursor-pointer"
-                >
-                  <option value={3}>3 Business Days (Expedited)</option>
-                  <option value={7}>7 Business Days (Standard)</option>
-                  <option value={14}>14 Business Days (Commercial)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-slate-400 block mb-1 font-mono uppercase text-[10px]">Transmission Channel</label>
-                <select className="w-full px-3 py-2 bg-[#0B0F17] border border-[#334155] rounded-lg text-slate-100 cursor-pointer">
-                  <option>Secure Corporate Banking Portal</option>
-                  <option>Encrypted SWIFT MT999 Notice</option>
-                  <option>Certified Mail / Branch Delivery</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={tippingOffCheck.containsTippingOff || isSubmitting}
-                className={`w-full py-2.5 px-4 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer ${
-                  tippingOffCheck.containsTippingOff
-                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                    : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/20'
-                }`}
-              >
-                <Send className="w-4 h-4" />
-                <span>Issue Customer RFI Notice</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        {/* Right Column: Active RFI Tracking Queue & Customer Upload Simulation */}
-        <div className="lg:col-span-6 space-y-4">
-          {/* Customer Document Response Simulator */}
-          <div className="p-4 rounded-xl bg-[#0F172A] border border-[#1E293B] shadow-xl space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold text-slate-200 uppercase tracking-wider font-mono flex items-center gap-2">
-                <UploadCloud className="w-4 h-4 text-emerald-400" />
-                Customer Response Portal Simulation
-              </h3>
-              <span className="text-[10px] font-mono text-emerald-400">WebCrypto SHA-256 Engine</span>
-            </div>
-
-            <p className="text-xs text-slate-400">
-              Simulate customer uploading requested customs clearance bills or pro-forma invoices in response to active RFI.
-            </p>
-
-            <label className="p-4 border-2 border-dashed border-[#334155] hover:border-emerald-500 rounded-xl flex items-center justify-center gap-3 cursor-pointer bg-[#0B0F17]/60 transition-colors">
-              <UploadCloud className="w-5 h-5 text-slate-400" />
-              <span className="text-xs text-slate-300 font-medium">Drop response document to verify cryptographic digest</span>
-              <input type="file" onChange={handleFileUpload} className="hidden" />
-            </label>
-
-            {uploadStatus && (
-              <div className="p-2.5 bg-[#0B0F17] rounded-lg border border-emerald-500/30 text-xs font-mono text-emerald-300">
-                {uploadStatus}
-              </div>
-            )}
-          </div>
-
-          {/* Active Outbound Notices List */}
-          <div className="bg-[#0F172A] border border-[#1E293B] rounded-2xl p-4 shadow-xl space-y-3">
-            <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider font-mono">
-              Active Outbound RFI Notices Queue
-            </h3>
-
-            <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
-              {rfis.map((rfi) => (
-                <div
-                  key={rfi.id}
-                  className="p-3 bg-[#0B0F17] border border-[#1E293B] rounded-xl text-xs space-y-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono font-bold text-indigo-400">{rfi.id}</span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
-                      rfi.status === 'DOCUMENT_UPLOADED'
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                        : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                    }`}>
-                      {rfi.status}
-                    </span>
-                  </div>
-
-                  <div className="font-medium text-slate-200">{rfi.targetEntity}</div>
-                  <p className="text-[11px] text-slate-400 font-mono leading-relaxed truncate">
-                    {rfi.reason}
-                  </p>
-
-                  <div className="pt-2 border-t border-[#1E293B]/60 flex items-center justify-between text-[11px]">
-                    <span className="text-slate-500 font-mono">Deadline: {rfi.deadlineDays} Days</span>
-                    <button
-                      onClick={() => handleSendReminder(rfi.id)}
-                      className="text-sky-400 hover:text-sky-300 font-semibold flex items-center gap-1 cursor-pointer"
-                    >
-                      <Bell className="w-3 h-3" />
-                      <span>Send Reminder</span>
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
+      <ResizableWorkspace
+        storageKey="rfi_inbox"
+        leftPane={leftPane}
+        rightPane={rightPane}
+        rightTitle="RFI Composer & Dropzone"
+      />
     </div>
   );
 }

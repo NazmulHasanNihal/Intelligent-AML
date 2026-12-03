@@ -189,7 +189,7 @@ export const BatchCSVIngestModal = ({ isOpen, onClose, onImportToQueue }) => {
         {/* Header */}
         <div className="p-3.5 sm:p-4 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-card)]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-[#257843] to-[#144726] border border-[#113C21] flex items-center justify-center text-white shadow-sm">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-[#257843] to-[#144726] border border-line flex items-center justify-center text-white shadow-sm">
               <UploadCloud className="w-4 h-4" />
             </div>
             <div>

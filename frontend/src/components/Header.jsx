@@ -3,7 +3,7 @@ import { Shield, Lock, CheckCircle2 } from 'lucide-react';
 
 export const Header = ({ healthStatus }) => {
   return (
-    <header className="border-b border-slate-800/80 bg-[#050b1a]/90 backdrop-blur-md sticky top-0 z-50 px-6 py-3.5">
+    <header className="border-b border-slate-800/80 bg-panel backdrop-blur-md sticky top-0 z-50 px-6 py-3.5">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         {/* Brand */}
         <div className="flex items-center gap-3">

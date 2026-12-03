@@ -38,7 +38,7 @@ const NAV_SECTIONS = [
         label: 'Surveillance & Telemetry',
         hotkey: '1',
         badge: 'Live Feed',
-        badgeClass: 'bg-[#1B5E34]/15 text-[#1B5E34] dark:text-[#82C793] border-[#1B5E34]/30 shadow-sm font-semibold',
+        badgeClass: 'bg-surface text-muted dark:text-muted border-line shadow-sm font-semibold',
         desc: 'Streaming telemetry, risk gauges & scenarios',
         icon: Zap,
       },
@@ -61,7 +61,7 @@ const NAV_SECTIONS = [
         label: 'Forensic Graph Studio',
         hotkey: '3',
         badge: '2D / 3D',
-        badgeClass: 'bg-[#1B5E34]/20 text-[#12381E] dark:text-[#82C793] border-[#1B5E34]/40 shadow-sm font-semibold',
+        badgeClass: 'bg-surface text-muted dark:text-muted border-line shadow-sm font-semibold',
         desc: 'Planar 2D and WebGL 3D wash loop visualizer',
         icon: Share2,
       },
@@ -84,7 +84,7 @@ const NAV_SECTIONS = [
         label: 'Remediation & RFI Hub',
         hotkey: '5',
         badge: 'Internal RFI',
-        badgeClass: 'bg-[#1B5E34]/15 text-[#1B5E34] dark:text-[#82C793] border-[#1B5E34]/30 shadow-sm font-semibold',
+        badgeClass: 'bg-surface text-muted dark:text-muted border-line shadow-sm font-semibold',
         desc: 'Internal RFI generator & policy simulator',
         icon: UserCheck,
       },
@@ -98,7 +98,7 @@ const NAV_SECTIONS = [
         label: 'Model Risk & Audit Vault',
         hotkey: '6',
         badge: '15 Benchmarks',
-        badgeClass: 'bg-[#1B5E34]/25 text-[#12381E] dark:text-[#82C793] border-[#1B5E34]/50 shadow-sm font-semibold',
+        badgeClass: 'bg-surface text-muted dark:text-muted border-line shadow-sm font-semibold',
         desc: 'SHA-256 Merkle proofs & 15-dataset scorecard',
         icon: BarChart3,
       },
@@ -136,13 +136,13 @@ export const Sidebar = ({
         }`}>
           {!isCollapsed ? (
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-[#113C21] flex items-center justify-center text-white shadow-[var(--skeuo-btn)] shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-line flex items-center justify-center text-white shadow-[var(--skeuo-btn)] shrink-0">
                 <Shield className="w-4 h-4 text-white" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1">
                   <span className="font-bold text-xs text-[var(--text-primary)] tracking-tight font-sans truncate">INTELLIGENT-AML</span>
-                  <span className="text-[8px] font-mono px-1.5 py-0.5 rounded font-bold bg-[#1B5E34]/15 text-[#1B5E34] dark:text-[#82C793] border border-[#1B5E34]/30 shadow-sm shrink-0">
+                  <span className="text-[8px] font-mono px-1.5 py-0.5 rounded font-bold bg-surface text-muted dark:text-muted border border-line shadow-sm shrink-0">
                     C-STGB
                   </span>
                 </div>
@@ -150,7 +150,7 @@ export const Sidebar = ({
               </div>
             </div>
           ) : (
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-[#113C21] flex items-center justify-center text-white shadow-[var(--skeuo-btn)]">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-line flex items-center justify-center text-white shadow-[var(--skeuo-btn)]">
               <Shield className="w-4 h-4 text-white" />
             </div>
           )}
@@ -186,7 +186,7 @@ export const Sidebar = ({
                       title={isCollapsed ? item.label : undefined}
                       className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left transition-all duration-150 cursor-pointer ${
                         isActive
-                          ? 'bg-gradient-to-b from-[#257843] to-[#174E2B] border border-[#113C21] text-white shadow-[var(--skeuo-btn)] active:translate-y-0.5'
+                          ? 'bg-gradient-to-b from-[#257843] to-[#174E2B] border border-line text-white shadow-[var(--skeuo-btn)] active:translate-y-0.5'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.04] border border-transparent active:translate-y-0.5'
                       }`}
                     >
@@ -239,7 +239,7 @@ export const Sidebar = ({
         {!isCollapsed && (
           <div className="p-1.5 rounded-lg bg-[var(--bg-card-elevated)] border border-[var(--border-subtle)] flex items-center justify-between shadow-[var(--skeuo-card-shadow)] text-[10px]">
             <div className="flex items-center gap-1.5 truncate">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#1B5E34] dark:bg-[#82C793] animate-pulse shadow-sm shrink-0" />
+              <div className="w-1.5 h-1.5 rounded-full bg-surface dark:bg-surface animate-pulse shadow-sm shrink-0" />
               <span className="font-mono text-[var(--accent-primary)] font-semibold truncate">C-STGB Kernel Active</span>
             </div>
             <span className="font-mono text-[var(--text-secondary)] text-[9px] shrink-0">0.45ms</span>

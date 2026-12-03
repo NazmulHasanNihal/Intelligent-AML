@@ -68,6 +68,9 @@ dist/
 frontend/dist/
 .next/
 frontend/.next/
+frontend/playwright-report/
+frontend/test-results/
+frontend/qa/screens/
 .eslintcache
 *.tsbuildinfo
 npm-debug.log*

@@ -96,7 +96,7 @@ export const TopNavbar = ({
 
           {/* Institutional Branding Banner */}
           <div className="flex items-center gap-2 pr-3 border-r border-[var(--border-subtle)] shrink-0">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-[#113C21] flex items-center justify-center text-white shadow-sm">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-line flex items-center justify-center text-white shadow-sm">
               <Shield className="w-4 h-4 text-white" />
             </div>
             <div className="hidden md:block">

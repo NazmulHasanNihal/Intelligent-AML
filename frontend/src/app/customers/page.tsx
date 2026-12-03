@@ -1,37 +1,50 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  Users,
-  Search,
-  Building2,
-  User,
-  ShieldAlert,
-  AlertTriangle,
-  CheckCircle2,
-  TrendingUp,
   FileText,
-  MailQuestion,
   GitFork,
-  ExternalLink,
+  MailQuestion,
   RefreshCw,
-  SlidersHorizontal,
-  ChevronRight,
+  Search,
   ShieldCheck,
-  Calendar,
-  DollarSign
+  SlidersHorizontal,
 } from 'lucide-react';
-import { useBankingStore } from '@/lib/store';
-import { PiiText } from '@/components/ui/PiiText';
-import { CommercialCustomer } from '@/lib/data/commercialSeed';
-import { formatCurrencyByJurisdiction } from '@/lib/compliance/jurisdictions';
+import { useAppStore } from '@/store/aml-store';
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  EmptyState,
+  PageHeader,
+  PiiText,
+  SegmentedControl,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui';
+
+function daysUntilDate(isoDate: string): number {
+  const target = new Date(isoDate).getTime();
+  if (Number.isNaN(target)) return 90;
+  return Math.max(0, Math.ceil((target - Date.now()) / 86400000));
+}
 
 export default function CustomerDirectoryPage() {
-  const { customers, updateCustomerRiskRating, jurisdiction, setFourEyesModalOpen } = useBankingStore();
+  const {
+    customers,
+    alerts,
+    updateCustomerRiskRating,
+    triggerEddRefresh,
+    setFourEyesModalOpen,
+  } = useAppStore();
+
   const [selectedCustomerId, setSelectedCustomerId] = useState<string>(customers[0]?.id || '');
   const [searchQuery, setSearchQuery] = useState('');
-  const [riskFilter, setRiskFilter] = useState<'ALL' | 'HIGH_EDD' | 'MEDIUM' | 'LOW' | 'PROHIBITED'>('ALL');
+  const [riskFilter, setRiskFilter] = useState<'ALL' | 'HIGH_EDD' | 'MEDIUM' | 'LOW'>('ALL');
   const [ratingModalOpen, setRatingModalOpen] = useState(false);
   const [newRating, setNewRating] = useState<'HIGH_EDD' | 'MEDIUM' | 'LOW'>('HIGH_EDD');
   const [ratingMemo, setRatingMemo] = useState('');
@@ -39,380 +52,391 @@ export default function CustomerDirectoryPage() {
   const filteredCustomers = useMemo(() => {
     return customers.filter((cust) => {
       const matchesRisk = riskFilter === 'ALL' || cust.riskRating === riskFilter;
+      const q = searchQuery.toLowerCase();
       const matchesSearch =
-        searchQuery === '' ||
-        cust.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        cust.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        cust.accountNumber.toLowerCase().includes(searchQuery.toLowerCase());
-
+        !q ||
+        cust.name.toLowerCase().includes(q) ||
+        cust.id.toLowerCase().includes(q) ||
+        cust.accountNumber.toLowerCase().includes(q);
       return matchesRisk && matchesSearch;
     });
   }, [customers, riskFilter, searchQuery]);
 
-  const selectedCustomer = useMemo(() => {
-    return customers.find((c) => c.id === selectedCustomerId) || customers[0];
-  }, [customers, selectedCustomerId]);
+  const selectedCustomer = useMemo(
+    () => customers.find((c) => c.id === selectedCustomerId) || filteredCustomers[0] || null,
+    [customers, filteredCustomers, selectedCustomerId]
+  );
+
+  const customerAlerts = useMemo(() => {
+    if (!selectedCustomer) return [];
+    return alerts.filter((a) => a.account === selectedCustomer.accountNumber).slice(0, 10);
+  }, [alerts, selectedCustomer]);
 
   const handleUpdateRating = () => {
     if (!selectedCustomer) return;
-    updateCustomerRiskRating(selectedCustomer.id, newRating, ratingMemo || 'Supervisory risk re-assessment.');
+    updateCustomerRiskRating(
+      selectedCustomer.id,
+      newRating,
+      ratingMemo || 'Supervisory risk re-assessment.'
+    );
     setRatingModalOpen(false);
     setRatingMemo('');
   };
 
   return (
-    <div className="p-4 sm:p-5 lg:p-6 max-w-[1750px] mx-auto space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2 font-sans">
-            <Users className="w-5 h-5 text-emerald-400" />
-            Customer 360° KYC/EDD Institutional Profiles
-          </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
-            EDD dossiers, Ultimate Beneficial Ownership (UBO), and expected turnover variance.
-          </p>
-        </div>
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
+      <PageHeader
+        title="Customer 360° KYC / EDD Dossier"
+        subtitle="Beneficial ownership, KYC expiry countdowns, and declared vs. actual turnover variance."
+        badge={<Badge variant="accent" dot>{customers.length} Entities</Badge>}
+      />
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0F172A] border border-[#334155] text-xs font-mono text-slate-300">
-            <span>Customer Base: <strong>{customers.length} Entities</strong></span>
-            <span>•</span>
-            <span className="text-rose-400">
-              <strong>{customers.filter((c) => c.riskRating === 'HIGH_EDD').length} High Risk (EDD)</strong>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Split Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left Side: Customer Directory List */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Left: Searchable Customer List */}
         <div className="lg:col-span-5 space-y-3">
-          {/* Search and Risk Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#1E293B]">
-            <div className="flex items-center gap-1">
-              {(['ALL', 'HIGH_EDD', 'MEDIUM', 'LOW'] as const).map((r) => (
-                <button
-                  key={r}
-                  onClick={() => setRiskFilter(r)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                    riskFilter === r
-                      ? 'bg-[#1E293B] text-slate-100 border border-[#334155]'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {r === 'ALL' ? 'All' : r === 'HIGH_EDD' ? 'High (EDD)' : r}
-                </button>
-              ))}
-            </div>
-
-            <div className="relative w-44">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-slate-500" />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <SegmentedControl
+              ariaLabel="Filter customers by risk rating"
+              value={riskFilter}
+              onChange={setRiskFilter}
+              options={[
+                { value: 'ALL', label: 'All' },
+                { value: 'HIGH_EDD', label: 'High EDD' },
+                { value: 'MEDIUM', label: 'Medium' },
+                { value: 'LOW', label: 'Low' },
+              ]}
+            />
+            <div className="relative flex-1 min-w-[160px]">
+              <Search
+                className="w-3.5 h-3.5 text-muted absolute left-2.5 top-1/2 -translate-y-1/2"
+                strokeWidth={1.5}
+              />
               <input
-                type="text"
-                placeholder="Search entities..."
+                type="search"
+                placeholder="Search entity or account..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-2.5 py-1 bg-[#0F172A] border border-[#334155] rounded-lg text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-line bg-panel pl-8 pr-3 text-xs text-fg placeholder:text-muted"
               />
             </div>
           </div>
 
-          {/* Customer Cards List */}
-          <div className="space-y-2 max-h-[700px] overflow-y-auto pr-1">
-            {filteredCustomers.map((cust) => {
-              const isSelected = selectedCustomer?.id === cust.id;
-              const variancePct = ((cust.actualMonthlyTurnoverUsd - cust.declaredMonthlyTurnoverUsd) / cust.declaredMonthlyTurnoverUsd) * 100;
-
-              return (
-                <div
-                  key={cust.id}
-                  onClick={() => setSelectedCustomerId(cust.id)}
-                  className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#1E293B]/80 border-emerald-500 shadow-lg'
-                      : 'bg-[#0F172A] border-[#1E293B] hover:border-[#334155]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
-                          cust.riskRating === 'HIGH_EDD'
-                            ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+          {filteredCustomers.length === 0 ? (
+            <EmptyState
+              title="No Customers Found"
+              description="No KYC records match your filter."
+              actionLabel="Reset Filter"
+              onAction={() => {
+                setRiskFilter('ALL');
+                setSearchQuery('');
+              }}
+            />
+          ) : (
+            <div className="space-y-2 max-h-[640px] overflow-y-auto pr-1">
+              {filteredCustomers.map((cust) => {
+                const isSelected = selectedCustomer?.id === cust.id;
+                const variancePct =
+                  ((cust.actualMonthlyTurnoverUsd - cust.declaredMonthlyTurnoverUsd) /
+                    Math.max(1, cust.declaredMonthlyTurnoverUsd)) *
+                  100;
+                return (
+                  <button
+                    key={cust.id}
+                    type="button"
+                    onClick={() => setSelectedCustomerId(cust.id)}
+                    className={`w-full text-left rounded-xl border p-3.5 transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-panel border-accent ring-1 ring-accent/30'
+                        : 'bg-panel border-line hover:bg-surface'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-fg truncate">{cust.name}</span>
+                      <Badge
+                        variant={
+                          cust.riskRating === 'HIGH_EDD' || cust.riskRating === 'PROHIBITED'
+                            ? 'critical'
                             : cust.riskRating === 'MEDIUM'
-                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                            : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                        }`}
+                              ? 'review'
+                              : 'cleared'
+                        }
                       >
                         {cust.riskRating.replace(/_/g, ' ')}
-                      </span>
-                      <span className="text-xs font-bold text-slate-100">{cust.name}</span>
+                      </Badge>
                     </div>
-
-                    <span className="text-[10px] font-mono text-slate-500">{cust.id}</span>
-                  </div>
-
-                  <div className="mt-2 flex items-center justify-between text-xs text-slate-400">
-                    <span className="truncate">{cust.type}</span>
-                    <span className={`font-mono text-[11px] font-semibold ${variancePct > 50 ? 'text-rose-400' : 'text-emerald-400'}`}>
-                      {variancePct > 0 ? `+${variancePct.toFixed(0)}%` : `${variancePct.toFixed(0)}%`} Volume Variance
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                    <div className="mt-2 flex items-center justify-between text-xs text-muted font-mono tabular-aml">
+                      <span>{cust.type}</span>
+                      <span className={variancePct > 50 ? 'text-tier-1 font-semibold' : 'text-tier-3'}>
+                        {variancePct > 0 ? `+${variancePct.toFixed(0)}%` : `${variancePct.toFixed(0)}%`} Variance
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Right Side: Customer Dossier View */}
-        <div className="lg:col-span-7 bg-[#0F172A] border border-[#1E293B] rounded-2xl p-6 shadow-2xl space-y-6">
+        {/* Right: Tabbed 360° Dossier */}
+        <div className="lg:col-span-7 rounded-xl bg-panel border border-line p-5">
           {selectedCustomer ? (
-            <div className="space-y-6">
-              {/* Header Profile Bar */}
-              <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#1E293B]">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-line">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
-                      selectedCustomer.riskRating === 'HIGH_EDD'
-                        ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-                        : selectedCustomer.riskRating === 'MEDIUM'
-                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                        : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                    }`}>
-                      {selectedCustomer.riskRating.replace(/_/g, ' ')}
-                    </span>
-                    <h2 className="text-lg font-bold text-slate-100 font-sans">
-                      {selectedCustomer.name}
-                    </h2>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-base font-semibold text-fg">{selectedCustomer.name}</h2>
+                    <Badge
+                      variant={
+                        selectedCustomer.accountStatus === 'FROZEN' ? 'critical' : 'cleared'
+                      }
+                      dot
+                    >
+                      {selectedCustomer.accountStatus}
+                    </Badge>
                   </div>
-                  <p className="text-xs text-slate-400 mt-1 flex flex-wrap items-center gap-x-1.5">
-                    <span>Account:</span> <PiiText value={selectedCustomer.accountNumber} type="account" className="text-slate-200 font-mono font-bold" /> <span>• Onboarded: <strong className="text-slate-200 font-mono">{selectedCustomer.onboardedDate}</strong></span> <span>• Next Review: <strong className="text-slate-200 font-mono">{selectedCustomer.nextReviewDate}</strong></span>
-                  </p>
+                  <div className="text-xs text-muted mt-1 flex flex-wrap items-center gap-x-2">
+                    <PiiText value={selectedCustomer.accountNumber} type="account" />
+                    <span>•</span>
+                    <span className="font-mono tabular-aml">
+                      KYC Renewal in {daysUntilDate(selectedCustomer.nextReviewDate)}d ({selectedCustomer.nextReviewDate})
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={RefreshCw}
+                    onClick={() => triggerEddRefresh(selectedCustomer.id)}
+                  >
+                    Refresh EDD
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    icon={SlidersHorizontal}
                     onClick={() => {
-                      setNewRating(selectedCustomer.riskRating === 'HIGH_EDD' ? 'HIGH_EDD' : selectedCustomer.riskRating === 'MEDIUM' ? 'MEDIUM' : 'LOW');
+                      setNewRating(
+                        selectedCustomer.riskRating === 'LOW'
+                          ? 'LOW'
+                          : selectedCustomer.riskRating === 'MEDIUM'
+                            ? 'MEDIUM'
+                            : 'HIGH_EDD'
+                      );
                       setRatingModalOpen(true);
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-[#1E293B] hover:bg-[#334155] text-slate-200 text-xs font-semibold border border-[#334155] cursor-pointer"
                   >
-                    Adjust Risk Rating
-                  </button>
-
-                  <Link
-                    href={`/graph?node=${encodeURIComponent(selectedCustomer.accountNumber)}`}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5"
-                  >
-                    <GitFork className="w-3.5 h-3.5" />
-                    <span>Inspect Graph</span>
-                  </Link>
+                    Risk Rating
+                  </Button>
                 </div>
               </div>
 
-              {/* KYC Identification Matrix */}
-              <div>
-                <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 font-mono">
-                  KYC &amp; Corporate Registration
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                  <div className="p-3 rounded-xl bg-[#0B0F17] border border-[#1E293B]">
-                    <span className="text-slate-500 text-[10px] font-mono block">Trade License / Reg No</span>
-                    <span className="font-mono font-bold text-slate-200 mt-0.5 block">{selectedCustomer.registrationNo}</span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-[#0B0F17] border border-[#1E293B]">
-                    <span className="text-slate-500 text-[10px] font-mono block">Masked NID / TIN</span>
-                    <PiiText value={selectedCustomer.maskedNidTin} type="account" className="font-mono font-bold text-slate-200 mt-0.5 block" />
-                  </div>
-                  <div className="p-3 rounded-xl bg-[#0B0F17] border border-[#1E293B]">
-                    <span className="text-slate-500 text-[10px] font-mono block">Account Status</span>
-                    <span className={`font-mono font-bold mt-0.5 block ${selectedCustomer.accountStatus === 'FROZEN' ? 'text-rose-400' : 'text-emerald-400'}`}>
-                      {selectedCustomer.accountStatus}
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <Tabs defaultValue="overview">
+                <TabsList className="w-full overflow-x-auto">
+                  <TabsTrigger value="overview">Overview</TabsTrigger>
+                  <TabsTrigger value="accounts">Accounts</TabsTrigger>
+                  <TabsTrigger value="alerts">Alerts ({customerAlerts.length})</TabsTrigger>
+                  <TabsTrigger value="network">Network</TabsTrigger>
+                  <TabsTrigger value="documents">Documents</TabsTrigger>
+                </TabsList>
 
-              {/* Turnover Variance Analysis */}
-              <div>
-                <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 font-mono flex items-center justify-between">
-                  <span>Declared vs Actual Monthly Turnover</span>
-                  <span className="text-[10px] font-mono text-amber-400">
-                    Threshold: &gt;50% Variance Triggers EDD
-                  </span>
-                </h3>
-
-                <div className="p-4 rounded-xl bg-[#0B0F17] border border-[#1E293B] space-y-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <div>
-                      <span className="text-slate-400">Declared Turnover: </span>
-                      <strong className="text-slate-200 font-mono">
-                        ${selectedCustomer.declaredMonthlyTurnoverUsd.toLocaleString()} USD
-                      </strong>
+                <TabsContent value="overview" className="space-y-4 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono">
+                    <div className="rounded-lg bg-surface border border-line p-3">
+                      <span className="text-muted block">Registration</span>
+                      <span className="font-semibold text-fg mt-0.5 block">
+                        {selectedCustomer.registrationNo}
+                      </span>
                     </div>
-                    <div>
-                      <span className="text-slate-400">Actual Trailing Turnover: </span>
-                      <strong className="text-emerald-400 font-mono text-sm">
-                        ${selectedCustomer.actualMonthlyTurnoverUsd.toLocaleString()} USD
-                      </strong>
+                    <div className="rounded-lg bg-surface border border-line p-3">
+                      <span className="text-muted block">NID / TIN</span>
+                      <PiiText value={selectedCustomer.actualNidTin} type="id" className="mt-0.5" />
+                    </div>
+                    <div className="rounded-lg bg-surface border border-line p-3">
+                      <span className="text-muted block">KYC Status</span>
+                      <span className="font-semibold text-accent mt-0.5 block">
+                        {selectedCustomer.kycStatus}
+                      </span>
                     </div>
                   </div>
 
-                  {/* Visual Progress Bar */}
-                  <div className="w-full h-3 bg-[#1E293B] rounded-full overflow-hidden flex">
-                    <div
-                      style={{
-                        width: `${Math.min(
-                          (selectedCustomer.declaredMonthlyTurnoverUsd / selectedCustomer.actualMonthlyTurnoverUsd) * 100,
-                          100
-                        )}%`,
-                      }}
-                      className="bg-sky-500 h-full"
-                    />
-                    <div
-                      style={{
-                        width: `${Math.max(
-                          0,
-                          100 - (selectedCustomer.declaredMonthlyTurnoverUsd / selectedCustomer.actualMonthlyTurnoverUsd) * 100
-                        )}%`,
-                      }}
-                      className="bg-rose-500 h-full"
-                    />
+                  {/* Declared vs Actual Monthly Turnover Variance */}
+                  <div className="rounded-xl bg-surface border border-line p-4 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-fg">
+                        Declared vs. Actual Monthly Turnover
+                      </span>
+                      <span className="font-mono text-tier-1 font-semibold tabular-aml">
+                        {selectedCustomer.turnoverVarianceMultiplier.toFixed(1)}x Declared
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between font-mono tabular-aml">
+                      <span className="text-muted">
+                        Declared: ${selectedCustomer.declaredMonthlyTurnoverUsd.toLocaleString()}
+                      </span>
+                      <span className="text-fg font-semibold">
+                        Actual: ${selectedCustomer.actualMonthlyTurnoverUsd.toLocaleString()}
+                      </span>
+                    </div>
+
+                    <div className="h-3 w-full rounded-full bg-panel overflow-hidden flex border border-line">
+                      <div
+                        className="bg-accent-2 h-full"
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            (selectedCustomer.declaredMonthlyTurnoverUsd /
+                              Math.max(1, selectedCustomer.actualMonthlyTurnoverUsd)) *
+                              100
+                          )}%`,
+                        }}
+                      />
+                      <div className="bg-tier-1 h-full flex-1" />
+                    </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono">
-                    <span>Blue: Declared Baseline</span>
-                    <span className="text-rose-400 font-bold">
-                      Variance: +
-                      {(
-                        ((selectedCustomer.actualMonthlyTurnoverUsd - selectedCustomer.declaredMonthlyTurnoverUsd) /
-                          selectedCustomer.declaredMonthlyTurnoverUsd) *
-                        100
-                      ).toFixed(0)}
-                      % Surpassed
+                  {/* UBO Hierarchy */}
+                  <div className="space-y-2">
+                    <span className="font-semibold text-fg block">
+                      Ultimate Beneficial Ownership (UBO)
                     </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Ultimate Beneficial Ownership (UBO) Registry */}
-              <div>
-                <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 font-mono">
-                  Ultimate Beneficial Ownership (UBO) Structure (&ge; 10% Ownership)
-                </h3>
-                <div className="space-y-2">
-                  {selectedCustomer.uboHierarchy.map((owner, idx) => (
-                    <div key={idx} className="p-3 bg-[#0B0F17] border border-[#1E293B] rounded-xl flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2">
-                        <User className="w-4 h-4 text-slate-400" />
+                    {selectedCustomer.uboHierarchy.map((owner, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-lg bg-surface border border-line p-3 flex items-center justify-between"
+                      >
                         <div>
-                          <div className="font-semibold text-slate-200">{owner.name}</div>
-                          <div className="text-[10px] text-slate-400 font-mono">
-                            Jurisdiction: {owner.jurisdiction} • PEP Status: {owner.pepStatus ? 'POLITICALLY EXPOSED' : 'CLEARED'}
+                          <div className="font-semibold text-fg">{owner.name}</div>
+                          <div className="text-muted font-mono">
+                            {owner.jurisdiction} · {owner.pepStatus ? 'PEP' : 'Non-PEP'}
                           </div>
                         </div>
-                      </div>
-
-                      <div className="text-right">
-                        <span className="font-mono font-bold text-emerald-400 text-sm">
+                        <span className="font-mono font-semibold text-accent tabular-aml">
                           {owner.shareholdingPct}%
                         </span>
-                        <span className="text-[10px] text-slate-500 block">Direct Equity</span>
                       </div>
+                    ))}
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="accounts" className="space-y-2 text-xs">
+                  <div className="rounded-lg bg-surface border border-line p-3.5 flex items-center justify-between">
+                    <div>
+                      <span className="font-semibold text-fg block">Primary Clearing Account</span>
+                      <PiiText value={selectedCustomer.accountNumber} type="account" />
                     </div>
-                  ))}
-                </div>
-              </div>
+                    <Badge variant={selectedCustomer.accountStatus === 'FROZEN' ? 'critical' : 'cleared'}>
+                      {selectedCustomer.accountStatus}
+                    </Badge>
+                  </div>
+                </TabsContent>
 
-              {/* Institutional Action Buttons */}
-              <div className="pt-2 flex flex-wrap items-center gap-3">
-                <button
-                  onClick={() => {
-                    setFourEyesModalOpen(true, {
-                      actionType: 'PERIODIC_REVIEW_SIGNOFF',
-                      actionTitle: `Mandatory Enhanced Due Diligence Review (${selectedCustomer.name})`,
-                      targetId: selectedCustomer.id,
-                      details: `Sign off on completed EDD review and renewed beneficial ownership disclosures.`
-                    });
-                  }}
-                  className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs transition-colors flex items-center gap-2 cursor-pointer"
-                >
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>Execute EDD Sign-Off (4-Eyes)</span>
-                </button>
+                <TabsContent value="alerts" className="space-y-2 text-xs">
+                  {customerAlerts.length === 0 ? (
+                    <EmptyState title="No Linked Alerts" description="No active alerts on this account." />
+                  ) : (
+                    customerAlerts.map((a) => (
+                      <Link
+                        key={a.id}
+                        href={`/triage?alert=${a.id}`}
+                        className="flex items-center justify-between rounded-lg bg-surface border border-line p-3 hover:border-accent/50"
+                      >
+                        <div>
+                          <span className="font-mono font-semibold text-accent">{a.id}</span>
+                          <span className="text-fg ml-2">{a.typology}</span>
+                        </div>
+                        <span className="font-mono font-semibold tabular-aml">
+                          ${a.amount.toLocaleString()}
+                        </span>
+                      </Link>
+                    ))
+                  )}
+                </TabsContent>
 
-                <Link
-                  href="/rfi"
-                  className="px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-slate-200 font-medium text-xs transition-colors flex items-center gap-2"
-                >
-                  <MailQuestion className="w-4 h-4 text-sky-400" />
-                  <span>Dispatch KYC Inquiry (RFI)</span>
-                </Link>
-              </div>
+                <TabsContent value="network" className="space-y-3 text-xs">
+                  <p className="text-muted">
+                    Inspect multi-hop counterparty topology, edge trust gating, and Hawkes velocity playback for this entity.
+                  </p>
+                  <Link href={`/graph?node=${encodeURIComponent(selectedCustomer.accountNumber)}`}>
+                    <Button variant="primary" size="sm" icon={GitFork}>
+                      Open Entity in Forensic Graph Studio
+                    </Button>
+                  </Link>
+                </TabsContent>
+
+                <TabsContent value="documents" className="space-y-3 text-xs">
+                  <div className="rounded-lg bg-surface border border-line p-3 flex items-center justify-between">
+                    <span className="flex items-center gap-2 font-mono text-fg">
+                      <FileText className="w-4 h-4 text-accent" strokeWidth={1.5} />
+                      Trade License &amp; RJSC Charter ({selectedCustomer.registrationNo})
+                    </span>
+                    <Badge variant="cleared">Verified</Badge>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Link href="/rfi">
+                      <Button variant="secondary" size="sm" icon={MailQuestion}>
+                        Request Updated KYC (RFI)
+                      </Button>
+                    </Link>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      icon={ShieldCheck}
+                      onClick={() =>
+                        setFourEyesModalOpen(true, {
+                          actionType: 'EDD_REVIEW_SIGNOFF',
+                          actionTitle: `EDD Sign-Off: ${selectedCustomer.name}`,
+                          targetId: selectedCustomer.id,
+                        })
+                      }
+                    >
+                      Execute EDD Sign-Off (4-Eyes)
+                    </Button>
+                  </div>
+                </TabsContent>
+              </Tabs>
             </div>
           ) : (
-            <div className="py-20 text-center text-slate-500 text-xs">
-              Select a customer profile to view institutional KYC dossier.
-            </div>
+            <EmptyState title="Select a Customer" description="Choose an entity from the directory." />
           )}
         </div>
       </div>
 
-      {/* Adjust Risk Rating Modal */}
-      {ratingModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0F172A] border border-[#334155] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
-              <SlidersHorizontal className="w-5 h-5 text-emerald-400" />
-              Adjust Customer Risk Classification
-            </h3>
-            <p className="text-xs text-slate-400">
-              Update institutional risk band for <strong>{selectedCustomer?.name}</strong>. This modification requires compliance rationale and will be appended to the WORM audit trail.
-            </p>
-
-            <div>
-              <label className="text-[10px] font-mono text-slate-400 block mb-1">New Risk Rating</label>
-              <select
-                value={newRating}
-                onChange={(e) => setNewRating(e.target.value as any)}
-                className="w-full px-3 py-2 bg-[#0B0F17] border border-[#334155] rounded-lg text-xs text-slate-200 cursor-pointer"
-              >
-                <option value="HIGH_EDD">HIGH (Mandatory Quarterly EDD &amp; Live Wire Hold)</option>
-                <option value="MEDIUM">MEDIUM (Standard Annual Review)</option>
-                <option value="LOW">LOW (Simplified Due Diligence)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="text-[10px] font-mono text-slate-400 block mb-1">Audit Rationale Memo</label>
-              <textarea
-                value={ratingMemo}
-                onChange={(e) => setRatingMemo(e.target.value)}
-                placeholder="e.g. Unexplained +312% export turnover variance and port diversion flagged during trade inspection."
-                className="w-full h-20 p-3 bg-[#0B0F17] border border-[#334155] rounded-xl text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none"
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                onClick={() => setRatingModalOpen(false)}
-                className="px-4 py-2 text-xs text-slate-400 hover:text-slate-200 cursor-pointer"
-              >
+      <Dialog open={ratingModalOpen} onOpenChange={setRatingModalOpen}>
+        <DialogContent
+          title="Adjust Customer Risk Rating"
+          description={`Update risk tier for ${selectedCustomer?.name || 'Entity'} (logged to WORM audit ledger).`}
+        >
+          <div className="space-y-3 text-xs">
+            <select
+              value={newRating}
+              onChange={(e) => setNewRating(e.target.value as 'HIGH_EDD' | 'MEDIUM' | 'LOW')}
+              className="h-9 w-full rounded-lg bg-surface border border-line px-3 text-fg"
+            >
+              <option value="HIGH_EDD">HIGH EDD (Quarterly Review)</option>
+              <option value="MEDIUM">MEDIUM (Annual Review)</option>
+              <option value="LOW">LOW (Simplified Due Diligence)</option>
+            </select>
+            <textarea
+              rows={3}
+              value={ratingMemo}
+              onChange={(e) => setRatingMemo(e.target.value)}
+              placeholder="Compliance rationale..."
+              className="w-full rounded-lg bg-surface border border-line p-3 text-fg"
+            />
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" size="sm" onClick={() => setRatingModalOpen(false)}>
                 Cancel
-              </button>
-              <button
-                onClick={handleUpdateRating}
-                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors cursor-pointer"
-              >
-                Save &amp; Commit to Ledger
-              </button>
+              </Button>
+              <Button variant="primary" size="sm" onClick={handleUpdateRating}>
+                Save Rating
+              </Button>
             </div>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

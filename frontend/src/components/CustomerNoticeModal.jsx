@@ -139,7 +139,7 @@ ${institution}`
         {/* Header */}
         <div className="p-3.5 sm:p-4 bg-[var(--bg-card-elevated)] border-b border-[var(--border-subtle)] flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-[#113C21] flex items-center justify-center text-white shrink-0 shadow-[var(--skeuo-btn)]">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-b from-[#257843] to-[#144726] border border-line flex items-center justify-center text-white shrink-0 shadow-[var(--skeuo-btn)]">
               <Mail className="w-4 h-4 text-white" />
             </div>
             <div className="min-w-0">
@@ -181,7 +181,7 @@ ${institution}`
                 onClick={() => setNoticeType('VERIFICATION_REQUIRED')}
                 className={`p-1.5 rounded-lg text-left cursor-pointer transition-all ${
                   noticeType === 'VERIFICATION_REQUIRED'
-                    ? 'bg-gradient-to-b from-[#257843] to-[#144726] text-white font-bold border border-[#113C21] shadow-[var(--skeuo-btn)]'
+                    ? 'bg-gradient-to-b from-[#257843] to-[#144726] text-white font-bold border border-line shadow-[var(--skeuo-btn)]'
                     : 'skeuo-btn text-[var(--text-secondary)]'
                 }`}
               >
@@ -192,7 +192,7 @@ ${institution}`
                 onClick={() => setNoticeType('DOCUMENT_REQUEST_RFI')}
                 className={`p-1.5 rounded-lg text-left cursor-pointer transition-all ${
                   noticeType === 'DOCUMENT_REQUEST_RFI'
-                    ? 'bg-gradient-to-b from-[#257843] to-[#144726] text-white font-bold border border-[#113C21] shadow-[var(--skeuo-btn)]'
+                    ? 'bg-gradient-to-b from-[#257843] to-[#144726] text-white font-bold border border-line shadow-[var(--skeuo-btn)]'
                     : 'skeuo-btn text-[var(--text-secondary)]'
                 }`}
               >
@@ -203,7 +203,7 @@ ${institution}`
                 onClick={() => setNoticeType('SOURCE_OF_FUNDS_DECLARATION')}
                 className={`p-1.5 rounded-lg text-left cursor-pointer transition-all ${
                   noticeType === 'SOURCE_OF_FUNDS_DECLARATION'
-                    ? 'bg-gradient-to-b from-[#257843] to-[#144726] text-white font-bold border border-[#113C21] shadow-[var(--skeuo-btn)]'
+                    ? 'bg-gradient-to-b from-[#257843] to-[#144726] text-white font-bold border border-line shadow-[var(--skeuo-btn)]'
                     : 'skeuo-btn text-[var(--text-secondary)]'
                 }`}
               >
@@ -214,7 +214,7 @@ ${institution}`
                 onClick={() => setNoticeType('BENEFICIARY_ENTITY_VALIDATION')}
                 className={`p-1.5 rounded-lg text-left cursor-pointer transition-all ${
                   noticeType === 'BENEFICIARY_ENTITY_VALIDATION'
-                    ? 'bg-gradient-to-b from-[#257843] to-[#144726] text-white font-bold border border-[#113C21] shadow-[var(--skeuo-btn)]'
+                    ? 'bg-gradient-to-b from-[#257843] to-[#144726] text-white font-bold border border-line shadow-[var(--skeuo-btn)]'
                     : 'skeuo-btn text-[var(--text-secondary)]'
                 }`}
               >

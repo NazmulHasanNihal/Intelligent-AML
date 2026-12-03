@@ -14,8 +14,8 @@ export async function GET() {
         status: 'ok',
         mode: 'serverless-demo',
         nextVersion: '16.4.6',
-        platformVersion: '3.0',
-        engineVersion: 'C-STGB v3.2',
+        platformVersion: '3.5',
+        engineVersion: 'C-STGB v3.2 Engine',
         timestamp: new Date().toISOString(),
         merkleVerified: chainCheck.isValid
       };
@@ -29,6 +29,8 @@ export async function GET() {
       status: 'ok',
       mode: mode === 'fastapi-live' ? 'fastapi-live' : 'serverless-demo',
       nextVersion: '16.4.6',
+      platformVersion: '3.5',
+      engineVersion: 'C-STGB v3.2 Engine',
       timestamp: data.timestamp || new Date().toISOString(),
       merkleVerified: data.merkleVerified ?? true
     },

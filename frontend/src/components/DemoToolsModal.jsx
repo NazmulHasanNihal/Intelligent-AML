@@ -184,7 +184,7 @@ export const DemoToolsModal = () => {
                         size="sm"
                         onClick={() => handleInject(sc.id)}
                         icon={Zap}
-                        className="text-xs bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold shadow-xs"
+                        className="text-xs bg-surface hover:bg-surface text-white font-semibold shadow-xs"
                       >
                         Simulate Scenario
                       </Button>

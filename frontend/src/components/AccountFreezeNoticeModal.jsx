@@ -548,7 +548,7 @@ ${institution}
                 disabled={isDispatching}
                 onClick={handleDispatchEmail}
                 icon={Send}
-                className="text-xs h-8 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold shadow-xs"
+                className="text-xs h-8 bg-surface hover:bg-surface text-white font-semibold shadow-xs"
               >
                 {isDispatching ? 'Transmitting Notice...' : 'Dispatch to Customer Email'}
               </Button>

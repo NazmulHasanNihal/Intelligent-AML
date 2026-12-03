@@ -159,7 +159,7 @@ export const CommandPalette = ({ isOpen, onClose, onNavigate, onOpenSAR, onOpenR
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`w-full flex items-center justify-between p-2 sm:p-2.5 rounded-xl text-left transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-gradient-to-b from-[#257843] to-[#144726] text-white border border-[#113C21] shadow-[var(--skeuo-btn)]'
+                      ? 'bg-gradient-to-b from-[#257843] to-[#144726] text-white border border-line shadow-[var(--skeuo-btn)]'
                       : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04] text-[var(--text-secondary)] border border-transparent'
                   }`}
                 >

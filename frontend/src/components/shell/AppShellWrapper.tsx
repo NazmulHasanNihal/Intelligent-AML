@@ -13,6 +13,7 @@ import { ShortcutsModal } from '@/components/shell/ShortcutsModal';
 import { FirstRunTour } from '@/components/shell/FirstRunTour';
 import { FourEyesApprovalModal } from '@/components/auth/FourEyesApprovalModal';
 import { RoleSwitchModal } from '@/components/auth/RoleSwitchModal';
+import { MotionPage } from '@/components/ui/motion-wrapper';
 
 export function AppShellWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -53,7 +54,7 @@ export function AppShellWrapper({ children }: { children: React.ReactNode }) {
 
         <main className="flex-1 min-w-0 bg-canvas text-fg pb-16 md:pb-4">
           <FirstRunTour />
-          {children}
+          <MotionPage key={pathname}>{children}</MotionPage>
         </main>
       </div>
 

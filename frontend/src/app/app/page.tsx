@@ -42,7 +42,7 @@ import {
   PiiText,
   RiskPill,
 } from '@/components/ui';
-import { MotionPage, MotionStagger, MotionItem } from '@/components/ui/motion-wrapper';
+import { MotionStagger, MotionItem } from '@/components/ui/motion-wrapper';
 import {
   CHART_AXIS_STYLE,
   CHART_GRID_STYLE,
@@ -209,7 +209,7 @@ export default function SurveillanceOverviewPage() {
   };
 
   return (
-    <MotionPage className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
+    <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
         title="Overview"
         subtitle={`Reporting Jurisdiction: ${jur.name} (${jur.shortCode}) · Horizon ${horizonLabel} · Cash Limit ${
@@ -773,6 +773,6 @@ export default function SurveillanceOverviewPage() {
           </div>
         </div>
       </div>
-    </MotionPage>
+    </div>
   );
 }

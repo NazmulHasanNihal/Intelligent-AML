@@ -507,7 +507,7 @@ export function buildSyntheticBankWorld(partial?: Partial<SimulationConfig>): Ba
   const rails: PaymentRail[] = ['RTGS', 'BEFTN', 'NPSB', 'MFS_BKASH', 'SWIFT_MT103', 'ISO20022_PACS008'];
   const nonGlAccounts = accounts.filter((a) => a.type !== 'INTERNAL_GL');
 
-  const nowMs = Date.now();
+  const nowMs = Date.UTC(2026, 11, 6, 7, 15, 0);
   for (let i = 0; i < 64; i++) {
     const src = nonGlAccounts[i % nonGlAccounts.length]!;
     const dst = nonGlAccounts[(i + 5) % nonGlAccounts.length]!;

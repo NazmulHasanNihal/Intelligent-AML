@@ -37,7 +37,7 @@ export default function CoreBankingLedgerPage() {
   const [rail, setRail] = useState<PaymentRail>('RTGS');
   const [channel, setChannel] = useState<PaymentChannel>('CORPORATE_PORTAL');
   const [purpose, setPurpose] = useState('Invoice settlement batch');
-  const [idemKey, setIdemKey] = useState(`IDEM-${Date.now().toString(36).toUpperCase()}`);
+  const [idemKey, setIdemKey] = useState('IDEM-2026-1001');
   const [holdPending, setHoldPending] = useState(false);
 
   const handleSubmitTransfer = (e: React.FormEvent) => {
@@ -311,7 +311,7 @@ export default function CoreBankingLedgerPage() {
                       {j.entries.map((entry) => (
                         <div
                           key={entry.id}
-                          className="rounded border border-line bg-panel px-2.5 py-1.5 flex items-center justify-between"
+                          className="rounded border border-line bg-panel px-2.5 py-1.5 flex items-center justify-between gap-2"
                         >
                           <span className={entry.entryType === 'DEBIT' ? 'text-tier-1' : 'text-tier-3'}>
                             {entry.entryType}

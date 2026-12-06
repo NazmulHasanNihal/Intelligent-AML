@@ -166,7 +166,8 @@ export interface CashThresholdReport {
 
 export function getRelativeTimestamp(hoursAgo: number, minutesAgo: number = 0): string {
   const now = new Date();
-  const d = new Date(now.getTime() - (hoursAgo * 3600000 + minutesAgo * 60000));
+  const anchorUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 10, 0, 0);
+  const d = new Date(anchorUtc - (hoursAgo * 3600000 + minutesAgo * 60000));
   return d.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
 }
 

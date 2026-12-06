@@ -2,6 +2,7 @@
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -41,16 +42,21 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       }
 
       return (
-        <div className="w-full p-6 my-4 rounded-xl border border-rose-500/30 bg-rose-950/20 backdrop-blur-md text-slate-100">
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="w-full p-6 my-4 rounded-xl border border-tier1-crimson-border bg-tier1-crimson-bg text-fg"
+        >
           <div className="flex items-start gap-4">
-            <div className="p-3 rounded-lg bg-rose-500/20 text-rose-400 shrink-0">
-              <AlertTriangle className="w-6 h-6" />
+            <div className="p-2.5 rounded-lg bg-panel border border-tier1-crimson-border text-tier-1 shrink-0 flex items-center gap-2">
+              <BrandLogo variant="symbol" size={20} animated={false} />
+              <AlertTriangle className="w-5 h-5" />
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-semibold text-rose-300">
+              <h3 className="text-base font-semibold text-tier-1">
                 View Rendering Interrupted
               </h3>
-              <p className="text-sm text-slate-400 mt-1">
+              <p className="text-xs text-muted mt-1">
                 An isolated client-side fault occurred while rendering {this.props.viewName || 'this module'}. Other application services and regulatory functions remain operational.
               </p>
 
@@ -60,11 +66,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 </div>
               )}
 
-              <div className="mt-4 flex items-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={this.handleReset}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-tier-1 hover:opacity-90 text-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-tier-1 hover:opacity-90 text-tier-1-fg transition-colors cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Retry View
@@ -77,7 +83,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                       window.location.href = '/';
                     }
                   }}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-surface hover:bg-panel-raised text-fg border border-line transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-panel hover:bg-panel-raised text-fg border border-line transition-colors cursor-pointer"
                 >
                   <Home className="w-3.5 h-3.5" />
                   Return to Dashboard

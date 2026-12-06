@@ -187,7 +187,11 @@ export default function TransactionTimeMachinePage() {
           )}
         </div>
 
-        <div className="lg:col-span-7 rounded-xl border border-line bg-panel p-4 space-y-2 max-h-[380px] overflow-y-auto">
+        <div
+          tabIndex={0}
+          aria-label="Reconstructed transaction timeline up to cursor"
+          className="lg:col-span-7 rounded-xl border border-line bg-panel p-4 space-y-2 max-h-[380px] overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
           <h2 className="text-sm font-semibold text-fg">
             Reconstructed Timeline up to Cursor ({sliceUpToNow.length} events)
           </h2>

@@ -75,11 +75,13 @@ export interface ReconciliationSummary {
 export class DoubleEntryLedgerEngine {
   private journalsByIdempotency = new Map<string, LedgerJournal>();
   private glFeeAccountId = 'GL-FEE-INCOME';
+  private seq = 0;
 
   constructor(private readonly accounts: Map<string, TwinAccount>) {}
 
   private nextId(prefix: string): string {
-    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+    this.seq += 1;
+    return `${prefix}-2026-${String(this.seq).padStart(5, '0')}`;
   }
 
   public getAccount(accountId: string): TwinAccount | undefined {
@@ -181,7 +183,7 @@ export class DoubleEntryLedgerEngine {
     const principal = Number(tx.amount.toFixed(2));
     const fee = Number(tx.feeAmount.toFixed(2));
     const totalDebit = Number((principal + fee).toFixed(2));
-    const nowIso = tx.settlementTimestamp || new Date().toISOString();
+    const nowIso = tx.settlementTimestamp || tx.timestamp;
 
     // Release pending reservation cleanly before posting final settled entries
     if (tx.txType !== 'CASH_DEPOSIT' && src.type !== 'INTERNAL_GL') {

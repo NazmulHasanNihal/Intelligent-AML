@@ -2,11 +2,11 @@
 
 import React, { useMemo, useState } from 'react';
 import { type ColumnDef } from '@tanstack/react-table';
-import { FileCheck2, Search } from 'lucide-react';
+import { FileCheck2 } from 'lucide-react';
 import { useTwinStore } from '@/store/twin-store';
 import { formatEnumLabel } from '@/lib/compliance/labels';
 import type { TwinTransaction } from '@/lib/twin/types';
-import { Badge, DataTable, Drawer, Input, PageHeader, RiskPill, type DataTableFacet } from '@/components/ui';
+import { Badge, DataTable, Drawer, PageHeader, RiskPill, type DataTableFacet } from '@/components/ui';
 
 export default function TransactionExplorerPage() {
   const { transactions } = useTwinStore();
@@ -126,19 +126,14 @@ export default function TransactionExplorerPage() {
         badge={<Badge variant="accent" dot>{transactions.length.toLocaleString()} Ledger Records</Badge>}
       />
 
-      <div className="max-w-sm">
-        <Input
-          placeholder="Search tx ID, account, rail, typology..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-
       <DataTable
         data={filtered}
         columns={columns}
         facets={facets}
         stickyColumnId="id"
+        searchPlaceholder="Search tx ID, account, rail, typology..."
+        searchValue={search}
+        onSearchChange={setSearch}
         onRowClick={(row) => setSelectedTx(row)}
       />
 

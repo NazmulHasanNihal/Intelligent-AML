@@ -1,5 +1,12 @@
 # Intelligent-AML Engineering Changelog
 
+## [Visual QA Audit Complete — 2026-12-06] Cross-Route Verification & Polish
+- **47-View Browser QA Crawl (`e2e/visual-qa-audit.spec.ts`, `docs/VISUAL_QA_REPORT.md`)**: Audited all 23 routes across Dark & Light modes (`320px–1920px`), achieving `0` console/React hydration errors, `0.000` CLS, `0` horizontal overflows, `334 ms` avg load time, and `0` WCAG AA `axe-core` violations.
+- **Resolved Bugs & Consistency Fixes**:
+  - Eliminated React #418 SSR hydration mismatches across `/core-banking`, `/time-machine`, and `/cases/[caseId]` via deterministic timestamps/sequential journal IDs.
+  - Added keyboard accessibility (`tabIndex={0}` + focus ring) to `/time-machine` scrollable timeline region.
+  - Fixed flush `DEBIT`/`CREDIT` entry label spacing on `/core-banking`, deduplicated stacked search bars on `/transactions`, centralized `<MotionPage key={pathname}>` transitions in `AppShellWrapper.tsx`, migrated `governance/page.tsx` charts to `ChartTheme.ts`, and eliminated legacy hardcoded colors/sub-12px text in `ErrorBoundary.tsx` and `ProductVisualPreview.tsx`.
+
 ## [UI/UX Brand & Motion Redesign — 2026-12-06] Sovereign Intelligence Lattice
 - **Brand Identity System (`public/brand/*`, `src/components/brand/BrandLogo.tsx`)**:
   - Designed original geometric vector mark (**Sovereign Intelligence Lattice** — chamfered shield perimeter + 3-node transaction constellation) across 7 SVG assets (`logo-primary.svg`, `logo-symbol.svg`, `logo-dark.svg`, `logo-light.svg`, `logo-mono.svg`, `favicon.svg`, `app-icon.svg`) plus synced `app/icon.svg` and `public/icon.svg`.

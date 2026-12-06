@@ -41,6 +41,12 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/ui';
+import {
+  CHART_AXIS_STYLE,
+  CHART_GRID_STYLE,
+  CHART_SERIES_COLORS,
+  CHART_TOOLTIP_STYLE,
+} from '@/components/charts/ChartTheme';
 
 interface TelemetryPoint {
   window: string;
@@ -324,37 +330,33 @@ export default function ModelGovernancePage() {
             >
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 18, right: 56, left: 12, bottom: 12 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.18)" />
-                  <XAxis dataKey="window" stroke="#94A3B8" tick={{ fontSize: 12 }} />
+                  <CartesianGrid {...CHART_GRID_STYLE} />
+                  <XAxis dataKey="window" stroke={CHART_AXIS_STYLE.stroke} tick={{ fontSize: CHART_AXIS_STYLE.fontSize }} />
                   <YAxis
                     yAxisId="left"
                     domain={[0, 0.1]}
-                    stroke="#F59E0B"
-                    tick={{ fontSize: 12 }}
+                    stroke={CHART_SERIES_COLORS.amber}
+                    tick={{ fontSize: CHART_AXIS_STYLE.fontSize }}
                   />
                   <YAxis
                     yAxisId="right"
                     orientation="right"
                     width={48}
                     domain={[98.5, 99.5]}
-                    stroke="#10B981"
-                    tick={{ fontSize: 12 }}
+                    stroke={CHART_SERIES_COLORS.emerald}
+                    tick={{ fontSize: CHART_AXIS_STYLE.fontSize }}
                   />
                   <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'var(--theme-panel)',
-                      borderColor: 'var(--theme-line)',
-                      borderRadius: 8,
-                      fontSize: 12,
-                    }}
+                    contentStyle={CHART_TOOLTIP_STYLE.contentStyle}
+                    labelStyle={CHART_TOOLTIP_STYLE.labelStyle}
                   />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                   <ReferenceLine
                     yAxisId="left"
                     y={0.05}
-                    stroke="#EF4444"
+                    stroke={CHART_SERIES_COLORS.red}
                     strokeDasharray="4 4"
-                    label={{ value: 'Alert Limit 0.05', position: 'insideTopRight', fill: '#EF4444', fontSize: 11 }}
+                    label={{ value: 'Alert Limit 0.05', position: 'insideTopRight', fill: CHART_SERIES_COLORS.red, fontSize: 12 }}
                   />
                   <Line
                     isAnimationActive={false}
@@ -362,7 +364,7 @@ export default function ModelGovernancePage() {
                     type="monotone"
                     dataKey="ksDrift"
                     name="Traffic Change"
-                    stroke="#F59E0B"
+                    stroke={CHART_SERIES_COLORS.amber}
                     strokeWidth={2}
                     dot={{ r: 3 }}
                   />
@@ -372,7 +374,7 @@ export default function ModelGovernancePage() {
                     type="monotone"
                     dataKey="adaptiveCoverage"
                     name="Safety Coverage (%)"
-                    stroke="#10B981"
+                    stroke={CHART_SERIES_COLORS.emerald}
                     strokeWidth={2.5}
                     dot={{ r: 4 }}
                   />

@@ -69,19 +69,19 @@ export const ProductVisualPreview: React.FC = () => {
   }[selectedNode];
 
   return (
-    <div className="w-full rounded-xl bg-panel border border-line overflow-hidden text-slate-200">
+    <div className="w-full rounded-xl bg-panel border border-line overflow-hidden text-fg">
       {/* Window Header */}
       <div className="px-4 py-2.5 bg-panel border-b border-line flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="text-[11px] font-mono text-slate-400">
+          <span className="text-xs font-mono text-muted">
             intelligent-aml.workspace
           </span>
-          <div className="flex items-center bg-panel p-0.5 rounded-md border border-line text-[11px] font-mono">
+          <div className="flex items-center bg-panel p-0.5 rounded-md border border-line text-xs font-mono">
             <button
               type="button"
               onClick={() => setActiveTab('TRIAGE')}
               className={`px-2.5 py-1 rounded cursor-pointer transition-colors ${
-                activeTab === 'TRIAGE' ? 'bg-surface text-slate-100 font-semibold' : 'text-slate-400 hover:text-slate-200'
+                activeTab === 'TRIAGE' ? 'bg-surface text-fg font-semibold' : 'text-muted hover:text-fg'
               }`}
             >
               Alert Queue
@@ -90,7 +90,7 @@ export const ProductVisualPreview: React.FC = () => {
               type="button"
               onClick={() => setActiveTab('GRAPH')}
               className={`px-2.5 py-1 rounded cursor-pointer transition-colors ${
-                activeTab === 'GRAPH' ? 'bg-surface text-slate-100 font-semibold' : 'text-slate-400 hover:text-slate-200'
+                activeTab === 'GRAPH' ? 'bg-surface text-fg font-semibold' : 'text-muted hover:text-fg'
               }`}
             >
               Flow Topology
@@ -100,7 +100,7 @@ export const ProductVisualPreview: React.FC = () => {
 
         <Link
           href="/app"
-          className="text-[11px] font-mono font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1"
+          className="text-xs font-mono font-semibold text-accent hover:opacity-80 flex items-center gap-1"
         >
           <span>Open Live Console</span>
           <ArrowRight className="w-3 h-3" />
@@ -109,13 +109,13 @@ export const ProductVisualPreview: React.FC = () => {
 
       {activeTab === 'TRIAGE' ? (
         <div className="p-4 sm:p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pb-2 border-b border-line">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted pb-2 border-b border-line">
             <span>24h Sample Feed · 99.2% Safe Auto-Clear</span>
-            <span className="text-emerald-400">84.2% routine transfers cleared automatically</span>
+            <span className="text-accent">84.2% routine transfers cleared automatically</span>
           </div>
 
-          <div className="divide-y divide-[#1E2734] border border-line rounded-lg overflow-hidden bg-panel">
-            <div className="grid grid-cols-12 gap-2 px-3 py-2 text-[10px] font-mono uppercase tracking-wider text-slate-500 bg-panel">
+          <div className="divide-y divide-line border border-line rounded-lg overflow-hidden bg-panel">
+            <div className="grid grid-cols-12 gap-2 px-3 py-2 text-xs font-mono uppercase tracking-wider text-muted bg-panel">
               <span className="col-span-2">Alert</span>
               <span className="col-span-4">Entity &amp; Rail</span>
               <span className="col-span-2 text-right">Exposure</span>
@@ -129,25 +129,25 @@ export const ProductVisualPreview: React.FC = () => {
                 href={row.href}
                 className="grid grid-cols-12 gap-2 items-center px-3 py-2.5 text-xs hover:bg-surface transition-colors group"
               >
-                <span className="col-span-2 font-mono font-semibold text-slate-200 group-hover:text-emerald-400 transition-colors">
+                <span className="col-span-2 font-mono font-semibold text-fg group-hover:text-accent transition-colors">
                   {row.id}
                 </span>
                 <div className="col-span-4 min-w-0">
-                  <div className="text-slate-100 font-medium truncate">{row.entity}</div>
-                  <div className="text-[10px] font-mono text-slate-500 truncate">{row.rail}</div>
+                  <div className="text-fg font-medium truncate">{row.entity}</div>
+                  <div className="text-xs font-mono text-muted truncate">{row.rail}</div>
                 </div>
-                <div className="col-span-2 text-right font-mono tabular-nums">
-                  <div className="text-slate-200">{row.amountUsd}</div>
-                  <div className="text-[10px] text-slate-500">{row.amountBdt}</div>
+                <div className="col-span-2 text-right font-mono tabular-aml">
+                  <div className="text-fg">{row.amountUsd}</div>
+                  <div className="text-xs text-muted">{row.amountBdt}</div>
                 </div>
                 <div className="col-span-2 text-center">
-                  <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono border ${row.tierStyle}`}>
+                  <span className={`inline-block px-2 py-0.5 rounded text-xs font-mono border ${row.tierStyle}`}>
                     {row.setLabel}
                   </span>
                 </div>
-                <div className="col-span-2 text-right flex items-center justify-end gap-1.5 text-[11px] font-mono text-slate-300">
+                <div className="col-span-2 text-right flex items-center justify-end gap-1.5 text-xs font-mono text-muted">
                   <span className="hidden sm:inline">{row.action}</span>
-                  <ExternalLink className="w-3 h-3 text-slate-500 group-hover:text-slate-200" />
+                  <ExternalLink className="w-3 h-3 text-muted group-hover:text-fg" />
                 </div>
               </Link>
             ))}
@@ -155,7 +155,7 @@ export const ProductVisualPreview: React.FC = () => {
         </div>
       ) : (
         <div className="p-4 sm:p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-muted">
             <span>Money Flow Map: CASE-2026-0881</span>
             <span>Click a box to inspect details</span>
           </div>
@@ -247,12 +247,12 @@ export const ProductVisualPreview: React.FC = () => {
 
             <div className="mt-3 pt-3 border-t border-line flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
-                <div className="font-semibold text-slate-100">{nodeDetails.title}</div>
-                <div className="text-slate-400 text-[11px] mt-0.5">{nodeDetails.summary}</div>
+                <div className="font-semibold text-fg">{nodeDetails.title}</div>
+                <div className="text-muted text-xs mt-0.5">{nodeDetails.summary}</div>
               </div>
-              <div className="text-right font-mono text-[11px]">
-                <div className="text-emerald-400">{nodeDetails.metric}</div>
-                <div className="text-slate-500">{nodeDetails.bic}</div>
+              <div className="text-right font-mono text-xs">
+                <div className="text-accent">{nodeDetails.metric}</div>
+                <div className="text-muted">{nodeDetails.bic}</div>
               </div>
             </div>
           </div>

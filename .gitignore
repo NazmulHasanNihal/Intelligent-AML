@@ -70,7 +70,8 @@ frontend/dist/
 frontend/.next/
 frontend/playwright-report/
 frontend/test-results/
-frontend/qa/screens/
+frontend/qa/
+audit_findings.json
 .eslintcache
 *.tsbuildinfo
 npm-debug.log*

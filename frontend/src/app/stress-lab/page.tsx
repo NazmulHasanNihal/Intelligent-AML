@@ -1,12 +1,27 @@
 'use client';
 
 import React, { useState } from 'react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { Download, FlaskConical, Play } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTwinStore } from '@/store/twin-store';
 import { ALL_25_TYPOLOGIES } from '@/lib/twin/typologyEngine';
 import type { AmlTypologyId } from '@/lib/twin/types';
 import { Badge, Button, KpiTile, PageHeader, Slider } from '@/components/ui';
+import {
+  CHART_AXIS_STYLE,
+  CHART_GRID_STYLE,
+  CHART_SERIES_COLORS,
+  CHART_TOOLTIP_STYLE,
+} from '@/components/charts/ChartTheme';
 
 export default function AmlStressTestingLabPage() {
   const { lastStressResult, executeStressExperiment } = useTwinStore();
@@ -127,9 +142,35 @@ export default function AmlStressTestingLabPage() {
                 <KpiTile title="False Positive Rate" value={`${(lastStressResult.falsePositiveRate * 100).toFixed(2)}%`} helper={`${lastStressResult.avgLatencyMs.toFixed(3)} ms / tx`} />
               </div>
 
-              <div className="rounded-xl border border-line bg-panel p-4 space-y-2">
+              <div className="rounded-xl border border-line bg-panel p-4 space-y-3">
                 <h2 className="text-sm font-semibold text-fg">Detection Breakdown by Typology</h2>
-                <div className="space-y-2">
+                <div className="h-44 w-full" role="img" aria-label="Typology recall chart">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={lastStressResult.byTypology.map((b) => ({
+                        name: b.typology.slice(0, 14),
+                        recallPct: b.recallPct,
+                      }))}
+                      margin={{ top: 6, right: 12, left: -12, bottom: 0 }}
+                    >
+                      <CartesianGrid {...CHART_GRID_STYLE} />
+                      <XAxis dataKey="name" stroke={CHART_AXIS_STYLE.stroke} tick={{ fontSize: CHART_AXIS_STYLE.fontSize }} />
+                      <YAxis domain={[0, 100]} stroke={CHART_AXIS_STYLE.stroke} tick={{ fontSize: CHART_AXIS_STYLE.fontSize }} />
+                      <Tooltip
+                        contentStyle={CHART_TOOLTIP_STYLE.contentStyle}
+                        labelStyle={CHART_TOOLTIP_STYLE.labelStyle}
+                      />
+                      <Bar
+                        isAnimationActive={false}
+                        dataKey="recallPct"
+                        name="Recall (%)"
+                        fill={CHART_SERIES_COLORS.emerald}
+                        radius={[4, 4, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="space-y-2 pt-2 border-t border-line">
                   {lastStressResult.byTypology.map((row) => (
                     <div key={row.typology} className="space-y-1">
                       <div className="flex items-center justify-between font-mono">

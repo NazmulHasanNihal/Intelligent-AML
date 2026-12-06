@@ -326,4 +326,39 @@ test.describe('Phase 4.2 End-to-End Compliance Workflows & Link Crawl', () => {
     expect(hasOverflow).toBe(false);
     expect(errors).toEqual([]);
   });
+
+  test('12. End-to-End cross-module workflows: Case 4-Eyes signoff, Customer Twin accounts, Rules Twin sync & CTR XML export', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // Customer Profiles: deep-link query + Linked Core Banking Accounts + KYC dropzone
+    await page.goto('/customers?customerId=CUS-2026-002');
+    await expect(page.getByText(/Surma River Logistics/i).first()).toBeVisible();
+    await page.getByRole('tab', { name: /Accounts/i }).click();
+    await expect(page.getByText(/Linked Core Banking Accounts/i)).toBeVisible();
+
+    // Rules Engine: Active Engine Rules strip + Trusted List publish & revoke
+    await page.goto('/rules');
+    await expect(page.getByText(/Active Engine Rules/i)).toBeVisible();
+
+    // Case Dossier: Evidence Dropzone & Live 4-Eyes Sign-Off API transition
+    await page.goto('/cases/CASE-2026-0881');
+    await expect(page.getByText(/Add Sealed Case Document/i)).toBeVisible();
+    await page.getByRole('button', { name: /4-Eyes Sign-Off/i }).click();
+    await page.getByPlaceholder('Enter 6-digit MFA (e.g. 482910)').fill('482910');
+    await page.getByRole('button', { name: /Sign & Enforce 4-Eyes Action/i }).click();
+    await expect(page.getByRole('button', { name: /4-Eyes Sealed/i })).toBeVisible();
+
+    // SAR & CTR: Statutory 4-Eyes Filing API receipt + CTR batch export button
+    await page.goto('/sar');
+    await page.getByRole('tab', { name: /Large Cash Log/i }).click();
+    await expect(page.getByRole('button', { name: /Export CTR Batch/i })).toBeVisible();
+
+    // RFI: URL Pre-fill + Reminder Audit Dispatch
+    await page.goto('/rfi?entity=Test%20Export%20Corp&account=BDM-0104-99998888');
+    await expect(page.locator('input[value="Test Export Corp"]')).toBeVisible();
+    await page.getByRole('button', { name: /Send Reminder/i }).click();
+    await expect(page.getByText(/Reminder logged & dispatched/i)).toBeVisible();
+  });
 });

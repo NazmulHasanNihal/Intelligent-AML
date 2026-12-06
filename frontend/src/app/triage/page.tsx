@@ -476,7 +476,18 @@ export default function AlertTriagePage() {
         onRowClick={(row) => setSelectedAlertId(row.id)}
         bulkHandlers={{
           onEscalate: (rows) => escalateToCase(rows.map((r) => r.id)),
-          onDispatchRfi: () => router.push('/rfi'),
+          onDispatchRfi: (rows) => {
+            const first = rows[0];
+            if (first) {
+              router.push(
+                `/rfi?entity=${encodeURIComponent(first.entityName)}&account=${encodeURIComponent(first.account)}${
+                  first.caseId ? `&caseId=${encodeURIComponent(first.caseId)}` : ''
+                }`
+              );
+            } else {
+              router.push('/rfi');
+            }
+          },
           onFreezeFourEyes: (rows) =>
             setFourEyesModalOpen(true, {
               actionType: 'BATCH_ACCOUNT_FREEZE',

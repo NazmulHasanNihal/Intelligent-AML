@@ -190,6 +190,7 @@ export interface UnifiedBankingState {
   // Cross-Module Operational Actions
   freezeAccount: (accountId: string, reason: string) => Promise<void>;
   whitelistEntity: (accountOrId: string, entityName: string, reason: string) => Promise<void>;
+  revokeWhitelistEntity: (accountOrId: string) => Promise<void>;
   mergeEntityCluster: (primaryAccount: string, mergedAccounts: string[]) => Promise<void>;
   batchIngestAlerts: (incoming: CommercialAlert[]) => Promise<void>;
   assignAlert: (alertId: string, assignee: string) => void;
@@ -226,6 +227,12 @@ export interface UnifiedBankingState {
     milestoneIndex: number,
     status: 'COMPLETE' | 'IN_PROGRESS' | 'PENDING'
   ) => void;
+  reorderCaseEvidence: (caseId: string, orderedNames: string[]) => void;
+  attachCaseEvidence: (
+    caseId: string,
+    evidence: { name: string; type: string; sha256: string; size: string }
+  ) => void;
+  signOffCase: (caseId: string, status?: CommercialCase['status']) => void;
   dispositionScreening: (
     recordId: string,
     disposition: WatchlistScreeningRecord['disposition'],
@@ -1029,6 +1036,28 @@ export const useAppStore = create<UnifiedBankingState>()(
         );
       },
 
+      revokeWhitelistEntity: async (accountOrId) => {
+        const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor Role', 'Auditors cannot revoke whitelist entries.', 'critical');
+          return;
+        }
+        set((s) => ({
+          whitelistedEntities: s.whitelistedEntities.filter((w) => w !== accountOrId),
+          customers: s.customers.map((c) =>
+            c.accountNumber === accountOrId || c.id === accountOrId
+              ? { ...c, accountStatus: 'ACTIVE' }
+              : c
+          ),
+        }));
+        await get().logAuditAction(
+          'ENTITY_WHITELIST_REVOKED',
+          `Revoked trusted allowlist exception for ${accountOrId} by ${banker.name}.`,
+          accountOrId
+        );
+        get().addToast('Whitelist Revoked', `${accountOrId} removed from trusted accounts.`, 'info');
+      },
+
       mergeEntityCluster: async (primaryAccount, mergedAccounts) => {
         const banker = get().currentBanker;
         if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
@@ -1478,6 +1507,62 @@ export const useAppStore = create<UnifiedBankingState>()(
               };
             }
             return c;
+          }),
+        }));
+      },
+
+      reorderCaseEvidence: (caseId, orderedNames) => {
+        set((s) => ({
+          cases: s.cases.map((c) => {
+            if (c.id !== caseId) return c;
+            const byName = new Map(c.evidenceItems.map((e) => [e.name, e]));
+            const reordered = orderedNames
+              .map((n) => byName.get(n))
+              .filter((e): e is NonNullable<typeof e> => Boolean(e));
+            for (const e of c.evidenceItems) {
+              if (!reordered.includes(e)) reordered.push(e);
+            }
+            return { ...c, evidenceItems: reordered };
+          }),
+        }));
+      },
+
+      attachCaseEvidence: (caseId, evidence) => {
+        set((s) => ({
+          cases: s.cases.map((c) =>
+            c.id === caseId
+              ? {
+                  ...c,
+                  evidenceItems: [
+                    ...c.evidenceItems,
+                    { ...evidence, verified: true },
+                  ],
+                }
+              : c
+          ),
+        }));
+        void get().logAuditAction(
+          'CASE_EVIDENCE_ATTACHED',
+          `Attached verified document ${evidence.name} (SHA-256 ${evidence.sha256.slice(0, 12)}...) to ${caseId}.`,
+          caseId
+        );
+      },
+
+      signOffCase: (caseId, status = 'CLOSED') => {
+        set((s) => ({
+          cases: s.cases.map((c) => {
+            if (c.id !== caseId) return c;
+            const sealed = c.milestones.map((m) => ({
+              ...m,
+              status: 'COMPLETE' as const,
+              time: m.time || new Date().toISOString(),
+            }));
+            return {
+              ...c,
+              status,
+              milestonesCompleted: sealed.length,
+              milestones: sealed,
+            };
           }),
         }));
       },

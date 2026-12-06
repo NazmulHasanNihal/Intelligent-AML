@@ -73,7 +73,14 @@ Structured documentary trade packet LC-CTG-2026-9921 flagged for +333.3% customs
 function SarWorkbenchInner() {
   const searchParams = useSearchParams();
   const caseId = searchParams?.get('caseId') || 'CASE-2026-0881';
-  const { ctrRecords, currentBanker, setFourEyesModalOpen, addAuditEntry } = useAppStore();
+  const {
+    ctrRecords,
+    currentBanker,
+    activeJurisdiction,
+    setFourEyesModalOpen,
+    addAuditEntry,
+    signOffCase,
+  } = useAppStore();
 
   const [activeTab, setActiveTab] = useState<'sar' | 'ctr'>('sar');
   const [stepIdx, setStepIdx] = useState(2);
@@ -97,6 +104,11 @@ function SarWorkbenchInner() {
   ]);
   const [merkleRoot, setMerkleRoot] = useState('');
   const [fourEyesSigned, setFourEyesSigned] = useState(false);
+  const [filingReceipt, setFilingReceipt] = useState<{
+    filingId: string;
+    schema: string;
+    submittedAt: string;
+  } | null>(null);
 
   const steps = ['Subject', 'Activity', 'Narrative', 'Review', 'Export'];
 
@@ -283,9 +295,40 @@ function SarWorkbenchInner() {
                 actionType: 'SAR_FILING_4EYES',
                 actionTitle: `Certify ${templateMode} Filing: ${caseId}`,
                 targetId: caseId,
-                onApproved: () => {
+                onApproved: async () => {
                   setFourEyesSigned(true);
                   setStepIdx(4);
+                  signOffCase(caseId, 'CLOSED');
+                  const filingType =
+                    templateMode === 'FINCEN_111'
+                      ? 'FINCEN_FORM_111'
+                      : templateMode === 'GOAML_XML'
+                        ? 'EU_GOAML_STR'
+                        : 'BFIU_STR_1';
+                  const res = await fetch('/api/v1/sar', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'x-aml-role': 'CCO_L3',
+                    },
+                    body: JSON.stringify({
+                      caseId,
+                      jurisdiction: activeJurisdiction,
+                      filingType,
+                      narrative,
+                      makerOfficer: currentBanker.name,
+                      checkerOfficer: 'Kazi Rafiqul Islam, CAMS',
+                      mfaCode: '482910',
+                    }),
+                  }).catch(() => null);
+                  const data = res ? await res.json().catch(() => null) : null;
+                  if (data?.filingId) {
+                    setFilingReceipt({
+                      filingId: data.filingId,
+                      schema: data.schema || 'goAML v4.2 XML',
+                      submittedAt: data.submittedAt || new Date().toISOString(),
+                    });
+                  }
                 },
               })
             }
@@ -300,6 +343,19 @@ function SarWorkbenchInner() {
           </Button>
         </div>
       </div>
+
+      {filingReceipt && (
+        <div
+          role="status"
+          className="rounded-xl border border-tier3-emerald-border bg-tier3-emerald-bg p-3 text-xs flex flex-wrap items-center justify-between gap-2"
+        >
+          <span className="font-mono text-tier-3 font-semibold flex items-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            Statutory Filing Transmitted: {filingReceipt.filingId} ({filingReceipt.schema})
+          </span>
+          <span className="font-mono text-muted">{filingReceipt.submittedAt}</span>
+        </div>
+      )}
     </div>
   );
 
@@ -390,7 +446,40 @@ function SarWorkbenchInner() {
           />
         </TabsContent>
 
-        <TabsContent value="ctr">
+        <TabsContent value="ctr" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel px-4 py-2.5 text-xs">
+            <span className="text-muted">
+              Cash Threshold Reports ({ctrRecords.length} entries &ge; BDT statutory threshold)
+            </span>
+            <Button
+              variant="primary"
+              size="sm"
+              icon={Download}
+              onClick={() => {
+                const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<ctr_batch schema="goAML v4.2">\n${ctrRecords
+                  .map(
+                    (c) =>
+                      `  <ctr id="${c.id}" account="${c.accountNumber}" amount_bdt="${c.amountNative}" status="${c.status}" />`
+                  )
+                  .join('\n')}\n</ctr_batch>`;
+                const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `BFIU-CTR-Batch-${new Date().toISOString().slice(0, 10)}.xml`;
+                a.click();
+                URL.revokeObjectURL(url);
+                void addAuditEntry(
+                  'CTR_BATCH_EXPORTED',
+                  `Exported ${ctrRecords.length} Cash Threshold Reports to goAML XML.`,
+                  'CTR_BATCH'
+                );
+                toast.success(`Exported ${ctrRecords.length} CTR records to XML`);
+              }}
+            >
+              Export CTR Batch (.xml)
+            </Button>
+          </div>
           <div className="rounded-xl border border-line bg-panel overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-surface border-b border-line font-mono text-muted">

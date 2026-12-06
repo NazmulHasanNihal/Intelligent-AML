@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   FileText,
   GitFork,
@@ -11,7 +12,9 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useAppStore } from '@/store/aml-store';
+import { useTwinStore } from '@/store/twin-store';
 import { formatEnumLabel, getKycExpiryInfo } from '@/lib/compliance/labels';
 import {
   Badge,
@@ -19,16 +22,20 @@ import {
   Dialog,
   DialogContent,
   EmptyState,
+  FileDropzone,
   PageHeader,
   PiiText,
   SegmentedControl,
+  Skeleton,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
+  type IngestedEvidenceFile,
 } from '@/components/ui';
 
-export default function CustomerDirectoryPage() {
+function CustomerDirectoryInner() {
+  const searchParams = useSearchParams();
   const {
     customers,
     alerts,
@@ -38,12 +45,21 @@ export default function CustomerDirectoryPage() {
     setFourEyesModalOpen,
   } = useAppStore();
 
+  const { accounts: twinAccounts } = useTwinStore();
   const [selectedCustomerId, setSelectedCustomerId] = useState<string>(customers[0]?.id || '');
   const [searchQuery, setSearchQuery] = useState('');
   const [riskFilter, setRiskFilter] = useState<'ALL' | 'HIGH_EDD' | 'MEDIUM' | 'LOW'>('ALL');
   const [ratingModalOpen, setRatingModalOpen] = useState(false);
   const [newRating, setNewRating] = useState<'HIGH_EDD' | 'MEDIUM' | 'LOW'>('HIGH_EDD');
   const [ratingMemo, setRatingMemo] = useState('');
+  const [kycFiles, setKycFiles] = useState<IngestedEvidenceFile[]>([]);
+
+  useEffect(() => {
+    const qId = searchParams?.get('customerId');
+    if (qId && customers.some((c) => c.id === qId)) {
+      setSelectedCustomerId(qId);
+    }
+  }, [searchParams, customers]);
 
   const filteredCustomers = useMemo(() => {
     return customers.filter((cust) => {
@@ -336,16 +352,50 @@ export default function CustomerDirectoryPage() {
                   </div>
                 </TabsContent>
 
-                <TabsContent value="accounts" className="space-y-2 text-xs">
-                  <div className="rounded-lg bg-surface border border-line p-3.5 flex items-center justify-between">
+                <TabsContent value="accounts" className="space-y-2.5 text-xs">
+                  <div className="rounded-lg bg-surface border border-line p-3.5 flex items-center justify-between gap-2">
                     <div>
                       <span className="font-semibold text-fg block">Primary Clearing Account</span>
                       <PiiText value={selectedCustomer.accountNumber} type="account" />
                     </div>
-                    <Badge variant={selectedCustomer.accountStatus === 'FROZEN' ? 'critical' : 'cleared'}>
-                      {selectedCustomer.accountStatus}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge variant={selectedCustomer.accountStatus === 'FROZEN' ? 'critical' : 'cleared'}>
+                        {formatEnumLabel(selectedCustomer.accountStatus)}
+                      </Badge>
+                      <Link href="/core-banking">
+                        <Button variant="outline" size="sm">
+                          Inspect Ledger
+                        </Button>
+                      </Link>
+                    </div>
                   </div>
+                  <div className="text-xs font-semibold text-muted pt-1">
+                    Linked Core Banking Accounts ({twinAccounts.filter((a) => a.type !== 'INTERNAL_GL').slice(0, 3).length})
+                  </div>
+                  {twinAccounts
+                    .filter((a) => a.type !== 'INTERNAL_GL')
+                    .slice(0, 3)
+                    .map((acc) => (
+                      <div
+                        key={acc.id}
+                        className="rounded-lg bg-surface border border-line p-3 flex flex-wrap items-center justify-between gap-2 font-mono"
+                      >
+                        <div>
+                          <div className="text-fg font-semibold">{acc.id}</div>
+                          <div className="text-muted">
+                            {formatEnumLabel(acc.type)} · {acc.currency}
+                          </div>
+                        </div>
+                        <div className="text-right tabular-aml">
+                          <div className="text-fg font-semibold">
+                            Avail: {acc.currency} {acc.availableBalance.toLocaleString()}
+                          </div>
+                          <div className="text-muted">
+                            Pending: {acc.pendingBalance.toLocaleString()} · {formatEnumLabel(acc.status)}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                 </TabsContent>
 
                 <TabsContent value="alerts" className="space-y-2 text-xs">
@@ -389,8 +439,19 @@ export default function CustomerDirectoryPage() {
                     </span>
                     <Badge variant="cleared">Verified</Badge>
                   </div>
+                  <FileDropzone
+                    files={kycFiles}
+                    onFilesAdded={(added) => {
+                      setKycFiles((prev) => [...prev, ...added]);
+                      toast.success(`KYC Document Sealed (${added.length} file)`);
+                    }}
+                    onRemoveFile={(id) => setKycFiles((prev) => prev.filter((f) => f.id !== id))}
+                    label="Upload Updated Trade License / TIN / KYC Proof (SHA-256)"
+                  />
                   <div className="flex flex-wrap gap-2">
-                    <Link href="/rfi">
+                    <Link
+                      href={`/rfi?entity=${encodeURIComponent(selectedCustomer.name)}&account=${encodeURIComponent(selectedCustomer.accountNumber)}`}
+                    >
                       <Button variant="secondary" size="sm" icon={MailQuestion}>
                         Request Updated KYC (RFI)
                       </Button>
@@ -404,6 +465,10 @@ export default function CustomerDirectoryPage() {
                           actionType: 'EDD_REVIEW_SIGNOFF',
                           actionTitle: `EDD Sign-Off: ${selectedCustomer.name}`,
                           targetId: selectedCustomer.id,
+                          onApproved: () => {
+                            triggerEddRefresh(selectedCustomer.id);
+                            toast.success(`EDD Refreshed for ${selectedCustomer.name}`);
+                          },
                         })
                       }
                     >
@@ -453,5 +518,13 @@ export default function CustomerDirectoryPage() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+export default function CustomerDirectoryPage() {
+  return (
+    <Suspense fallback={<div className="p-6"><Skeleton className="h-96 w-full" /></div>}>
+      <CustomerDirectoryInner />
+    </Suspense>
   );
 }

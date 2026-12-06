@@ -1,5 +1,13 @@
 # Intelligent-AML Engineering Changelog
 
+## [End-to-End Presentation Readiness — 2026-12-06] Full Cross-Module Wiring
+- **Complete Cross-Screen Wiring**:
+  - Updated landing page claim (`app/page.tsx`) to `2D Live Forensics` matching the live curved 2D flow engine.
+  - Wired `/cases/[caseId]` evidence reorder (`reorderCaseEvidence`), SHA-256 `FileDropzone` attachment (`attachCaseEvidence`), and live `POST /api/v1/cases/[caseId]/signoff` sealing (`signOffCase`).
+  - Pre-filled `/rfi` from `/triage` / `/customers` URL parameters, connected `"Send Reminder"` to the immutable SHA-256 audit log, and synced uploaded customer proof into the linked case dossier.
+  - Wired `/sar` **4-Eyes Filing Gate** to `POST /api/v1/sar` (rendering statutory filing confirmation receipt) and added downloadable goAML `.xml` batch export on `Large Cash Log (CTR)`.
+  - Synchronized `/rules` thresholds directly into `useTwinStore().updateRuleDefinition(...)`, added `revokeWhitelistEntity`, linked `/customers` `Accounts` tab to live Core Banking Twin balances + `FileDropzone` KYC uploads + `?customerId=` deep links, and added Recharts typology recall charts to `/stress-lab`.
+
 ## [Visual QA Audit Complete — 2026-12-06] Cross-Route Verification & Polish
 - **47-View Browser QA Crawl (`e2e/visual-qa-audit.spec.ts`, `docs/VISUAL_QA_REPORT.md`)**: Audited all 23 routes across Dark & Light modes (`320px–1920px`), achieving `0` console/React hydration errors, `0.000` CLS, `0` horizontal overflows, `334 ms` avg load time, and `0` WCAG AA `axe-core` violations.
 - **Resolved Bugs & Consistency Fixes**:

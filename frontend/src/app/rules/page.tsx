@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Lock, Plus, ShieldCheck } from 'lucide-react';
+import { Lock, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { useAppStore } from '@/store/aml-store';
+import { useTwinStore } from '@/store/twin-store';
 import {
   Badge,
   BentoGrid,
@@ -24,12 +25,16 @@ export default function RuleStudioPage() {
     alerts,
     whitelistedEntities,
     whitelistEntity,
+    revokeWhitelistEntity,
     ctrThresholdBdt,
     setCtrThresholdBdt,
+    currentBanker,
     setFourEyesModalOpen,
     logAuditAction,
     addToast,
   } = useAppStore();
+
+  const { rules: twinRules, updateRuleDefinition } = useTwinStore();
 
   const [crcAlphaPct, setCrcAlphaPct] = useState(1.0); // 1.0% -> alpha = 0.01
   const [tbmlDivergencePct, setTbmlDivergencePct] = useState(150);
@@ -91,14 +96,35 @@ export default function RuleStudioPage() {
                 actionTitle: `Publish Rule Update (Safety=${crcAlphaPct}%, Trade Limit=${tbmlDivergencePct}%)`,
                 targetId: 'RULE_ENGINE_PROD',
                 onApproved: () => {
+                  updateRuleDefinition(
+                    'RULE-BFIU-CTR-01',
+                    ctrThresholdBdt,
+                    true,
+                    currentBanker.name,
+                    `Updated statutory cash threshold to BDT ${ctrThresholdBdt.toLocaleString()}`
+                  );
+                  updateRuleDefinition(
+                    'RULE-VEL-02',
+                    Math.max(1, Math.round(mfsVelocity)),
+                    ruleMfsEnabled,
+                    currentBanker.name,
+                    `Calibrated burst velocity rule limit to ${mfsVelocity}/hr`
+                  );
+                  updateRuleDefinition(
+                    'RULE-GEO-04',
+                    Math.max(1000, tbmlDivergencePct * 25),
+                    ruleTbmlEnabled,
+                    currentBanker.name,
+                    `Calibrated cross-border/trade price deviation rule (${tbmlDivergencePct}%)`
+                  );
                   void logAuditAction(
                     'RULE_THRESHOLDS_UPDATED',
-                    `Published updated detection thresholds (Safety Margin=${crcAlphaPct}%, Price Gap=${tbmlDivergencePct}%, Speed=${mfsVelocity}/hr).`,
+                    `Published updated detection thresholds (Safety Margin=${crcAlphaPct}%, Price Gap=${tbmlDivergencePct}%, Speed=${mfsVelocity}/hr, CTR=${ctrThresholdBdt}).`,
                     'RULE_ENGINE_PROD'
                   );
                   addToast(
-                    'Detection Rules Updated',
-                    `Active thresholds updated cleanly (Trade Gap ${tbmlDivergencePct}%, Speed ${mfsVelocity}/hr).`,
+                    'Detection Rules Synchronized Live',
+                    `Active thresholds applied across Core Scoring & Digital Twin rules (${twinRules.length} rules).`,
                     'success'
                   );
                 },
@@ -197,8 +223,30 @@ export default function RuleStudioPage() {
               unit="L"
             />
             <p className="text-xs text-muted pt-2 border-t border-line">
-              Active limit: ৳{new Intl.NumberFormat('en-IN').format(ctrThresholdBdt)} BDT. All rule updates run in test mode and require dual approval before going live.
+              Active limit: ৳{new Intl.NumberFormat('en-IN').format(ctrThresholdBdt)} BDT. All rule updates run in test mode and synchronize to Digital Twin detection rules upon dual sign-off.
             </p>
+            <div className="space-y-1.5 pt-2 border-t border-line">
+              <div className="text-xs font-semibold text-fg">Active Engine Rules ({twinRules.length})</div>
+              <div
+                tabIndex={0}
+                aria-label="Active engine rules list"
+                className="space-y-1 max-h-32 overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-md"
+              >
+                {twinRules.slice(0, 6).map((tr) => (
+                  <div
+                    key={tr.id}
+                    className="flex items-center justify-between gap-2 rounded bg-surface px-2.5 py-1.5 text-xs font-mono"
+                  >
+                    <span className="truncate text-fg">
+                      {tr.id} <span className="text-muted">({tr.version})</span>
+                    </span>
+                    <Badge variant={tr.enabled ? 'cleared' : 'neutral'}>
+                      {tr.thresholdValue.toLocaleString()} {tr.thresholdUnit}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </TabsContent>
 
@@ -248,13 +296,24 @@ export default function RuleStudioPage() {
               whitelistedEntities.map((acc) => (
                 <div
                   key={acc}
-                  className="rounded-lg bg-surface border border-line p-3 flex items-center justify-between"
+                  className="rounded-lg bg-surface border border-line p-3 flex items-center justify-between gap-2"
                 >
-                  <span className="font-mono text-fg flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-tier-3" strokeWidth={1.5} />
-                    {acc}
+                  <span className="font-mono text-fg flex items-center gap-2 truncate">
+                    <ShieldCheck className="w-4 h-4 text-tier-3 shrink-0" strokeWidth={1.5} />
+                    <span className="truncate">{acc}</span>
                   </span>
-                  <Badge variant="cleared">WHITELISTED</Badge>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Badge variant="cleared">WHITELISTED</Badge>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={Trash2}
+                      onClick={() => void revokeWhitelistEntity(acc)}
+                      aria-label={`Revoke whitelist for ${acc}`}
+                    >
+                      Revoke
+                    </Button>
+                  </div>
                 </div>
               ))
             )}

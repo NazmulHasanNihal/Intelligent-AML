@@ -36,8 +36,8 @@ const BENTO_MODULES = [
     title: 'Money Flow Map',
     href: '/graph',
     icon: GitBranch,
-    metric: '2D & 3D View',
-    desc: 'See connected accounts, transfer chains, and hidden links.',
+    metric: '2D Live Forensics',
+    desc: 'Watch live curved fund flows, round-trip loops, and under-review accounts.',
   },
   {
     title: 'SAR Reports',

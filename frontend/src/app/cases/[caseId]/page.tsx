@@ -12,18 +12,31 @@ import {
   Badge,
   Button,
   EmptyState,
+  FileDropzone,
   Input,
   PageHeader,
   PiiText,
   SortableEvidenceList,
   Stepper,
 } from '@/components/ui';
+import { toast } from 'sonner';
 
 export default function CaseDetailPage() {
   const params = useParams();
   const caseId = (params?.caseId as string) || 'CASE-2026-0881';
-  const { cases, alerts, currentBanker, updateCaseMilestone, addCaseNote, setFourEyesModalOpen, formatMoney } =
-    useAppStore();
+  const {
+    cases,
+    alerts,
+    currentBanker,
+    activeJurisdiction,
+    updateCaseMilestone,
+    addCaseNote,
+    reorderCaseEvidence,
+    attachCaseEvidence,
+    signOffCase,
+    setFourEyesModalOpen,
+    formatMoney,
+  } = useAppStore();
   const { transactions: twinTxs, customers: twinCustomers } = useTwinStore();
   const isReadOnlyAuditor = currentBanker.role === 'AUDITOR' || currentBanker.role === 'MODEL_AUDITOR';
 
@@ -72,16 +85,38 @@ export default function CaseDetailPage() {
               variant="danger"
               size="sm"
               icon={Lock}
-              disabled={isReadOnlyAuditor}
+              disabled={isReadOnlyAuditor || caseData.status === 'CLOSED'}
               onClick={() =>
                 setFourEyesModalOpen(true, {
                   actionType: 'CASE_SIGNOFF',
                   actionTitle: `4-Eyes Sign-Off: ${caseData.id}`,
                   targetId: caseData.id,
+                  onApproved: async () => {
+                    signOffCase(caseData.id, 'CLOSED');
+                    await fetch(`/api/v1/cases/${caseData.id}/signoff`, {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                        'x-aml-role': 'CCO_L3',
+                      },
+                      body: JSON.stringify({
+                        actionType: 'SAR_FILING',
+                        makerId: currentBanker.id,
+                        makerRole: currentBanker.role,
+                        checkerId: 'BNK-4420',
+                        checkerRole: 'CCO_L3',
+                        justificationCode: 'BFIU-SEC-25_SIGNOFF',
+                        operationalRationale: `Dual-authorized dossier completion for ${caseData.id} (${caseData.entityName}).`,
+                        evidenceDossierHash: caseData.evidenceItems[0]?.sha256 || 'e3b0c44298fc1c14',
+                        jurisdiction: activeJurisdiction,
+                      }),
+                    }).catch(() => {});
+                    toast.success(`Case ${caseData.id} Sealed & Signed Off`);
+                  },
                 })
               }
             >
-              4-Eyes Sign-Off
+              {caseData.status === 'CLOSED' ? '4-Eyes Sealed' : '4-Eyes Sign-Off'}
             </Button>
           </>
         }
@@ -140,7 +175,27 @@ export default function CaseDetailPage() {
               sha256: e.sha256,
               timestamp: caseData.createdAt,
             }))}
-            onReorder={() => {}}
+            onReorder={(nextItems) =>
+              reorderCaseEvidence(
+                caseData.id,
+                nextItems.map((item) => item.title)
+              )
+            }
+          />
+
+          <FileDropzone
+            files={[]}
+            onFilesAdded={(added) => {
+              added.forEach((f) =>
+                attachCaseEvidence(caseData.id, {
+                  name: f.name,
+                  type: f.mimeType || 'Evidence Document',
+                  sha256: f.sha256,
+                  size: `${(f.size / 1024).toFixed(1)} KB`,
+                })
+              );
+            }}
+            label="Add Sealed Case Document (SHA-256)"
           />
 
           <div className="space-y-2 max-h-52 overflow-y-auto">

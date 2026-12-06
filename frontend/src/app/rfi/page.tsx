@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   Bell,
   FileText,
@@ -25,6 +26,7 @@ import {
   PopoverContent,
   PopoverTrigger,
   ResizableWorkspace,
+  Skeleton,
   type IngestedEvidenceFile,
 } from '@/components/ui';
 
@@ -53,8 +55,9 @@ const NEUTRAL_TEMPLATES = [
   },
 ];
 
-export default function RfiHubPage() {
-  const { addAuditEntry } = useAppStore();
+function RfiHubInner() {
+  const searchParams = useSearchParams();
+  const { addAuditEntry, attachCaseEvidence } = useAppStore();
   const [rfis, setRfis] = useState<RfiItem[]>([
     {
       id: 'RFI-2026-0042',
@@ -79,9 +82,19 @@ export default function RfiHubPage() {
   const [selectedRfiId, setSelectedRfiId] = useState('RFI-2026-0042');
   const [targetEntity, setTargetEntity] = useState('Padma Loom & Agro Export Ltd (Synthetic)');
   const [accountNumber, setAccountNumber] = useState('BDM-0104-48291092');
+  const [linkedCaseId, setLinkedCaseId] = useState('CASE-2026-0881');
   const [rfiMessage, setRfiMessage] = useState(NEUTRAL_TEMPLATES[0]!.text);
   const [files, setFiles] = useState<IngestedEvidenceFile[]>([]);
   const [isSending, setIsSending] = useState(false);
+
+  useEffect(() => {
+    const qEntity = searchParams?.get('entity');
+    const qAccount = searchParams?.get('account');
+    const qCaseId = searchParams?.get('caseId');
+    if (qEntity) setTargetEntity(qEntity);
+    if (qAccount) setAccountNumber(qAccount);
+    if (qCaseId) setLinkedCaseId(qCaseId);
+  }, [searchParams]);
 
   const scan = scanTextForTippingOff(rfiMessage);
   const selectedRfi = rfis.find((r) => r.id === selectedRfiId) || rfis[0];
@@ -100,7 +113,7 @@ export default function RfiHubPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          caseId: 'CASE-2026-0881',
+          caseId: linkedCaseId,
           targetEntity,
           accountNumber,
           reason: rfiMessage,
@@ -115,7 +128,7 @@ export default function RfiHubPage() {
       }
       const nextItem: RfiItem = {
         id: data?.rfi?.id || `RFI-2026-${Math.floor(1000 + Math.random() * 9000)}`,
-        caseId: 'CASE-2026-0881',
+        caseId: linkedCaseId,
         targetEntity,
         accountNumber,
         reason: rfiMessage,
@@ -131,11 +144,16 @@ export default function RfiHubPage() {
     }
   };
 
-  const handleTriggerReminder = (id: string) => {
+  const handleTriggerReminder = async (id: string) => {
     setRfis((prev) =>
       prev.map((r) => (r.id === id ? { ...r, status: 'REMINDER_DISPATCHED' } : r))
     );
-    toast.info(`Reminder dispatched for ${id}`);
+    await addAuditEntry(
+      'RFI_REMINDER_DISPATCHED',
+      `Neutral reminder notice sent for ${id} (${selectedRfi?.targetEntity || targetEntity}).`,
+      selectedRfi?.accountNumber || accountNumber
+    );
+    toast.success(`Reminder logged & dispatched for ${id}`);
   };
 
   const leftPane = (
@@ -179,16 +197,18 @@ export default function RfiHubPage() {
 
       {selectedRfi && (
         <div className="rounded-xl bg-surface border border-line p-3 space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="font-semibold text-fg">Lifecycle Controls ({selectedRfi.id})</span>
-            <Button
-              variant="outline"
-              size="sm"
-              icon={Bell}
-              onClick={() => handleTriggerReminder(selectedRfi.id)}
-            >
-              Send Reminder
-            </Button>
+            <div className="flex items-center gap-1.5">
+              <Button
+                variant="outline"
+                size="sm"
+                icon={Bell}
+                onClick={() => void handleTriggerReminder(selectedRfi.id)}
+              >
+                Send Reminder
+              </Button>
+            </div>
           </div>
           <p className="text-muted">{selectedRfi.reason}</p>
         </div>
@@ -284,8 +304,16 @@ export default function RfiHubPage() {
             setRfis((prev) =>
               prev.map((r) => (r.id === selectedRfi.id ? { ...r, status: 'DOCUMENT_UPLOADED' } : r))
             );
+            added.forEach((f) =>
+              attachCaseEvidence(selectedRfi.caseId, {
+                name: f.name,
+                type: f.mimeType || 'Customer RFI Response',
+                sha256: f.sha256,
+                size: `${(f.size / 1024).toFixed(1)} KB`,
+              })
+            );
           }
-          toast.success('Customer Response Hashed & Logged');
+          toast.success('Customer Response Hashed & Logged to Case Vault');
         }}
         onRemoveFile={(id) => setFiles((prev) => prev.filter((f) => f.id !== id))}
         label="Customer Portal Response Dropzone (Live SHA-256)"
@@ -308,5 +336,13 @@ export default function RfiHubPage() {
         rightTitle="Compose Request & Upload"
       />
     </div>
+  );
+}
+
+export default function RfiHubPage() {
+  return (
+    <Suspense fallback={<div className="p-6"><Skeleton className="h-96 w-full" /></div>}>
+      <RfiHubInner />
+    </Suspense>
   );
 }

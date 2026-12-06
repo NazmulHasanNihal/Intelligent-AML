@@ -245,4 +245,45 @@ test.describe('Phase 4.2 End-to-End Compliance Workflows & Link Crawl', () => {
     await page.getByRole('button', { name: /#1 · 08:04 UTC/i }).click();
     await expect(page.getByText(/Split Cash Deposit/i).first()).toBeVisible();
   });
+
+  test('10. Enterprise Digital Twin routes (/simulation, /core-banking, /transactions, /time-machine, /stress-lab, Case AI Assistant)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // Simulation Control Center: Step batch & Inject typology scenario
+    await page.goto('/simulation');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Simulation Control Center/i);
+    await page.getByRole('button', { name: /Step Batch/i }).click();
+    await page.getByRole('button', { name: /Inject Scenario into Ledger/i }).click();
+    await expect(page.getByText(/SCN-STRUCTURING/i).first()).toBeVisible();
+
+    // Core Banking Ledger: Post atomic journal & reconcile
+    await page.goto('/core-banking');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Core Banking/i);
+    await page.getByRole('button', { name: /Authorize & Post Atomic Journal/i }).click();
+    await page.getByRole('button', { name: /Reconcile All Journals/i }).click();
+
+    // Transaction Explorer
+    await page.goto('/transactions');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Transaction Explorer/i);
+    await expect(page.getByText(/Ledger Records/i).first()).toBeVisible();
+
+    // Transaction Time Machine
+    await page.goto('/time-machine');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Transaction Time Machine/i);
+    await page.getByRole('button', { name: /Replay History/i }).click();
+    await page.getByRole('button', { name: /Pause Replay/i }).click();
+
+    // AML Stress Testing Lab
+    await page.goto('/stress-lab');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/AML Stress Testing Lab/i);
+    await page.getByRole('button', { name: /Run Stress Experiment/i }).click();
+    await expect(page.getByText(/Detection Breakdown by Typology/i)).toBeVisible();
+
+    // Case Investigation Brief Assistant
+    await page.goto('/cases/CASE-2026-0881');
+    await page.getByRole('button', { name: /Generate Evidence Brief/i }).click();
+    await expect(page.getByText(/Verified Stored Facts/i)).toBeVisible();
+  });
 });

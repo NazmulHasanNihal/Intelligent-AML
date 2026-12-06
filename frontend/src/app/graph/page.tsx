@@ -8,6 +8,7 @@ import cytoscape from 'cytoscape';
 import {
   Activity,
   Box,
+  Download,
   GitBranch,
   GitMerge,
   List,
@@ -19,6 +20,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { useAppStore } from '@/store/aml-store';
+import { useTwinStore } from '@/store/twin-store';
 import { formatCurrencyAmount } from '@/lib/i18n/formatters';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import {
@@ -136,12 +138,15 @@ function ForensicGraphStudioInner() {
 
   const { setFourEyesModalOpen, mergeEntityCluster, freezeAccount, currentBanker } =
     useAppStore();
+  const { transactions: twinTxs, accounts: twinAccounts, customers: twinCustomers } = useTwinStore();
   const { resolvedTheme } = useTheme();
   const theme = resolvedTheme || 'dark';
   const isReadOnlyAuditor =
     currentBanker.role === 'AUDITOR' || currentBanker.role === 'MODEL_AUDITOR';
 
   const [rootNode, setRootNode] = useState(initialNode);
+  const [graphSource, setGraphSource] = useState<'SCENARIO' | 'TWIN_LEDGER'>('SCENARIO');
+  const [minAmountUsd, setMinAmountUsd] = useState<number>(0);
   const [hops, setHops] = useState<'1' | '2' | '3'>('3');
   const [renderMode, setRenderMode] = useState<'2D' | '3D' | 'LIST'>('2D');
   const [trustGate, setTrustGate] = useState<number>(0.25);
@@ -161,6 +166,56 @@ function ForensicGraphStudioInner() {
   const recomputePacketsRef = useRef<() => void>(() => {});
 
   useEffect(() => {
+    if (graphSource === 'TWIN_LEDGER') {
+      const topTxs = twinTxs.filter((t) => t.convertedAmountUsd >= minAmountUsd).slice(0, 28);
+      const involvedIds = new Set<string>();
+      topTxs.forEach((t) => {
+        involvedIds.add(t.sourceAccountId);
+        involvedIds.add(t.destinationAccountId);
+      });
+      const twinNodes: SubgraphNode[] = twinAccounts
+        .filter((a) => involvedIds.has(a.id))
+        .slice(0, 24)
+        .map((a, idx) => {
+          const cust = twinCustomers.find((c) => c.id === a.customerId);
+          return {
+            id: a.id,
+            label: a.type,
+            entityName: cust?.name || a.id,
+            type: a.type === 'WALLET' ? 'mule' : a.type === 'CORRESPONDENT_NOSTRO' ? 'offshore' : 'corporate',
+            riskScore: a.riskClassification === 'HIGH' ? 0.88 : a.riskClassification === 'MEDIUM' ? 0.55 : 0.14,
+            tier: a.riskClassification === 'HIGH' ? 1 : a.riskClassification === 'MEDIUM' ? 2 : 3,
+            hopDistance: idx === 0 ? 1 : ((idx % 3) + 1),
+            jurisdiction: 'BGD',
+            phiFlow: 0.92,
+            lambdaU: 3.1,
+            isCamouflage: a.riskClassification === 'LOW',
+          };
+        });
+      const nodeSet = new Set(twinNodes.map((n) => n.id));
+      const sorted = [...topTxs]
+        .filter((t) => nodeSet.has(t.sourceAccountId) && nodeSet.has(t.destinationAccountId))
+        .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+      const twinEdges: SubgraphEdge[] = sorted.map((t, idx) => ({
+        id: t.id,
+        source: t.sourceAccountId,
+        target: t.destinationAccountId,
+        amount: Math.round(t.convertedAmountUsd),
+        rail: t.rail,
+        timestampOffset: Math.min(98, Math.max(8, Math.round(((idx + 1) / Math.max(1, sorted.length)) * 96))),
+        timeLabel: t.timestamp.slice(11, 16) + ' UTC',
+        stepSummary: t.explanationSummary,
+        edgeTrustDelta: t.riskScore,
+        isCamouflage: t.decisionTier === 3,
+      }));
+      setRawNodes(twinNodes);
+      setRawEdges(twinEdges);
+      setHawkesTime(100);
+      setSelectedNode(twinNodes[0] || null);
+      setLoading(false);
+      return;
+    }
+
     let active = true;
     setLoading(true);
     setIsPlaying(false);
@@ -187,7 +242,7 @@ function ForensicGraphStudioInner() {
     return () => {
       active = false;
     };
-  }, [rootNode, hops]);
+  }, [rootNode, hops, graphSource, minAmountUsd, twinTxs, twinAccounts, twinCustomers]);
 
   // Smooth continuous timeline progression when Play is active
   useEffect(() => {
@@ -563,6 +618,22 @@ function ForensicGraphStudioInner() {
           <Button
             variant="outline"
             size="sm"
+            icon={Download}
+            onClick={() => {
+              const blob = new Blob([JSON.stringify({ nodes: visibleNodes, edges: visibleEdges }, null, 2)], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `money-flow-subgraph-${graphSource.toLowerCase()}.json`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            Export
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             icon={isFullscreen ? Minimize2 : Maximize2}
             onClick={toggleFullscreen}
           >
@@ -878,17 +949,40 @@ function ForensicGraphStudioInner() {
         title="Money Flow Map"
         subtitle="Explore connected accounts and watch mule transactions build up live across the network."
         actions={
-          <div className="flex flex-wrap gap-1.5">
-            {SCENARIOS.map((sc) => (
-              <Button
-                key={sc.id}
-                variant={rootNode === sc.node ? 'primary' : 'secondary'}
-                size="sm"
-                onClick={() => setRootNode(sc.node)}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <SegmentedControl
+              ariaLabel="Money flow source"
+              value={graphSource}
+              onChange={(v) => setGraphSource(v)}
+              options={[
+                { value: 'SCENARIO', label: 'Scenario Cascade' },
+                { value: 'TWIN_LEDGER', label: 'Stored Twin Ledger' },
+              ]}
+            />
+            {graphSource === 'TWIN_LEDGER' ? (
+              <select
+                aria-label="Minimum transaction amount filter"
+                value={String(minAmountUsd)}
+                onChange={(e) => setMinAmountUsd(Number(e.target.value))}
+                className="h-8 rounded-lg border border-line bg-panel px-2 text-xs text-fg"
               >
-                {sc.label}
-              </Button>
-            ))}
+                <option value="0">All Amounts</option>
+                <option value="1000">&gt;= $1,000 USD</option>
+                <option value="5000">&gt;= $5,000 USD</option>
+                <option value="10000">&gt;= $10,000 USD</option>
+              </select>
+            ) : (
+              SCENARIOS.map((sc) => (
+                <Button
+                  key={sc.id}
+                  variant={rootNode === sc.node ? 'primary' : 'secondary'}
+                  size="sm"
+                  onClick={() => setRootNode(sc.node)}
+                >
+                  {sc.label}
+                </Button>
+              ))
+            )}
           </div>
         }
       />

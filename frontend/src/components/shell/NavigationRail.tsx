@@ -4,13 +4,18 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  Activity,
   Building2,
   Briefcase,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  Cpu,
   FileCheck2,
   FileSpreadsheet,
+  FlaskConical,
   GitBranch,
+  Landmark,
   LayoutDashboard,
   Mail,
   Menu,
@@ -74,6 +79,8 @@ export const NavigationRail: React.FC = () => {
       badgeTone: 'crimson',
       shortcut: '2',
     },
+    { href: '/transactions', label: 'Transactions', shortLabel: 'Txns', group: 'Monitor', icon: Activity, shortcut: 'T' },
+    { href: '/core-banking', label: 'Core Banking', shortLabel: 'Ledger', group: 'Investigate', icon: Landmark, shortcut: 'L' },
     {
       href: '/screening',
       label: 'Sanctions & Watchlists',
@@ -100,6 +107,9 @@ export const NavigationRail: React.FC = () => {
     { href: '/sar', label: 'SAR & Cash Reports', shortLabel: 'Reports', group: 'Report', icon: FileCheck2, shortcut: '8' },
     { href: '/rfi', label: 'Customer Requests', shortLabel: 'Requests', group: 'Report', icon: Mail, shortcut: '9' },
     { href: '/rules', label: 'Rules & Trusted List', shortLabel: 'Rules', group: 'Govern', icon: Sliders, shortcut: '0' },
+    { href: '/simulation', label: 'Simulation Center', shortLabel: 'Simulate', group: 'Govern', icon: Cpu, shortcut: 'M' },
+    { href: '/time-machine', label: 'Time Machine', shortLabel: 'Replay', group: 'Govern', icon: Clock, shortcut: 'H' },
+    { href: '/stress-lab', label: 'Stress Testing Lab', shortLabel: 'Stress', group: 'Govern', icon: FlaskConical, shortcut: 'X' },
     { href: '/governance', label: 'System Health & Log', shortLabel: 'Health', group: 'Govern', icon: Scale, shortcut: 'G' },
   ];
 

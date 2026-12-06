@@ -3,8 +3,10 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, FileText, GitFork, Lock, Send } from 'lucide-react';
+import { ArrowLeft, FileText, GitFork, Lock, Send, Sparkles } from 'lucide-react';
 import { useAppStore } from '@/store/aml-store';
+import { useTwinStore } from '@/store/twin-store';
+import { buildEvidenceGroundedAssistantBrief } from '@/lib/twin/detectionEngine';
 import { formatEnumLabel } from '@/lib/compliance/labels';
 import {
   Badge,
@@ -20,12 +22,14 @@ import {
 export default function CaseDetailPage() {
   const params = useParams();
   const caseId = (params?.caseId as string) || 'CASE-2026-0881';
-  const { cases, currentBanker, updateCaseMilestone, addCaseNote, setFourEyesModalOpen, formatMoney } =
+  const { cases, alerts, currentBanker, updateCaseMilestone, addCaseNote, setFourEyesModalOpen, formatMoney } =
     useAppStore();
+  const { transactions: twinTxs, customers: twinCustomers } = useTwinStore();
   const isReadOnlyAuditor = currentBanker.role === 'AUDITOR' || currentBanker.role === 'MODEL_AUDITOR';
 
   const caseData = cases.find((c) => c.id === caseId) || cases[0];
   const [newNote, setNewNote] = useState('');
+  const [assistantBrief, setAssistantBrief] = useState<ReturnType<typeof buildEvidenceGroundedAssistantBrief> | null>(null);
 
   if (!caseData) {
     return (
@@ -162,11 +166,111 @@ export default function CaseDetailPage() {
               value={newNote}
               onChange={(e) => setNewNote(e.target.value)}
             />
-            <Button type="submit" variant="primary" size="md" icon={Send}>
+            <Button type="submit" variant="primary" size="md" icon={Send} disabled={isReadOnlyAuditor}>
               Post
             </Button>
           </form>
         </div>
+      </div>
+
+      {/* Evidence-Grounded AI Investigation Assistant */}
+      <div className="rounded-xl bg-panel border border-line p-4 space-y-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-accent" />
+            <div>
+              <h2 className="text-sm font-semibold text-fg">Investigation Brief Assistant</h2>
+              <p className="text-muted">Summarizes verified alerts, ledger transactions, and evidence gaps for analyst review.</p>
+            </div>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={Sparkles}
+            onClick={() => {
+              const linkedAlerts = alerts
+                .filter((a) => a.account === caseData.targetAccount || a.caseId === caseData.id)
+                .slice(0, 6);
+              const relatedTxs = twinTxs.filter(
+                (t) =>
+                  t.sourceAccountId === caseData.targetAccount ||
+                  t.destinationAccountId === caseData.targetAccount
+              );
+              const cust = twinCustomers.find(
+                (cu) =>
+                  relatedTxs.some((rt) => rt.customerId === cu.id) ||
+                  cu.name === caseData.entityName
+              );
+              setAssistantBrief(
+                buildEvidenceGroundedAssistantBrief({
+                  caseId: caseData.id,
+                  entityName: caseData.entityName,
+                  targetAccount: caseData.targetAccount,
+                  primaryTypology: caseData.primaryTypology,
+                  relatedTransactions: relatedTxs,
+                  linkedAlerts,
+                  customer: cust,
+                })
+              );
+            }}
+          >
+            Generate Evidence Brief
+          </Button>
+        </div>
+
+        {assistantBrief && (
+          <div className="space-y-3 pt-2 border-t border-line">
+            <div className="rounded-lg border border-tier-2/30 bg-tier2-amber-bg px-3 py-2 text-tier-2">
+              {assistantBrief.governanceNotice}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="rounded-lg border border-line bg-surface p-3 space-y-1.5">
+                <span className="font-semibold text-fg block">Verified Stored Facts</span>
+                <ul className="space-y-1 text-muted">
+                  {assistantBrief.verifiedFacts.map((vf, idx) => (
+                    <li key={idx}>
+                      <span className="font-mono text-accent">[{vf.evidenceRef}]</span> {vf.claim}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-lg border border-line bg-surface p-3 space-y-2">
+                <div>
+                  <span className="font-semibold text-fg block">Hypotheses (Unverified)</span>
+                  <ul className="list-disc list-inside text-muted space-y-0.5 mt-1">
+                    {assistantBrief.hypotheses.map((h, i) => (
+                      <li key={i}>{h}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <span className="font-semibold text-fg block">Missing Evidence &amp; Investigator Questions</span>
+                  <ul className="list-disc list-inside text-muted space-y-0.5 mt-1">
+                    {assistantBrief.missingEvidence.map((m, i) => (
+                      <li key={i}>{m}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <pre className="w-full rounded-lg border border-line bg-surface p-3 font-mono text-fg whitespace-pre-wrap">
+                {assistantBrief.draftNarrative}
+              </pre>
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={isReadOnlyAuditor}
+                onClick={() => addCaseNote(caseData.id, assistantBrief.draftNarrative)}
+              >
+                Save Verified Draft to Case Notes
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

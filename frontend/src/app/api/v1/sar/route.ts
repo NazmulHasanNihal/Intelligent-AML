@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { INITIAL_CTR_RECORDS } from '@/lib/data/commercialSeed';
 import { fetchBackendWithMode, engineModeHeaders } from '@/lib/backend-bridge';
+import { enforceServerRbac } from '@/lib/auth/serverGuard';
 
 const SubmitSarSchema = z.object({
   caseId: z.string().min(3),
@@ -43,6 +44,9 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    const guard = enforceServerRbac(req, 'APPROVE_REGULATORY_SAR');
+    if (guard) return guard;
+
     const body = await req.json();
     const parsed = SubmitSarSchema.safeParse(body);
 

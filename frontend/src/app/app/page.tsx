@@ -42,6 +42,13 @@ import {
   PiiText,
   RiskPill,
 } from '@/components/ui';
+import { MotionPage, MotionStagger, MotionItem } from '@/components/ui/motion-wrapper';
+import {
+  CHART_AXIS_STYLE,
+  CHART_GRID_STYLE,
+  CHART_SERIES_COLORS,
+  CHART_TOOLTIP_STYLE,
+} from '@/components/charts/ChartTheme';
 
 const SYNTHETIC_HOURLY_VOLUME = [
   { hour: '08:00', tier1: 118, tier2: 64 },
@@ -63,6 +70,7 @@ export default function SurveillanceOverviewPage() {
     liveTransactions,
     isStreamRunning,
     streamSpeed,
+    dateRange,
     toggleStreamRunning,
     setStreamSpeed,
     consumerLag,
@@ -72,6 +80,9 @@ export default function SurveillanceOverviewPage() {
     setFourEyesModalOpen,
     addToast,
   } = useAppStore();
+
+  const horizonScale = dateRange === 'QTD' ? 42 : dateRange === '30D' ? 18 : dateRange === '7D' ? 5 : 1;
+  const horizonLabel = dateRange === '24H' ? '24h' : dateRange;
 
   const jur = JURISDICTIONS[activeJurisdiction];
 
@@ -98,9 +109,9 @@ export default function SurveillanceOverviewPage() {
 
   const tierMixData = useMemo(
     () => [
-      { name: 'Tier 1 Hold', value: tier1Count, color: '#EF4444' },
-      { name: 'Tier 2 Review', value: tier2Count, color: '#F59E0B' },
-      { name: 'Tier 3 Clear', value: Math.round(baselineTier3Cleared / 100), color: '#10B981' },
+      { name: 'Tier 1 Hold', value: tier1Count, color: CHART_SERIES_COLORS.red },
+      { name: 'Tier 2 Review', value: tier2Count, color: CHART_SERIES_COLORS.amber },
+      { name: 'Tier 3 Clear', value: Math.round(baselineTier3Cleared / 100), color: CHART_SERIES_COLORS.emerald },
     ],
     [tier1Count, tier2Count, baselineTier3Cleared]
   );
@@ -198,10 +209,10 @@ export default function SurveillanceOverviewPage() {
   };
 
   return (
-    <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
+    <MotionPage className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
         title="Overview"
-        subtitle={`Reporting Jurisdiction: ${jur.name} (${jur.shortCode}) · Cash Limit ${
+        subtitle={`Reporting Jurisdiction: ${jur.name} (${jur.shortCode}) · Horizon ${horizonLabel} · Cash Limit ${
           jur.id === 'BD_BFIU'
             ? `৳${new Intl.NumberFormat('en-IN').format(jur.ctrThresholdNative)} BDT`
             : `${jur.currencySymbol}${jur.ctrThresholdNative.toLocaleString('en-US')} ${jur.currency}`
@@ -223,74 +234,82 @@ export default function SurveillanceOverviewPage() {
       />
 
       {/* 4 Equal-Height Compact KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <Link
-          href="/triage?tier=ALL"
-          className="rounded-xl bg-panel border border-line hover:border-accent/50 p-3 flex flex-col justify-between gap-1.5 transition-colors"
-        >
-          <div className="flex items-center justify-between text-xs text-muted">
-            <span className="font-medium">24h Checked Transfers</span>
-            <TrendingUp className="w-4 h-4 text-accent" strokeWidth={1.75} />
-          </div>
-          <div className="text-xl font-mono font-semibold text-fg tabular-aml">
-            {total24h.toLocaleString()}
-          </div>
-          <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line">
-            <span className="font-mono text-tier-3 tabular-aml">Auto-Cleared: {stpRate}%</span>
-            <span className="font-mono tabular-aml">${(totalVolumeUsd24h / 1000000).toFixed(2)}M</span>
-          </div>
-        </Link>
+      <MotionStagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <MotionItem className="flex">
+          <Link
+            href="/triage?tier=ALL"
+            className="flex-1 rounded-xl bg-panel border border-line hover:border-accent/50 p-3 flex flex-col justify-between gap-1.5 transition-colors"
+          >
+            <div className="flex items-center justify-between text-xs text-muted">
+              <span className="font-medium">{horizonLabel} Checked Transfers</span>
+              <TrendingUp className="w-4 h-4 text-accent" strokeWidth={1.75} />
+            </div>
+            <div className="text-xl font-mono font-semibold text-fg tabular-aml">
+              {(total24h * horizonScale).toLocaleString()}
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line">
+              <span className="font-mono text-tier-3 tabular-aml">Auto-Cleared: {stpRate}%</span>
+              <span className="font-mono tabular-aml">${((totalVolumeUsd24h * horizonScale) / 1000000).toFixed(2)}M</span>
+            </div>
+          </Link>
+        </MotionItem>
 
-        <Link
-          href="/triage?tier=T1"
-          className="rounded-xl bg-panel border border-line border-l-2 border-l-tier-1 hover:border-tier-1/60 p-3 flex flex-col justify-between gap-1.5 transition-colors"
-        >
-          <div className="flex items-center justify-between text-xs text-muted">
-            <span className="font-medium">Urgent Holds</span>
-            <ShieldAlert className="w-4 h-4 text-tier-1" strokeWidth={1.75} />
-          </div>
-          <div className="text-xl font-mono font-semibold text-tier-1 tabular-aml">
-            {tier1Count.toLocaleString()}
-          </div>
-          <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line">
-            <span>Blocked automatically</span>
-            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
-          </div>
-        </Link>
+        <MotionItem className="flex">
+          <Link
+            href="/triage?tier=T1"
+            className="flex-1 rounded-xl bg-panel border border-line border-l-2 border-l-tier-1 hover:border-tier-1/60 p-3 flex flex-col justify-between gap-1.5 transition-colors"
+          >
+            <div className="flex items-center justify-between text-xs text-muted">
+              <span className="font-medium">Urgent Holds</span>
+              <ShieldAlert className="w-4 h-4 text-tier-1" strokeWidth={1.75} />
+            </div>
+            <div className="text-xl font-mono font-semibold text-tier-1 tabular-aml">
+              {tier1Count.toLocaleString()}
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line">
+              <span>Blocked automatically</span>
+              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+            </div>
+          </Link>
+        </MotionItem>
 
-        <Link
-          href="/triage?tier=T2"
-          className="rounded-xl bg-panel border border-line border-l-2 border-l-tier-2 hover:border-tier-2/60 p-3 flex flex-col justify-between gap-1.5 transition-colors"
-        >
-          <div className="flex items-center justify-between text-xs text-muted">
-            <span className="font-medium">Needs Officer Review</span>
-            <AlertTriangle className="w-4 h-4 text-tier-2" strokeWidth={1.75} />
-          </div>
-          <div className="text-xl font-mono font-semibold text-tier-2 tabular-aml">
-            {tier2Count.toLocaleString()}
-          </div>
-          <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line">
-            <span>Waiting for analyst</span>
-            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
-          </div>
-        </Link>
+        <MotionItem className="flex">
+          <Link
+            href="/triage?tier=T2"
+            className="flex-1 rounded-xl bg-panel border border-line border-l-2 border-l-tier-2 hover:border-tier-2/60 p-3 flex flex-col justify-between gap-1.5 transition-colors"
+          >
+            <div className="flex items-center justify-between text-xs text-muted">
+              <span className="font-medium">Needs Officer Review</span>
+              <AlertTriangle className="w-4 h-4 text-tier-2" strokeWidth={1.75} />
+            </div>
+            <div className="text-xl font-mono font-semibold text-tier-2 tabular-aml">
+              {tier2Count.toLocaleString()}
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line">
+              <span>Waiting for analyst</span>
+              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+            </div>
+          </Link>
+        </MotionItem>
 
-        <div className="rounded-xl bg-panel border border-line p-3 flex flex-col justify-between gap-1.5">
-          <div className="flex items-center justify-between text-xs text-muted">
-            <span className="font-medium">Average Check Time</span>
-            <Clock className="w-4 h-4 text-accent" strokeWidth={1.75} />
+        <MotionItem className="flex">
+          <div className="flex-1 rounded-xl bg-panel border border-line p-3 flex flex-col justify-between gap-1.5">
+            <div className="flex items-center justify-between text-xs text-muted">
+              <span className="font-medium">Average Check Time</span>
+              <Clock className="w-4 h-4 text-accent" strokeWidth={1.75} />
+            </div>
+            <div className="text-xl font-mono font-semibold text-fg tabular-aml">
+              {consumerLag.toFixed(2)} ms
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line tabular-aml">
+              <span className="font-mono">Peak: {peakMs.toFixed(2)} ms (Simulated)</span>
+              <span className="text-tier-3 font-semibold">
+                {isStreamRunning ? `Live ${streamSpeed}x` : 'Paused'}
+              </span>
+            </div>
           </div>
-          <div className="text-xl font-mono font-semibold text-fg tabular-aml">
-            {consumerLag.toFixed(2)} ms
-          </div>
-          <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line tabular-aml">
-            <span className="font-mono">Peak: {peakMs.toFixed(2)} ms (Simulated)</span>
-            <span className="text-tier-3 font-semibold">
-              {isStreamRunning ? `Live ${streamSpeed}x` : 'Paused'}
-            </span>
-          </div>
-        </div>
-      </div>
+        </MotionItem>
+      </MotionStagger>
 
       {/* Row 2: Charts + Live Payment Stream Simulator */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
@@ -340,19 +359,28 @@ export default function SurveillanceOverviewPage() {
             >
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={liveHourlyVolume} margin={{ top: 6, right: 12, left: -10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
-                  <XAxis dataKey="hour" stroke="#94A3B8" tick={{ fontSize: 12 }} />
-                  <YAxis stroke="#94A3B8" tick={{ fontSize: 12 }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'var(--theme-panel)',
-                      borderColor: 'var(--theme-line)',
-                      borderRadius: 8,
-                      fontSize: 12,
-                    }}
+                  <CartesianGrid {...CHART_GRID_STYLE} />
+                  <XAxis dataKey="hour" stroke={CHART_AXIS_STYLE.stroke} tick={{ fontSize: CHART_AXIS_STYLE.fontSize }} />
+                  <YAxis stroke={CHART_AXIS_STYLE.stroke} tick={{ fontSize: CHART_AXIS_STYLE.fontSize }} />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE.contentStyle} labelStyle={CHART_TOOLTIP_STYLE.labelStyle} />
+                  <Area
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="tier1"
+                    name="Urgent Hold"
+                    stroke={CHART_SERIES_COLORS.red}
+                    fill={CHART_SERIES_COLORS.red}
+                    fillOpacity={0.18}
                   />
-                  <Area isAnimationActive={false} type="monotone" dataKey="tier1" name="Urgent Hold" stroke="#EF4444" fill="#EF4444" fillOpacity={0.18} />
-                  <Area isAnimationActive={false} type="monotone" dataKey="tier2" name="Needs Review" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.15} />
+                  <Area
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="tier2"
+                    name="Needs Review"
+                    stroke={CHART_SERIES_COLORS.amber}
+                    fill={CHART_SERIES_COLORS.amber}
+                    fillOpacity={0.15}
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -745,6 +773,6 @@ export default function SurveillanceOverviewPage() {
           </div>
         </div>
       </div>
-    </div>
+    </MotionPage>
   );
 }

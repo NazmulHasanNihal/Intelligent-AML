@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 48" fill="none">
+  <rect width="280" height="48" rx="10" fill="#080D18"/>
+  <path d="M24 6.5L38 12.1V22.4C38 30.7 32.05 36.9 24 39.5C15.95 36.9 10 30.7 10 22.4V12.1L24 6.5Z" fill="#111B2B" stroke="#10B981" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16.5 28.5L24 15.2L31.5 28.5M19.3 24.1H28.7" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="15.2" r="2.5" fill="#10B981"/>
+  <circle cx="16.5" cy="28.5" r="2.2" fill="#38BDF8"/>
+  <circle cx="31.5" cy="28.5" r="2.2" fill="#38BDF8"/>
+  <text x="52" y="24" fill="#F1F5F9" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="0.06em">INTELLIGENT-AML</text>
+  <text x="52" y="36" fill="#94A3B8" font-family="Inter, system-ui, sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.14em">FINANCIAL CRIME INTELLIGENCE</text>
+</svg>

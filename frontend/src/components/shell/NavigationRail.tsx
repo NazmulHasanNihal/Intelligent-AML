@@ -28,8 +28,9 @@ import {
 import { useAppStore } from '@/store/aml-store';
 import { getOpenAlertsCount } from '@/lib/compliance/labels';
 import { MobileSheet } from '@/components/ui';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
-type NavGroup = 'Monitor' | 'Investigate' | 'Report' | 'Govern';
+type NavGroup = 'Monitor' | 'Investigate' | 'Report' | 'Govern' | 'Simulate';
 
 interface NavItem {
   href: string;
@@ -42,7 +43,7 @@ interface NavItem {
   shortcut: string;
 }
 
-const NAV_GROUPS: NavGroup[] = ['Monitor', 'Investigate', 'Report', 'Govern'];
+const NAV_GROUPS: NavGroup[] = ['Monitor', 'Investigate', 'Report', 'Govern', 'Simulate'];
 
 export const NavigationRail: React.FC = () => {
   const pathname = usePathname();
@@ -55,6 +56,7 @@ export const NavigationRail: React.FC = () => {
     hotkeysEnabled,
     currentBanker,
     resetWorkspaceData,
+    setRoleModalOpen,
     isMobileNavOpen,
     setMobileNavOpen,
     setShortcutsOpen,
@@ -79,18 +81,8 @@ export const NavigationRail: React.FC = () => {
       badgeTone: 'crimson',
       shortcut: '2',
     },
-    { href: '/transactions', label: 'Transactions', shortLabel: 'Txns', group: 'Monitor', icon: Activity, shortcut: 'T' },
-    { href: '/core-banking', label: 'Core Banking', shortLabel: 'Ledger', group: 'Investigate', icon: Landmark, shortcut: 'L' },
-    {
-      href: '/screening',
-      label: 'Sanctions & Watchlists',
-      shortLabel: 'Screening',
-      group: 'Investigate',
-      icon: UserCheck,
-      badge: pendingScreening,
-      badgeTone: 'crimson',
-      shortcut: '3',
-    },
+    { href: '/transactions', label: 'Transaction Explorer', shortLabel: 'Txns', group: 'Monitor', icon: Activity, shortcut: 'T' },
+    { href: '/core-banking', label: 'Accounts & Ledger', shortLabel: 'Ledger', group: 'Investigate', icon: Landmark, shortcut: 'L' },
     { href: '/customers', label: 'Customer Profiles', shortLabel: 'Customers', group: 'Investigate', icon: Building2, shortcut: '4' },
     {
       href: '/cases',
@@ -103,14 +95,25 @@ export const NavigationRail: React.FC = () => {
       shortcut: '5',
     },
     { href: '/graph', label: 'Money Flow Map', shortLabel: 'Flow Map', group: 'Investigate', icon: GitBranch, shortcut: '6' },
+    {
+      href: '/screening',
+      label: 'Sanctions & Watchlists',
+      shortLabel: 'Screening',
+      group: 'Investigate',
+      icon: UserCheck,
+      badge: pendingScreening,
+      badgeTone: 'crimson',
+      shortcut: '3',
+    },
     { href: '/tbml', label: 'Trade Finance', shortLabel: 'Trade', group: 'Investigate', icon: FileSpreadsheet, shortcut: '7' },
     { href: '/sar', label: 'SAR & Cash Reports', shortLabel: 'Reports', group: 'Report', icon: FileCheck2, shortcut: '8' },
     { href: '/rfi', label: 'Customer Requests', shortLabel: 'Requests', group: 'Report', icon: Mail, shortcut: '9' },
     { href: '/rules', label: 'Rules & Trusted List', shortLabel: 'Rules', group: 'Govern', icon: Sliders, shortcut: '0' },
-    { href: '/simulation', label: 'Simulation Center', shortLabel: 'Simulate', group: 'Govern', icon: Cpu, shortcut: 'M' },
-    { href: '/time-machine', label: 'Time Machine', shortLabel: 'Replay', group: 'Govern', icon: Clock, shortcut: 'H' },
-    { href: '/stress-lab', label: 'Stress Testing Lab', shortLabel: 'Stress', group: 'Govern', icon: FlaskConical, shortcut: 'X' },
     { href: '/governance', label: 'System Health & Log', shortLabel: 'Health', group: 'Govern', icon: Scale, shortcut: 'G' },
+    { href: '/recourse', label: 'Sensitivity Controls', shortLabel: 'Controls', group: 'Govern', icon: Sliders, shortcut: 'R' },
+    { href: '/simulation', label: 'Banking Simulation', shortLabel: 'Simulate', group: 'Simulate', icon: Cpu, shortcut: 'M' },
+    { href: '/time-machine', label: 'Transaction Time Machine', shortLabel: 'Replay', group: 'Simulate', icon: Clock, shortcut: 'H' },
+    { href: '/stress-lab', label: 'AML Stress Testing', shortLabel: 'Stress', group: 'Simulate', icon: FlaskConical, shortcut: 'X' },
   ];
 
   // Global keyboard shortcuts (disabled inside text inputs or when turned off in ?)
@@ -154,25 +157,30 @@ export const NavigationRail: React.FC = () => {
 
   return (
     <>
-      {/* Desktop Collapsible 208px / 64px Left Rail */}
+      {/* Desktop Collapsible 224px / 64px Left Rail */}
       <aside
         aria-label="Primary AML Module Navigation"
-        className={`border-r border-line bg-panel hidden md:flex flex-col justify-between transition-all duration-200 select-none z-20 shrink-0 ${
-          isCollapsed ? 'w-16' : 'w-52'
+        className={`border-r border-line bg-sidebar hidden md:flex flex-col justify-between transition-[width] duration-200 ease-out select-none z-20 shrink-0 ${
+          isCollapsed ? 'w-16' : 'w-56'
         }`}
       >
         <div className="overflow-y-auto">
-          <div className="h-9 px-3 flex items-center justify-between border-b border-line">
-            {!isCollapsed && (
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-                Menu
+          <div className="h-11 px-3 flex items-center justify-between border-b border-line gap-1.5">
+            {!isCollapsed ? (
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted truncate">
+                Workspaces
               </span>
+            ) : (
+              <Link href="/app" className="mx-auto focus:outline-none" title="Intelligent-AML Overview">
+                <BrandLogo variant="symbol" size={24} />
+              </Link>
             )}
             <button
               type="button"
               onClick={() => setIsCollapsed(!isCollapsed)}
               aria-label={isCollapsed ? 'Expand Navigation Rail' : 'Collapse Navigation Rail'}
-              className="p-1.5 rounded-md hover:bg-surface text-muted hover:text-fg transition-colors cursor-pointer ml-auto"
+              title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+              className="p-1.5 rounded-md hover:bg-surface text-muted hover:text-fg transition-colors cursor-pointer shrink-0"
             >
               {isCollapsed ? (
                 <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
@@ -232,7 +240,16 @@ export const NavigationRail: React.FC = () => {
           </nav>
         </div>
 
-        <div className="p-1.5 border-t border-line bg-surface/50">
+        <div className="p-1.5 border-t border-line bg-surface/50 space-y-1">
+          <button
+            type="button"
+            onClick={() => setRoleModalOpen(true)}
+            title="Users & Officer Roles"
+            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-fg hover:bg-panel transition-colors cursor-pointer"
+          >
+            <UserCheck className="w-3.5 h-3.5 shrink-0 text-accent-2" strokeWidth={1.75} />
+            {!isCollapsed && <span className="truncate">Users &amp; Roles</span>}
+          </button>
           <button
             type="button"
             disabled={isAuditor}

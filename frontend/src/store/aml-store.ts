@@ -75,7 +75,13 @@ export interface MergedClusterRecord {
   mergedBy: string;
 }
 
+export type DateRangeWindow = '24H' | '7D' | '30D' | 'QTD';
+
 export interface UnifiedBankingState {
+  // Global Analytical Time Window
+  dateRange: DateRangeWindow;
+  setDateRange: (range: DateRangeWindow) => void;
+
   // i18n & Currency Engine
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -379,6 +385,8 @@ export const useAppStore = create<UnifiedBankingState>()(
       densityMode: 'compact',
       setDensity: (mode) => set({ density: mode, densityMode: mode }),
       setDensityMode: (mode) => set({ density: mode, densityMode: mode }),
+      dateRange: '24H',
+      setDateRange: (dateRange) => set({ dateRange }),
       hotkeysEnabled: true,
       setHotkeysEnabled: (hotkeysEnabled) => set({ hotkeysEnabled }),
       ctrThresholdBdt: 1000000,

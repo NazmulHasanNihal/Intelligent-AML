@@ -10,49 +10,71 @@
 .dark {
   color-scheme: dark;
 
-  --theme-canvas: #080C14;
-  --theme-panel: #101725;
-  --theme-surface: #151E30;
-  --theme-panel-raised: #1B273D;
-  --theme-glass: rgba(16, 23, 37, 0.88);
-  --theme-line: rgba(148, 163, 184, 0.16);
-  --theme-line-subtle: rgba(148, 163, 184, 0.08);
+  --theme-canvas: #080D18;
+  --theme-sidebar: #0B1220;
+  --theme-panel: #111B2B;
+  --theme-surface: #162236;
+  --theme-panel-raised: #1B2A40;
+  --theme-glass: rgba(11, 18, 32, 0.90);
+  --theme-line: #25364D;
+  --theme-line-subtle: rgba(37, 54, 77, 0.55);
 
-  --theme-fg: #F8FAFC;
-  --theme-fg-secondary: #E2E8F0;
+  --theme-fg: #F1F5F9;
+  --theme-fg-secondary: #CBD5E1;
   --theme-muted: #94A3B8;
   --theme-dim: #64748B;
 
   --theme-accent: #10B981;
   --theme-accent-fg: #052E16;
   --theme-accent-2: #38BDF8;
-  --theme-indigo: #818CF8;
+  --theme-amber: #F59E0B;
+  --theme-critical: #EF4444;
+  --theme-purple: #A78BFA;
+  --theme-indigo: #A78BFA;
 
   --theme-tier-1: #F87171;
   --theme-tier-1-fg: #450A0A;
   --theme-tier-1-bg: rgba(239, 68, 68, 0.14);
-  --theme-tier-1-border: rgba(248, 113, 113, 0.36);
+  --theme-tier-1-border: rgba(239, 68, 68, 0.36);
 
   --theme-tier-2: #FBBF24;
   --theme-tier-2-bg: rgba(245, 158, 11, 0.14);
-  --theme-tier-2-border: rgba(251, 191, 36, 0.36);
+  --theme-tier-2-border: rgba(245, 158, 11, 0.36);
 
   --theme-tier-3: #34D399;
   --theme-tier-3-bg: rgba(16, 185, 129, 0.14);
   --theme-tier-3-border: rgba(52, 211, 153, 0.34);
+
+  /* Design System Layout, Radius, Shadow, Z-Index & Motion Tokens */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --shadow-card: 0 1px 2px rgba(2, 6, 23, 0.45);
+  --shadow-elevated: 0 12px 32px rgba(2, 6, 23, 0.55);
+  --z-sticky: 20;
+  --z-shell: 40;
+  --z-drawer: 50;
+  --z-modal: 60;
+  --z-toast: 80;
+  --motion-fast: 140ms;
+  --motion-base: 200ms;
+  --motion-complex: 360ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme='light'],
 .light {
   color-scheme: light;
 
-  --theme-canvas: #F8FAFC;
+  --theme-canvas: #F4F7FB;
+  --theme-sidebar: #FFFFFF;
   --theme-panel: #FFFFFF;
   --theme-surface: #F1F5F9;
   --theme-panel-raised: #E2E8F0;
-  --theme-glass: rgba(255, 255, 255, 0.90);
-  --theme-line: rgba(15, 23, 42, 0.11);
-  --theme-line-subtle: rgba(15, 23, 42, 0.06);
+  --theme-glass: rgba(255, 255, 255, 0.92);
+  --theme-line: #CBD5E1;
+  --theme-line-subtle: #E2E8F0;
 
   --theme-fg: #0F172A;
   --theme-fg-secondary: #1E293B;
@@ -62,7 +84,10 @@
   --theme-accent: #065F46;
   --theme-accent-fg: #FFFFFF;
   --theme-accent-2: #075985;
-  --theme-indigo: #3730A3;
+  --theme-amber: #B45309;
+  --theme-critical: #B91C1C;
+  --theme-purple: #6D28D9;
+  --theme-indigo: #4338CA;
 
   --theme-tier-1: #B91C1C;
   --theme-tier-1-fg: #FFFFFF;
@@ -76,15 +101,19 @@
   --theme-tier-3: #065F46;
   --theme-tier-3-bg: #ECFDF5;
   --theme-tier-3-border: #6EE7B7;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-elevated: 0 12px 28px rgba(15, 23, 42, 0.12);
 }
 
 @theme inline {
-  --font-sans: var(--font-geist), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-bengali: var(--font-bengali), var(--font-geist), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-bengali: var(--font-bengali), var(--font-inter), system-ui, sans-serif;
 
   /* Core Design System Tokens */
   --color-canvas: var(--theme-canvas);
+  --color-sidebar: var(--theme-sidebar);
   --color-panel: var(--theme-panel);
   --color-surface: var(--theme-surface);
   --color-glass: var(--theme-glass);
@@ -95,6 +124,7 @@
   --color-accent: var(--theme-accent);
   --color-accent-fg: var(--theme-accent-fg);
   --color-accent-2: var(--theme-accent-2);
+  --color-purple: var(--theme-purple);
 
   --color-tier-1: var(--theme-tier-1);
   --color-tier-1-fg: var(--theme-tier-1-fg);

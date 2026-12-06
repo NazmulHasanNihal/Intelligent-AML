@@ -14,7 +14,6 @@ import {
   Menu,
   Moon,
   Scale,
-  Shield,
   ShieldAlert,
   Sliders,
   Sun,
@@ -22,6 +21,7 @@ import {
 import { useAppStore } from '@/store/aml-store';
 import { ConformalLivePreviewWidget } from '@/components/landing/ConformalLivePreviewWidget';
 import { InstitutionalInquiryModal } from '@/components/landing/InstitutionalInquiryModal';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { Badge, BentoGrid, BentoTile, Button, GlassPanel, MobileSheet } from '@/components/ui';
 
 const BENTO_MODULES = [
@@ -133,11 +133,8 @@ export default function EnterpriseLandingPage() {
       {/* Sticky Glass Navigation */}
       <header className="sticky top-0 z-40 h-14 border-b border-line bg-glass backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <div className="w-7 h-7 rounded-lg bg-accent/15 border border-accent/30 flex items-center justify-center">
-              <Shield className="w-4 h-4 text-accent" strokeWidth={1.75} />
-            </div>
-            <span className="font-semibold text-sm tracking-tight text-fg">Intelligent-AML</span>
+          <Link href="/" className="flex items-center shrink-0" aria-label="Intelligent-AML Home">
+            <BrandLogo variant="primary" animated showDescriptor={false} />
           </Link>
 
           <nav className="hidden lg:flex items-center gap-5 text-xs font-medium text-muted">

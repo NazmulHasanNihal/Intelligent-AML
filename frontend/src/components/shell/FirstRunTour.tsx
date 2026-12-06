@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Eye, Lock, ShieldCheck, X } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 const TOUR_STORAGE_KEY = 'aml_first_run_tour_v35_dismissed';
 
@@ -54,7 +55,8 @@ export function FirstRunTour() {
       className="mx-3 sm:mx-4 mt-2 rounded-lg border border-accent/30 bg-panel px-3 py-1.5 text-xs"
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <BrandLogo variant="symbol" size={20} animated={false} className="hidden sm:inline-flex" />
           <Icon className="w-4 h-4 text-accent shrink-0" strokeWidth={1.75} />
           <p className="truncate text-fg">
             <span className="font-semibold">{current.title}:</span>{' '}

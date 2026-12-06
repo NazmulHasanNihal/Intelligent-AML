@@ -6,6 +6,9 @@ import { useAppStore } from '@/store/aml-store';
 import { BANKER_PERSONAS, BankingRole } from '@/lib/auth/session';
 import { formatEnumLabel } from '@/lib/compliance/labels';
 import { Button } from '@/components/ui';
+import { BrandLogo } from '@/components/brand/BrandLogo';
+import { motion } from 'motion/react';
+import { MOTION_PRESETS } from '@/lib/motion';
 
 const PRIMARY_ROLES: BankingRole[] = [
   'ANALYST_L1',
@@ -33,10 +36,13 @@ export const RoleSwitchModal: React.FC = () => {
       aria-labelledby="role-switch-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 select-none"
     >
-      <div className="w-full max-w-xl rounded-xl bg-panel border border-line shadow-2xl overflow-hidden text-fg">
-        <div className="p-4 bg-surface border-b border-line flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <UserCheck className="w-5 h-5 text-accent" strokeWidth={1.5} />
+      <motion.div
+        {...MOTION_PRESETS.modal}
+        className="w-full max-w-xl rounded-xl bg-panel border border-line shadow-2xl overflow-hidden text-fg"
+      >
+        <div className="p-4 bg-surface border-b border-line flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <BrandLogo variant="symbol" size={32} animated={false} />
             <div>
               <h3 id="role-switch-title" className="font-semibold text-sm tracking-tight text-fg">
                 Officer Persona &amp; RBAC Delegation
@@ -129,7 +135,7 @@ export const RoleSwitchModal: React.FC = () => {
             Reset Demo Data
           </Button>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

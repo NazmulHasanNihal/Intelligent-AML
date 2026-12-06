@@ -2,9 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   Bell,
+  Calendar,
   ChevronDown,
+  ChevronRight,
   Eye,
   EyeOff,
   Globe,
@@ -17,12 +20,18 @@ import {
   Zap,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { useAppStore } from '@/store/aml-store';
+import { DateRangeWindow, useAppStore } from '@/store/aml-store';
 import { JURISDICTIONS, JurisdictionCode } from '@/lib/compliance/jurisdictions';
 import { formatEnumLabel } from '@/lib/compliance/labels';
 import { useJurisdictionUrlSync } from '@/hooks/use-aml-url-sync';
+import { BrandLogo } from '@/components/brand/BrandLogo';
+import { resolveRouteBreadcrumb } from '@/lib/compliance/routeBreadcrumbs';
+
+const DATE_RANGES: DateRangeWindow[] = ['24H', '7D', '30D', 'QTD'];
 
 export const CommandHeader: React.FC = () => {
+  const pathname = usePathname();
+  const breadcrumb = resolveRouteBreadcrumb(pathname);
   const { theme, setTheme } = useTheme();
   const {
     currentBanker,
@@ -31,6 +40,8 @@ export const CommandHeader: React.FC = () => {
     toggleStreamRunning,
     streamSpeed,
     setStreamSpeed,
+    dateRange,
+    setDateRange,
     engineMode,
     refreshEngineHealth,
     setCommandPaletteOpen,
@@ -76,8 +87,8 @@ export const CommandHeader: React.FC = () => {
 
   return (
     <header className="w-full h-12 px-2.5 sm:px-4 bg-panel/95 flex items-center justify-between gap-2 shrink-0 select-none max-w-full overflow-hidden">
-      {/* Left: Mobile Drawer Trigger, Brand, Engine Mode & Live Stream */}
-      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink">
+      {/* Left: Mobile Drawer Trigger, Brand, Breadcrumb & Stream Control */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           type="button"
           onClick={() => setMobileNavOpen(true)}
@@ -90,16 +101,27 @@ export const CommandHeader: React.FC = () => {
         <Link
           href="/"
           className="flex items-center gap-2 pr-2 sm:pr-3 border-r border-line cursor-pointer shrink-0"
+          aria-label="Intelligent-AML Home"
         >
-          <div className="w-2.5 h-2.5 rounded-full bg-accent shrink-0" />
-          <span className="font-semibold text-sm tracking-tight text-fg sr-only sm:not-sr-only">
-            Intelligent-AML
-          </span>
+          <BrandLogo variant="compact" className="hidden sm:inline-flex" />
+          <BrandLogo variant="symbol" size={22} className="sm:hidden" />
         </Link>
+
+        {/* Active Breadcrumb Path */}
+        <nav
+          aria-label="Workspace Breadcrumb"
+          className="hidden lg:flex items-center gap-1 text-xs pr-2 border-r border-line shrink-0"
+        >
+          <span className="text-muted font-medium">{breadcrumb.group}</span>
+          <ChevronRight className="w-3.5 h-3.5 text-dim shrink-0" aria-hidden="true" />
+          <span className="text-fg font-semibold truncate max-w-[125px]">
+            {breadcrumb.label}
+          </span>
+        </nav>
 
         {/* Active Execution Mode Pill */}
         <span
-          className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border shrink-0 ${
+          className={`hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border shrink-0 ${
             engineMode === 'fastapi-live'
               ? 'bg-tier3-emerald-bg text-tier-3 border-tier3-emerald-border'
               : 'bg-surface text-accent-2 border-line'
@@ -126,7 +148,7 @@ export const CommandHeader: React.FC = () => {
           </button>
 
           {isStreamRunning && (
-            <div className="hidden lg:flex items-center text-xs pr-0.5 text-muted">
+            <div className="hidden 2xl:flex items-center text-xs pr-0.5 text-muted">
               {([1, 2, 5] as const).map((speed) => (
                 <button
                   key={speed}
@@ -144,30 +166,55 @@ export const CommandHeader: React.FC = () => {
         </div>
       </div>
 
-      {/* Center: Command Palette Trigger */}
-      <button
-        type="button"
-        onClick={() => setCommandPaletteOpen(true)}
-        aria-label="Search alerts or accounts"
-        className="hidden md:inline-flex lg:hidden p-2 rounded-lg bg-surface hover:bg-panel-raised border border-line text-muted hover:text-fg cursor-pointer transition-colors shrink-0"
-        title="Search alerts or accounts (⌘K)"
-      >
-        <Search className="w-3.5 h-3.5" strokeWidth={1.75} />
-      </button>
+      {/* Center: Command Palette Trigger + Date Range Window */}
+      <div className="hidden md:flex items-center gap-1.5 justify-center shrink-0">
+        <button
+          type="button"
+          onClick={() => setCommandPaletteOpen(true)}
+          aria-label="Search workspace"
+          className="inline-flex 2xl:hidden p-2 rounded-lg bg-surface hover:bg-panel-raised border border-line text-muted hover:text-fg cursor-pointer transition-colors shrink-0"
+          title="Search transactions, alerts, accounts (⌘K)"
+        >
+          <Search className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+        </button>
 
-      <button
-        type="button"
-        onClick={() => setCommandPaletteOpen(true)}
-        className="flex-1 max-w-xs px-3 py-1.5 rounded-lg bg-surface hover:bg-panel-raised border border-line text-xs text-muted items-center justify-between gap-2 cursor-pointer transition-colors hidden lg:flex min-w-0"
-      >
-        <div className="flex items-center gap-2 truncate">
-          <Search className="w-3.5 h-3.5 text-muted shrink-0" strokeWidth={1.75} />
-          <span className="text-xs truncate">Search alerts or accounts...</span>
+        <button
+          type="button"
+          onClick={() => setCommandPaletteOpen(true)}
+          className="hidden 2xl:flex w-52 px-3 py-1.5 rounded-lg bg-surface hover:bg-panel-raised border border-line text-xs text-muted items-center justify-between gap-2 cursor-pointer transition-colors shrink-0"
+        >
+          <div className="flex items-center gap-2 truncate">
+            <Search className="w-3.5 h-3.5 text-muted shrink-0" strokeWidth={1.75} />
+            <span className="text-xs truncate">Search workspace...</span>
+          </div>
+          <kbd className="px-1.5 py-0.5 rounded text-xs font-mono bg-panel border border-line text-muted shrink-0">
+            ⌘K
+          </kbd>
+        </button>
+
+        <div
+          role="group"
+          aria-label="Surveillance Date Range"
+          className="hidden xl:flex items-center gap-0.5 p-0.5 rounded-lg bg-surface border border-line text-xs shrink-0"
+        >
+          <Calendar className="w-3.5 h-3.5 text-muted mx-1 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          {DATE_RANGES.map((win) => (
+            <button
+              key={win}
+              type="button"
+              onClick={() => setDateRange(win)}
+              className={`min-h-[26px] px-1.5 rounded font-mono tabular-aml transition-colors cursor-pointer ${
+                dateRange === win
+                  ? 'bg-panel text-accent font-semibold border border-accent/30'
+                  : 'text-muted hover:text-fg'
+              }`}
+              title={`Filter analytical horizon: ${win}`}
+            >
+              {win}
+            </button>
+          ))}
         </div>
-        <kbd className="px-1.5 py-0.5 rounded text-xs font-mono bg-panel border border-line text-muted shrink-0">
-          ⌘K
-        </kbd>
-      </button>
+      </div>
 
       {/* Right: Jurisdiction, Connectors, Currency, i18n, Privacy, Bell, Theme & Persona */}
       <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
@@ -197,7 +244,7 @@ export const CommandHeader: React.FC = () => {
         <button
           type="button"
           onClick={toggleDisplayCurrency}
-          className="hidden lg:flex px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface hover:bg-panel-raised text-accent border border-line transition-colors cursor-pointer items-center gap-1 tabular-aml"
+          className="hidden 2xl:flex px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface hover:bg-panel-raised text-accent border border-line transition-colors cursor-pointer items-center gap-1 tabular-aml"
           title="Switch currency display (BDT / USD)"
         >
           <span>{displayCurrency === 'BDT' ? '৳ BDT' : '$ USD'}</span>
@@ -219,7 +266,7 @@ export const CommandHeader: React.FC = () => {
           onClick={() => setConnectorsOpen(true)}
           aria-label="Open Integrations"
           title="Bank Connectors & Data Import"
-          className="p-2 rounded-lg bg-surface hover:bg-panel-raised text-muted hover:text-fg border border-line transition-colors cursor-pointer hidden lg:inline-flex"
+          className="p-2 rounded-lg bg-surface hover:bg-panel-raised text-muted hover:text-fg border border-line transition-colors cursor-pointer hidden 2xl:inline-flex"
         >
           <PlugZap className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
         </button>
@@ -229,7 +276,7 @@ export const CommandHeader: React.FC = () => {
           onClick={() => setShortcutsOpen(true)}
           aria-label="Keyboard Shortcuts"
           title="Keyboard Shortcuts (?)"
-          className="p-2 rounded-lg bg-surface hover:bg-panel-raised text-muted hover:text-fg border border-line transition-colors cursor-pointer hidden xl:inline-flex"
+          className="p-2 rounded-lg bg-surface hover:bg-panel-raised text-muted hover:text-fg border border-line transition-colors cursor-pointer hidden 2xl:inline-flex"
         >
           <HelpCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
         </button>
@@ -254,7 +301,7 @@ export const CommandHeader: React.FC = () => {
           ) : (
             <Eye className="w-3.5 h-3.5 text-muted" strokeWidth={1.75} aria-hidden="true" />
           )}
-          <span className="hidden xl:inline">
+          <span className="hidden 2xl:inline">
             {piiActive ? `Visible (${remainingPiiSec}s)` : 'Show IDs'}
           </span>
         </button>

@@ -288,4 +288,42 @@ test.describe('Phase 4.2 End-to-End Compliance Workflows & Link Crawl', () => {
     await page.getByRole('button', { name: /Generate Evidence Brief/i }).click();
     await expect(page.getByText(/Verified Stored Facts/i)).toBeVisible();
   });
+
+  test('11. Redesigned brand shell: breadcrumbs, date horizon, command search, sidebar collapse & 320px reduced-motion', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/app');
+
+    // Breadcrumb & Date Range window switching
+    await expect(page.getByRole('navigation', { name: 'Workspace Breadcrumb' })).toBeVisible();
+    await page.getByRole('button', { name: '7D', exact: true }).click();
+    await expect(page.getByText(/7D Checked Transfers/i)).toBeVisible();
+
+    // Collapsible Sidebar Rail toggle
+    const collapseBtn = page.getByRole('button', { name: /Collapse Navigation Rail/i });
+    await collapseBtn.click();
+    await expect(page.getByRole('button', { name: /Expand Navigation Rail/i })).toBeVisible();
+    await page.getByRole('button', { name: /Expand Navigation Rail/i }).click();
+
+    // Command Palette live entity search across Transactions & Rules
+    await page.keyboard.press('Control+k');
+    const searchBox = page.getByPlaceholder(/Search transactions, accounts, alerts/i);
+    await expect(searchBox).toBeVisible();
+    await expect(page.getByText('Live Transactions')).toBeVisible();
+    await expect(page.getByText('Accounts & Cases')).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // 320px Ultra-narrow responsive zero horizontal overflow
+    await page.setViewportSize({ width: 320, height: 740 });
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1
+    );
+    expect(hasOverflow).toBe(false);
+    expect(errors).toEqual([]);
+  });
 });

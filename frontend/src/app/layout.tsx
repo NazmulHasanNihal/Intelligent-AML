@@ -1,19 +1,20 @@
 import type { Metadata } from 'next';
-import { Geist, JetBrains_Mono, Noto_Sans_Bengali } from 'next/font/google';
+import { Inter, IBM_Plex_Mono, Noto_Sans_Bengali } from 'next/font/google';
 import './globals.css';
 import { AppProviders } from '@/components/providers/AppProviders';
 import { AppShellWrapper } from '@/components/shell/AppShellWrapper';
 
-const geist = Geist({
+const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-geist',
+  variable: '--font-inter',
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
-  variable: '--font-jetbrains-mono',
+  variable: '--font-ibm-plex-mono',
 });
 
 const notoSansBengali = Noto_Sans_Bengali({
@@ -34,7 +35,11 @@ export const metadata: Metadata = {
   authors: [{ name: 'Intelligent-AML Engineering & Research' }],
   creator: 'Intelligent-AML Platform',
   icons: {
-    icon: '/favicon.ico',
+    icon: [
+      { url: '/brand/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico' },
+    ],
+    apple: '/brand/app-icon.svg',
   },
   openGraph: {
     title: 'Intelligent-AML | Banking Fraud & Compliance Console',
@@ -85,7 +90,7 @@ export default function RootLayout({
       lang="en"
       data-theme="dark"
       suppressHydrationWarning
-      className={`dark ${geist.variable} ${jetbrainsMono.variable} ${notoSansBengali.variable} overflow-x-hidden w-full max-w-full`}
+      className={`dark ${inter.variable} ${ibmPlexMono.variable} ${notoSansBengali.variable} overflow-x-hidden w-full max-w-full`}
     >
       <head>
         <script

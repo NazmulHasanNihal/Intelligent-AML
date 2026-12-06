@@ -1,5 +1,15 @@
 # Intelligent-AML Engineering Changelog
 
+## [UI/UX Brand & Motion Redesign — 2026-12-06] Sovereign Intelligence Lattice
+- **Brand Identity System (`public/brand/*`, `src/components/brand/BrandLogo.tsx`)**:
+  - Designed original geometric vector mark (**Sovereign Intelligence Lattice** — chamfered shield perimeter + 3-node transaction constellation) across 7 SVG assets (`logo-primary.svg`, `logo-symbol.svg`, `logo-dark.svg`, `logo-light.svg`, `logo-mono.svg`, `favicon.svg`, `app-icon.svg`) plus synced `app/icon.svg` and `public/icon.svg`.
+  - Built reusable `<BrandLogo />` component (`primary`, `compact`, `symbol`, `sidebar`, `mobile`, `auth`, `loading`, `monochrome`, `light`, `dark`) with optional restrained vector entrance animation.
+- **Design Tokens, Typography & Motion (`globals.css`, `tokens.css`, `layout.tsx`, `src/lib/motion.ts`, `motion-wrapper.tsx`, `ChartTheme.ts`)**:
+  - Unified dark command palette (`#080D18` canvas, `#0B1220` sidebar, `#111B2B` primary panel, `#162236` secondary surface, `#1B2A40` elevated surface, `#25364D` border, WCAG AA semantic accents) and high-contrast institutional light mode (`#F4F7FB`, `#FFFFFF`, `#065F46`, `#075985`).
+  - Migrated Google Fonts to `Inter`, `IBM_Plex_Mono`, and `Noto_Sans_Bengali`; centralized `MOTION_PRESETS` & `<MotionPage>`/`<MotionStagger>` primitives honoring `<MotionConfig reducedMotion="user">`.
+- **Application Shell, Navigation & Command Search (`CommandHeader.tsx`, `NavigationRail.tsx`, `GlobalCommandPalette.tsx`, `RoleSwitchModal.tsx`, `loading.tsx`)**:
+  - Added dynamic Breadcrumbs (`routeBreadcrumbs.ts`), global Date Range Selector (`24H`/`7D`/`30D`/`QTD`) synced with `aml-store`, collapsible 5-group workspace sidebar (`Monitor`, `Investigate`, `Report`, `Govern`, `Simulate`) + Roles footer trigger, branded `loading.tsx` boundary, and full live search indexing across Transactions, Accounts, Alerts, Cases, Customers, Watchlists, Rules & Routes (`Ctrl/Cmd + K`).
+
 ## [Phase 1–10 Complete — 2026-12-06] Enterprise Banking Digital Twin & AML Upgrade
 - **Foundation & Security (`BUG-01..03`, `SEC-01..03`)**: Added server-side RBAC guard (`serverGuard.ts`), Zod bounds validation on alert overrides, 4-Eyes checker role authorization on `/api/v1/cases/[caseId]/signoff`, hardened file upload validation on `/api/v1/rfi/upload`, and additive PostgreSQL schema `deploy/docker/02-digital-twin-core-banking.sql`.
 - **Banking Digital Twin Core (`src/lib/twin/*`, `src/store/twin-store.ts`)**:

@@ -73,7 +73,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || loading}
         aria-busy={loading || undefined}
         className={cn(
-          'inline-flex items-center justify-center select-none transition-colors cursor-pointer',
+          'inline-flex items-center justify-center select-none transition-[transform,colors,opacity] duration-150 active:scale-[0.985] cursor-pointer',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-canvas',
           'disabled:opacity-50 disabled:pointer-events-none',
           sizes[size],

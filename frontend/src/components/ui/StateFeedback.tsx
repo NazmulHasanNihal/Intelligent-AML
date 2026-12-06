@@ -51,10 +51,10 @@ export function LoadingState({ message = 'Loading institutional telemetry...' }:
     <div
       role="status"
       aria-live="polite"
-      className="p-8 sm:p-12 text-center rounded-xl bg-panel border border-line flex flex-col items-center justify-center my-4 animate-pulse"
+      className="p-8 sm:p-12 text-center rounded-xl bg-panel border border-line flex flex-col items-center justify-center my-4"
     >
-      <div className="w-10 h-10 rounded-full border-2 border-emerald-500/30 border-t-emerald-400 animate-spin mb-3" />
-      <span className="text-xs font-mono text-slate-300 font-semibold">{message}</span>
+      <div className="w-10 h-10 rounded-full border-2 border-accent/25 border-t-accent animate-spin mb-3" />
+      <span className="text-xs font-mono text-fg font-semibold">{message}</span>
     </div>
   );
 }
@@ -76,20 +76,20 @@ export function ErrorState({
     <div
       role="alert"
       aria-live="assertive"
-      className="p-6 sm:p-8 rounded-xl bg-rose-950/20 border border-rose-500/30 text-slate-200 my-4 flex flex-col items-center text-center"
+      className="p-6 sm:p-8 rounded-xl bg-tier1-crimson-bg border border-tier1-crimson-border text-fg my-4 flex flex-col items-center text-center"
     >
-      <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center mb-3">
+      <div className="w-10 h-10 rounded-xl bg-panel text-tier-1 flex items-center justify-center mb-3 border border-tier1-crimson-border">
         <AlertTriangle className="w-5 h-5" />
       </div>
-      <h4 className="text-sm font-bold text-rose-300 mb-1">{title}</h4>
-      <p className="text-xs text-muted max-w-lg font-mono bg-surface p-2.5 rounded-lg border border-line my-2 text-left break-all">
+      <h4 className="text-sm font-bold text-tier-1 mb-1">{title}</h4>
+      <p className="text-xs text-muted max-w-lg font-mono bg-panel p-2.5 rounded-lg border border-line my-2 text-left break-all">
         {errMsg}
       </p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-3 px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-rose-950/60 hover:bg-rose-900/80 text-rose-200 border border-rose-600/50 transition-all cursor-pointer flex items-center gap-1.5"
+          className="mt-3 px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-panel hover:bg-panel-raised text-tier-1 border border-tier1-crimson-border transition-all cursor-pointer flex items-center gap-1.5"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Retry Module Execution</span>

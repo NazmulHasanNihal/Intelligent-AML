@@ -123,12 +123,12 @@ export const ConformalLivePreviewWidget: React.FC = () => {
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence initial={false} mode="wait">
         <motion.div
           key={scenario.id}
-          initial={{ opacity: 0 }}
+          initial={{ opacity: 0.94 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={{ opacity: 0.94 }}
           transition={{ duration: 0.1 }}
           className="p-5 space-y-4"
         >

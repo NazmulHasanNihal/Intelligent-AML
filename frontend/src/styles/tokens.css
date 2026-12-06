@@ -65,22 +65,22 @@
 }
 
 [data-theme="dark"] {
-  /* Slate Obsidian Dark Mode (#0F1115 / #151820 / #1B1F29) */
-  --background: 15 17 21;
-  --surface: 21 24 32;
-  --popover: 27 31 41;
-  --border: 38 43 54;
-  --foreground: 230 232 236;
-  --muted-foreground: 163 170 183;
-  --accent: 76 141 246;
+  /* Sovereign Financial Intelligence Dark Palette (#080D18 / #111B2B / #1B2A40) */
+  --background: 8 13 24;
+  --surface: 17 27 43;
+  --popover: 27 42 64;
+  --border: 37 54 77;
+  --foreground: 241 245 249;
+  --muted-foreground: 148 163 184;
+  --accent: 16 185 129;
 
-  --surface-raised: 28 32 43;
-  --surface-hover: 35 40 54;
-  --border-subtle: 30 34 43;
-  --border-strong: 54 61 77;
-  --critical: 242 85 90;
+  --surface-raised: 22 34 54;
+  --surface-hover: 27 42 64;
+  --border-subtle: 22 34 54;
+  --border-strong: 37 54 77;
+  --critical: 239 68 68;
   --review: 245 158 11;
-  --cleared: 52 211 153;
+  --cleared: 16 185 129;
 
   --bg: rgb(var(--background));
   --text: rgb(var(--foreground));

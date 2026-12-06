@@ -218,4 +218,31 @@ test.describe('Phase 4.2 End-to-End Compliance Workflows & Link Crawl', () => {
       expect(bodyText, `Raw enum token found on ${r}`).not.toMatch(rawEnumPattern);
     }
   });
+
+  test('9. Money Flow Map Play replays live mule transactions smoothly on stable graph', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/graph');
+
+    await expect(page.getByText(/Live Mule Cascade & Problem Progression/i)).toBeVisible();
+    await page.getByRole('button', { name: /#1 · 08:05 UTC/i }).click();
+    await expect(page.getByText(/Split Cash \/ BEFTN/i).first()).toBeVisible();
+
+    const playBtn = page.getByRole('button', { name: /^Play$/i });
+    await playBtn.click();
+    await expect(page.getByRole('button', { name: /^Pause$/i })).toBeVisible();
+
+    // Wait briefly for timeline progression & ensure canvas keeps rendered dimensions
+    await page.waitForTimeout(450);
+    await expect(page.locator('canvas').first()).toBeVisible();
+
+    await page.getByRole('button', { name: /^Pause$/i }).click();
+    await expect(page.getByRole('button', { name: /^Play$/i })).toBeVisible();
+
+    // Switching to Split Cash Ring updates mule sequence cleanly
+    await page.getByRole('button', { name: /Split Cash Ring/i }).click();
+    await page.getByRole('button', { name: /#1 · 08:04 UTC/i }).click();
+    await expect(page.getByText(/Split Cash Deposit/i).first()).toBeVisible();
+  });
 });

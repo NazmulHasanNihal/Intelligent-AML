@@ -22,7 +22,9 @@ export interface SubgraphEdge {
   amount: number;
   currency: string;
   rail: string;
-  timestampOffset: number; // 0..100 for Hawkes temporal playback
+  timestampOffset: number; // 0..100 for timeline playback
+  timeLabel?: string;
+  stepSummary?: string;
   edgeTrustDelta: number; // 0.00..0.99
   isCamouflage: boolean;
 }
@@ -30,9 +32,12 @@ export interface SubgraphEdge {
 export const dynamic = 'force-dynamic';
 
 function buildDeterministicSubgraph(centerNodeId: string, maxHops: number) {
+  const isMfsScenario = centerNodeId === 'MFS-BKASH-0171-8840';
+  const isOffshoreScenario = centerNodeId === 'KY-CIMA-7719-4402-1102';
+
   const coreNodes: SubgraphNode[] = [
     {
-      id: centerNodeId,
+      id: 'BDM-0104-48291092',
       label: 'Subject Hub',
       entityName: 'Padma Loom & Agro Export Ltd (Synthetic)',
       type: 'corporate',
@@ -46,7 +51,7 @@ function buildDeterministicSubgraph(centerNodeId: string, maxHops: number) {
     },
     {
       id: 'AE-EBIL-4412-8819-3301',
-      label: 'JAFZA Counterparty',
+      label: 'Free-Zone Counterparty',
       entityName: 'Coral Dunes Commodities FZE',
       type: 'offshore',
       riskScore: 0.942,
@@ -59,10 +64,10 @@ function buildDeterministicSubgraph(centerNodeId: string, maxHops: number) {
     },
     {
       id: 'MFS-BKASH-0171-8840',
-      label: 'MFS Hub #1',
-      entityName: 'Kushiyara Cash Aggregator (Synthetic)',
+      label: 'MFS Mule Hub',
+      entityName: 'Kushiyara Cash Aggregator (Mule)',
       type: 'mule',
-      riskScore: 0.892,
+      riskScore: 0.918,
       tier: 1,
       hopDistance: 1,
       jurisdiction: 'BGD',
@@ -72,8 +77,8 @@ function buildDeterministicSubgraph(centerNodeId: string, maxHops: number) {
     },
     {
       id: 'MTC-0208-99123341',
-      label: 'Mule Feeder',
-      entityName: 'Surma River Logistics Agency (Synthetic)',
+      label: 'Cash Mule Feeder',
+      entityName: 'Surma River Logistics (Mule)',
       type: 'mule',
       riskScore: 0.915,
       tier: 1,
@@ -81,6 +86,19 @@ function buildDeterministicSubgraph(centerNodeId: string, maxHops: number) {
       jurisdiction: 'BGD',
       phiFlow: 0.985,
       lambdaU: 5.05,
+      isCamouflage: false,
+    },
+    {
+      id: 'SUR-0115-77124410',
+      label: 'Payroll Mule #2',
+      entityName: 'Karnafuli Cash Runner Desk (Mule)',
+      type: 'mule',
+      riskScore: 0.876,
+      tier: 1,
+      hopDistance: 1,
+      jurisdiction: 'BGD',
+      phiFlow: 0.954,
+      lambdaU: 4.65,
       isCamouflage: false,
     },
     {
@@ -137,24 +155,24 @@ function buildDeterministicSubgraph(centerNodeId: string, maxHops: number) {
     },
   ];
 
-  // Add 16 deterministic retail/utility camouflage nodes across hops 1..3 (total 24 nodes)
+  // Deterministic routine retail/utility nodes so analyst can filter noise cleanly
   const retailNames = [
-    'DESCO Electricity Utility',
-    'WASA Municipal Water',
-    'Grameenphone Corporate',
-    'Chattogram Port Authority',
-    'BRAC Payroll Clearing',
-    'Meghna Fuel Depot',
-    'Square Pharma Domestic',
-    'Aarong Retail Vendor',
-    'BTCL Telecom Settlement',
-    'Dhaka Gas Transmission',
-    'Biman Freight Cargo',
-    'Sonali Tax Treasury',
-    'Apex Footwear Domestic',
-    'Bengal Logistics Fleet',
-    'Padma Packaging Vendor',
-    'Eastern Insurance Premium',
+    'Metro Grid Utility Settlement',
+    'Municipal Water Treasury',
+    'Metro Telecom Corporate',
+    'Port Authority Revenue Desk',
+    'City Payroll Clearing',
+    'Riverbank Fuel Depot',
+    'Rupsha Pharma Domestic',
+    'Heritage Craft Retail Vendor',
+    'Telecom Fiber Settlement',
+    'Gas Transmission Desk',
+    'Cargo Handling Tariff',
+    'Treasury Tax Settlement',
+    'Chalan Footwear Domestic',
+    'Inland Logistics Fleet',
+    'Delta Packaging Vendor',
+    'Commercial Insurance Premium',
   ];
 
   const chaffNodes: SubgraphNode[] = retailNames.map((name, idx) => ({
@@ -171,107 +189,285 @@ function buildDeterministicSubgraph(centerNodeId: string, maxHops: number) {
     isCamouflage: true,
   }));
 
-  const allNodes = [...coreNodes, ...chaffNodes].filter((n) => n.hopDistance <= maxHops);
+  const hubId = coreNodes.some((n) => n.id === centerNodeId)
+    ? centerNodeId
+    : 'BDM-0104-48291092';
+
+  // Ensure the selected focus node is visible at hop 1 when pivoting scenarios
+  const adjustedCoreNodes = coreNodes.map((n) =>
+    n.id === hubId ? { ...n, hopDistance: 1 as const } : n
+  );
+
+  const allNodes = [...adjustedCoreNodes, ...chaffNodes].filter((n) => n.hopDistance <= maxHops);
   const nodeIds = new Set(allNodes.map((n) => n.id));
 
-  const coreEdges: SubgraphEdge[] = [
-    {
-      id: 'E-1',
-      source: 'BD22-SCBL-9912-3341-7719',
-      target: centerNodeId,
-      amount: 7950,
-      currency: 'USD',
-      rail: 'BEFTN / Cash',
-      timestampOffset: 15,
-      edgeTrustDelta: 0.89,
-      isCamouflage: false,
-    },
-    {
-      id: 'E-2',
-      source: 'MFS-BKASH-0171-8840',
-      target: centerNodeId,
-      amount: 9200,
-      currency: 'USD',
-      rail: 'bKash MFS',
-      timestampOffset: 28,
-      edgeTrustDelta: 0.87,
-      isCamouflage: false,
-    },
-    {
-      id: 'E-3',
-      source: centerNodeId,
-      target: 'AE-EBIL-4412-8819-3301',
-      amount: 48500,
-      currency: 'USD',
-      rail: 'SWIFT MT700 (LC)',
-      timestampOffset: 44,
-      edgeTrustDelta: 0.95,
-      isCamouflage: false,
-    },
-    {
-      id: 'E-4',
-      source: 'AE-EBIL-4412-8819-3301',
-      target: 'SG-DBS-8819-0021-9941',
-      amount: 47200,
-      currency: 'USD',
-      rail: 'SWIFT MT103',
-      timestampOffset: 62,
-      edgeTrustDelta: 0.91,
-      isCamouflage: false,
-    },
-    {
-      id: 'E-5',
-      source: 'AE-EBIL-4412-8819-3301',
-      target: 'HK-HSBC-3310-7712-9012',
-      amount: 21400,
-      currency: 'USD',
-      rail: 'ISO 20022 pacs.008',
-      timestampOffset: 71,
-      edgeTrustDelta: 0.83,
-      isCamouflage: false,
-    },
-    {
-      id: 'E-6',
-      source: 'SG-DBS-8819-0021-9941',
-      target: 'KY-CIMA-7719-4402-1102',
-      amount: 46800,
-      currency: 'USD',
-      rail: 'SWIFT MT103',
-      timestampOffset: 88,
-      edgeTrustDelta: 0.97,
-      isCamouflage: false,
-    },
-    {
-      id: 'E-7',
-      source: 'HK-HSBC-3310-7712-9012',
-      target: 'CH-UBSW-4412-0091-8822',
-      amount: 19800,
-      currency: 'USD',
-      rail: 'SWIFT MT103',
-      timestampOffset: 94,
-      edgeTrustDelta: 0.72,
-      isCamouflage: false,
-    },
-  ];
+  let coreEdges: SubgraphEdge[];
+
+  if (isMfsScenario) {
+    coreEdges = [
+      {
+        id: 'E-MFS-1',
+        source: 'MTC-0208-99123341',
+        target: 'MFS-BKASH-0171-8840',
+        amount: 3980,
+        currency: 'USD',
+        rail: 'Split Cash Deposit',
+        timestampOffset: 12,
+        timeLabel: '08:04 UTC',
+        stepSummary: 'Mule #1 deposits ৳4,77,600 split cash to bypass branch CTR trigger',
+        edgeTrustDelta: 0.91,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-MFS-2',
+        source: 'SUR-0115-77124410',
+        target: 'MFS-BKASH-0171-8840',
+        amount: 3970,
+        currency: 'USD',
+        rail: 'MFS Agent Cash-In',
+        timestampOffset: 24,
+        timeLabel: '08:09 UTC',
+        stepSummary: 'Mule #2 funnels ৳4,76,400 through regional MFS agent wallet',
+        edgeTrustDelta: 0.93,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-MFS-3',
+        source: 'MFS-BKASH-0171-8840',
+        target: 'BDM-0104-48291092',
+        amount: 7950,
+        currency: 'USD',
+        rail: 'RTGS Pool Settlement',
+        timestampOffset: 42,
+        timeLabel: '08:16 UTC',
+        stepSummary: 'Consolidated ৳9,54,000 sweeps out within 12 minutes to commercial exporter',
+        edgeTrustDelta: 0.96,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-MFS-4',
+        source: 'BDM-0104-48291092',
+        target: 'AE-EBIL-4412-8819-3301',
+        amount: 48500,
+        currency: 'USD',
+        rail: 'SWIFT MT700 (LC)',
+        timestampOffset: 62,
+        timeLabel: '08:25 UTC',
+        stepSummary: 'Pooled mule proceeds fund overpriced import LC wire to Jebel Ali',
+        edgeTrustDelta: 0.95,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-MFS-5',
+        source: 'AE-EBIL-4412-8819-3301',
+        target: 'SG-DBS-8819-0021-9941',
+        amount: 47200,
+        currency: 'USD',
+        rail: 'SWIFT MT103',
+        timestampOffset: 80,
+        timeLabel: '08:36 UTC',
+        stepSummary: 'Cross-border settlement layered through Singapore clearing entity',
+        edgeTrustDelta: 0.91,
+        isCamouflage: false,
+      },
+    ];
+  } else if (isOffshoreScenario) {
+    coreEdges = [
+      {
+        id: 'E-OFF-1',
+        source: 'BDM-0104-48291092',
+        target: 'AE-EBIL-4412-8819-3301',
+        amount: 48500,
+        currency: 'USD',
+        rail: 'SWIFT MT700 (LC)',
+        timestampOffset: 15,
+        timeLabel: '09:02 UTC',
+        stepSummary: 'Overpriced trade remittance leaves Dhaka to Dubai free-zone broker',
+        edgeTrustDelta: 0.95,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-OFF-2',
+        source: 'AE-EBIL-4412-8819-3301',
+        target: 'SG-DBS-8819-0021-9941',
+        amount: 47900,
+        currency: 'USD',
+        rail: 'SWIFT MT103',
+        timestampOffset: 34,
+        timeLabel: '09:11 UTC',
+        stepSummary: '98.8% pass-through wired onward to Singapore conduit',
+        edgeTrustDelta: 0.94,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-OFF-3',
+        source: 'SG-DBS-8819-0021-9941',
+        target: 'HK-HSBC-3310-7712-9012',
+        amount: 47400,
+        currency: 'USD',
+        rail: 'ISO 20022 pacs.008',
+        timestampOffset: 52,
+        timeLabel: '09:19 UTC',
+        stepSummary: 'Third offshore hop fragments trail via Hong Kong trade shell',
+        edgeTrustDelta: 0.89,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-OFF-4',
+        source: 'HK-HSBC-3310-7712-9012',
+        target: 'KY-CIMA-7719-4402-1102',
+        amount: 46800,
+        currency: 'USD',
+        rail: 'SWIFT MT103',
+        timestampOffset: 72,
+        timeLabel: '09:27 UTC',
+        stepSummary: 'Offshore proceeds park inside Cayman secrecy vehicle',
+        edgeTrustDelta: 0.97,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-OFF-5',
+        source: 'KY-CIMA-7719-4402-1102',
+        target: 'CH-UBSW-4412-0091-8822',
+        amount: 45900,
+        currency: 'USD',
+        rail: 'SWIFT MT103',
+        timestampOffset: 90,
+        timeLabel: '09:40 UTC',
+        stepSummary: 'Wash funds re-enter European commodity escrow account',
+        edgeTrustDelta: 0.88,
+        isCamouflage: false,
+      },
+    ];
+  } else {
+    coreEdges = [
+      {
+        id: 'E-1',
+        source: 'MTC-0208-99123341',
+        target: 'BDM-0104-48291092',
+        amount: 7950,
+        currency: 'USD',
+        rail: 'Split Cash / BEFTN',
+        timestampOffset: 12,
+        timeLabel: '08:05 UTC',
+        stepSummary: 'Mule #1 drops $7,950 (৳9,54,000) under CTR limit across 3 branches',
+        edgeTrustDelta: 0.91,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-2',
+        source: 'SUR-0115-77124410',
+        target: 'MFS-BKASH-0171-8840',
+        amount: 9200,
+        currency: 'USD',
+        rail: 'bKash MFS Runner',
+        timestampOffset: 24,
+        timeLabel: '08:11 UTC',
+        stepSummary: 'Mule #2 splits $9,200 into mobile agent desk',
+        edgeTrustDelta: 0.89,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-3',
+        source: 'MFS-BKASH-0171-8840',
+        target: 'BDM-0104-48291092',
+        amount: 17150,
+        currency: 'USD',
+        rail: 'RTGS Burst Consolidate',
+        timestampOffset: 38,
+        timeLabel: '08:17 UTC',
+        stepSummary: 'MFS mule wallet sweeps combined cash burst into Padma Loom Hub',
+        edgeTrustDelta: 0.94,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-4',
+        source: 'BDM-0104-48291092',
+        target: 'AE-EBIL-4412-8819-3301',
+        amount: 48500,
+        currency: 'USD',
+        rail: 'SWIFT MT700 (LC)',
+        timestampOffset: 52,
+        timeLabel: '08:26 UTC',
+        stepSummary: 'Overpriced LC (+333.3% cotton invoice) ships $48,500 out to Jebel Ali',
+        edgeTrustDelta: 0.96,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-5',
+        source: 'AE-EBIL-4412-8819-3301',
+        target: 'SG-DBS-8819-0021-9941',
+        amount: 47200,
+        currency: 'USD',
+        rail: 'SWIFT MT103',
+        timestampOffset: 66,
+        timeLabel: '08:34 UTC',
+        stepSummary: '97.3% pass-through wired within 8 mins to Singapore conduit',
+        edgeTrustDelta: 0.92,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-6',
+        source: 'AE-EBIL-4412-8819-3301',
+        target: 'HK-HSBC-3310-7712-9012',
+        amount: 21400,
+        currency: 'USD',
+        rail: 'ISO 20022 pacs.008',
+        timestampOffset: 76,
+        timeLabel: '08:40 UTC',
+        stepSummary: 'Secondary split leg routed to Hong Kong shell entity',
+        edgeTrustDelta: 0.84,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-7',
+        source: 'SG-DBS-8819-0021-9941',
+        target: 'KY-CIMA-7719-4402-1102',
+        amount: 46800,
+        currency: 'USD',
+        rail: 'SWIFT MT103',
+        timestampOffset: 88,
+        timeLabel: '08:47 UTC',
+        stepSummary: 'Final layered funds land in Cayman beneficiary account',
+        edgeTrustDelta: 0.97,
+        isCamouflage: false,
+      },
+      {
+        id: 'E-8',
+        source: 'HK-HSBC-3310-7712-9012',
+        target: 'CH-UBSW-4412-0091-8822',
+        amount: 19800,
+        currency: 'USD',
+        rail: 'SWIFT MT103',
+        timestampOffset: 95,
+        timeLabel: '08:53 UTC',
+        stepSummary: 'Residual trade funds parked in European escrow',
+        edgeTrustDelta: 0.74,
+        isCamouflage: false,
+      },
+    ];
+  }
 
   const chaffEdges: SubgraphEdge[] = chaffNodes.map((n, idx) => ({
     id: `E-CHAFF-${idx + 1}`,
-    source: idx % 2 === 0 ? centerNodeId : 'SG-DBS-8819-0021-9941',
+    source: idx % 2 === 0 ? 'BDM-0104-48291092' : 'SG-DBS-8819-0021-9941',
     target: n.id,
     amount: 320 + idx * 45,
     currency: 'USD',
     rail: 'BEFTN Retail',
     timestampOffset: (idx * 6) % 95,
-    edgeTrustDelta: Number((0.04 + (idx % 6) * 0.06).toFixed(2)),
+    timeLabel: `08:${String(10 + idx * 2).padStart(2, '0')} UTC`,
+    stepSummary: 'Routine bill or payroll settlement',
+    edgeTrustDelta: Number((0.04 + (idx % 6) * 0.035).toFixed(2)),
     isCamouflage: true,
   }));
 
-  const edges = [...coreEdges, ...chaffEdges].filter(
-    (e) => nodeIds.has(e.source) && nodeIds.has(e.target)
-  );
+  const edges = [...coreEdges, ...chaffEdges]
+    .filter((e) => nodeIds.has(e.source) && nodeIds.has(e.target))
+    .sort((a, b) => a.timestampOffset - b.timestampOffset);
 
   return {
-    centerNodeId,
+    centerNodeId: hubId,
     nodes: allNodes,
     edges,
     totalNodes: allNodes.length,

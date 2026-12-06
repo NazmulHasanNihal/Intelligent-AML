@@ -65,7 +65,7 @@ test.describe('Intelligent-AML Enterprise Compliance Modules E2E', () => {
 
     await page.goto('/tbml');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/Trade Finance Check/i);
-    await expect(page.getByText(/\+333\.7%/).first()).toBeVisible();
+    await expect(page.getByText(/\+333\.3%/).first()).toBeVisible();
   });
 
   test('5. Rules & Trusted List (/rules) & Internal Sensitivity (/recourse)', async ({ page }) => {

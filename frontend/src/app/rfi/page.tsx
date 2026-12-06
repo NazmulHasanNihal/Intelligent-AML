@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { scanTextForTippingOff } from '@/lib/compliance/tippingOff';
+import { formatEnumLabel } from '@/lib/compliance/labels';
+import { getRelativeTimestamp } from '@/lib/data/commercialSeed';
 import { useAppStore } from '@/store/aml-store';
 import {
   Badge,
@@ -57,26 +59,26 @@ export default function RfiHubPage() {
     {
       id: 'RFI-2026-0042',
       caseId: 'CASE-2026-0881',
-      targetEntity: 'Meghna Industrial & Agro Processing Ltd',
-      accountNumber: 'BD22-EBLB-4829-1092-8823',
-      reason: 'Routine institutional documentation refresh for LC-2026-CTG-88912 commercial invoice verification.',
+      targetEntity: 'Padma Loom & Agro Export Ltd (Synthetic)',
+      accountNumber: 'BDM-0104-48291092',
+      reason: 'Routine institutional documentation refresh for LC-CTG-2026-9921 commercial invoice verification.',
       status: 'ISSUED_PENDING',
-      issuedAt: '2026-12-03 09:00:00 UTC',
+      issuedAt: getRelativeTimestamp(3, 0),
     },
     {
       id: 'RFI-2026-0043',
       caseId: 'CASE-2026-0894',
-      targetEntity: 'Delta River Logistics & Freight Agency',
-      accountNumber: 'BD22-SCBL-9912-3341-7719',
+      targetEntity: 'Surma River Logistics & Freight (Synthetic)',
+      accountNumber: 'MTC-0208-99123341',
       reason: 'Periodic customer due diligence update and agent commission settlement statement review.',
       status: 'ISSUED_PENDING',
-      issuedAt: '2026-12-03 10:15:00 UTC',
+      issuedAt: getRelativeTimestamp(1, 45),
     },
   ]);
 
   const [selectedRfiId, setSelectedRfiId] = useState('RFI-2026-0042');
-  const [targetEntity, setTargetEntity] = useState('Meghna Industrial & Agro Processing Ltd');
-  const [accountNumber, setAccountNumber] = useState('BD22-EBLB-4829-1092-8823');
+  const [targetEntity, setTargetEntity] = useState('Padma Loom & Agro Export Ltd (Synthetic)');
+  const [accountNumber, setAccountNumber] = useState('BDM-0104-48291092');
   const [rfiMessage, setRfiMessage] = useState(NEUTRAL_TEMPLATES[0]!.text);
   const [files, setFiles] = useState<IngestedEvidenceFile[]>([]);
   const [isSending, setIsSending] = useState(false);
@@ -165,7 +167,7 @@ export default function RfiHubPage() {
                         : 'neutral'
                   }
                 >
-                  {item.status.replace(/_/g, ' ')}
+                  {formatEnumLabel(item.status)}
                 </Badge>
               </div>
               <div className="font-medium text-fg mt-1">{item.targetEntity}</div>

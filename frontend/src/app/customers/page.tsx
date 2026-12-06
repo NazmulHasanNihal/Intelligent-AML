@@ -12,6 +12,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { useAppStore } from '@/store/aml-store';
+import { formatEnumLabel, getKycExpiryInfo } from '@/lib/compliance/labels';
 import {
   Badge,
   Button,
@@ -27,16 +28,11 @@ import {
   TabsTrigger,
 } from '@/components/ui';
 
-function daysUntilDate(isoDate: string): number {
-  const target = new Date(isoDate).getTime();
-  if (Number.isNaN(target)) return 90;
-  return Math.max(0, Math.ceil((target - Date.now()) / 86400000));
-}
-
 export default function CustomerDirectoryPage() {
   const {
     customers,
     alerts,
+    screeningRecords,
     updateCustomerRiskRating,
     triggerEddRefresh,
     setFourEyesModalOpen,
@@ -161,7 +157,7 @@ export default function CustomerDirectoryPage() {
                               : 'cleared'
                         }
                       >
-                        {cust.riskRating.replace(/_/g, ' ')}
+                        {formatEnumLabel(cust.riskRating)}
                       </Badge>
                     </div>
                     <div className="mt-2 flex items-center justify-between text-xs text-muted font-mono tabular-aml">
@@ -187,18 +183,20 @@ export default function CustomerDirectoryPage() {
                     <h2 className="text-base font-semibold text-fg">{selectedCustomer.name}</h2>
                     <Badge
                       variant={
-                        selectedCustomer.accountStatus === 'FROZEN' ? 'critical' : 'cleared'
+                        selectedCustomer.accountStatus === 'FROZEN' || selectedCustomer.accountStatus === 'DEBIT_HOLD'
+                          ? 'critical'
+                          : 'cleared'
                       }
                       dot
                     >
-                      {selectedCustomer.accountStatus}
+                      {formatEnumLabel(selectedCustomer.accountStatus)}
                     </Badge>
                   </div>
                   <div className="text-xs text-muted mt-1 flex flex-wrap items-center gap-x-2">
                     <PiiText value={selectedCustomer.accountNumber} type="account" />
                     <span>•</span>
                     <span className="font-mono tabular-aml">
-                      KYC Renewal in {daysUntilDate(selectedCustomer.nextReviewDate)}d ({selectedCustomer.nextReviewDate})
+                      KYC: {getKycExpiryInfo(selectedCustomer.nextReviewDate).detail} ({selectedCustomer.nextReviewDate})
                     </span>
                   </div>
                 </div>
@@ -256,7 +254,7 @@ export default function CustomerDirectoryPage() {
                     <div className="rounded-lg bg-surface border border-line p-3">
                       <span className="text-muted block">KYC Status</span>
                       <span className="font-semibold text-accent mt-0.5 block">
-                        {selectedCustomer.kycStatus}
+                        {getKycExpiryInfo(selectedCustomer.nextReviewDate).label}
                       </span>
                     </div>
                   </div>
@@ -302,22 +300,39 @@ export default function CustomerDirectoryPage() {
                     <span className="font-semibold text-fg block">
                       Ultimate Beneficial Ownership (UBO)
                     </span>
-                    {selectedCustomer.uboHierarchy.map((owner, idx) => (
-                      <div
-                        key={idx}
-                        className="rounded-lg bg-surface border border-line p-3 flex items-center justify-between"
-                      >
-                        <div>
-                          <div className="font-semibold text-fg">{owner.name}</div>
-                          <div className="text-muted font-mono">
-                            {owner.jurisdiction} · {owner.pepStatus ? 'PEP' : 'Non-PEP'}
+                    {selectedCustomer.uboHierarchy.map((owner, idx) => {
+                      const unresolvedPep =
+                        owner.pepStatus &&
+                        screeningRecords.some(
+                          (s) =>
+                            s.screenedName.toLowerCase() === owner.name.toLowerCase() &&
+                            (s.disposition === 'ESCALATED_RFI' || s.disposition === 'PENDING_REVIEW')
+                        );
+                      return (
+                        <div
+                          key={idx}
+                          className="rounded-lg bg-surface border border-line p-3 flex items-center justify-between gap-2"
+                        >
+                          <div>
+                            <div className="font-semibold text-fg">{owner.name}</div>
+                            <div className="text-muted font-mono flex flex-wrap items-center gap-2">
+                              <span>{owner.jurisdiction}</span>
+                              <span>·</span>
+                              {owner.entityRiskFlag ? (
+                                <span className="text-tier-1 font-semibold">{owner.entityRiskFlag}</span>
+                              ) : unresolvedPep ? (
+                                <span className="text-tier-2 font-semibold">PEP match pending review</span>
+                              ) : (
+                                <span>{owner.pepStatus ? 'PEP' : 'Non-PEP'}</span>
+                              )}
+                            </div>
                           </div>
+                          <span className="font-mono font-semibold text-accent tabular-aml shrink-0">
+                            {owner.shareholdingPct}%
+                          </span>
                         </div>
-                        <span className="font-mono font-semibold text-accent tabular-aml">
-                          {owner.shareholdingPct}%
-                        </span>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </TabsContent>
 

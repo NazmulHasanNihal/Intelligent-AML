@@ -39,35 +39,35 @@ const ML_JARGON_REGEX =
   /\b(GNN|GCN|softmax|neural(?:\s+network)?|conformal(?:\s+set)?|Hawkes|SHAP|embedding|lambda_u|C-STGB)\b/gi;
 
 const SWARM_STEPS = [
-  { agent: '1. Data Reader', detail: 'Read SWIFT LC-CTG-2026-9921 ($48,500 / ৳5,820,000).' },
-  { agent: '2. Transfer Tracer', detail: 'Verified 3-hop Dubai -> Singapore -> Cayman loop (99.8% pass-through).' },
-  { agent: '3. Report Writer', detail: 'Summarized MLPA 2012 § 25 facts and +333.7% price overcharge.' },
+  { agent: '1. Data Reader', detail: 'Read SWIFT LC-CTG-2026-9921 ($182,000.00 LC / $48,500.00 Tranche 1).' },
+  { agent: '2. Transfer Tracer', detail: 'Verified Jebel Ali (AEJEA) -> Chattogram (BDCGP) route with 99.8% pass-through.' },
+  { agent: '3. Report Writer', detail: 'Summarized MLPA 2012 § 25 facts and +333.3% cotton price gap (HS 5201.00).' },
   { agent: '4. Language Guard', detail: 'Confirmed plain legal wording with no technical jargon.' },
 ];
 
 type TemplateMode = 'BFIU_STR1' | 'FINCEN_111' | 'GOAML_XML';
 
 const TEMPLATE_TEXT: Record<TemplateMode, string> = {
-  BFIU_STR1: `CONFIDENTIAL SUSPICIOUS TRANSACTION REPORT (BFIU STR-1)
+  BFIU_STR1: `CONFIDENTIAL SUSPICIOUS TRANSACTION REPORT (BFIU STR-1 · SYNTHETIC DEMO)
 STATUTORY BASIS: Money Laundering Prevention Act 2012 § 25 | Anti-Tipping-Off § 6
-REPORTING INSTITUTION: Eastern Bank PLC (BIC: EBLBBDDH), Dhaka
-SUBJECT: Meghna Industrial & Agro Processing Ltd (Account: BD22-EBLB-4829-1092-8823)
+REPORTING INSTITUTION: Bengal Delta Merchants Bank (BIC: BDMDBDDH), Dhaka
+SUBJECT: Padma Loom & Agro Export Ltd (Account: BDM-0104-48291092)
 
 FACTUAL SUMMARY:
-Documentary Credit LC-CTG-2026-9921 ($48,500 USD / ৳5,820,000 BDT) declared raw cotton at $42.50/kg versus NBR ASYCUDA customs benchmark of $9.80/kg (+333.7% unit-price divergence) routed to Gulf Star Commodities FZE (JAFZA Dubai).`,
-  FINCEN_111: `CONFIDENTIAL SUSPICIOUS ACTIVITY REPORT (FINCEN FORM 111)
+Documentary Credit LC-CTG-2026-9921 ($182,000.00 across 20,000 kg; $48,500.00 initial drawdown) declared raw cotton (HS 5201.00) at $9.10/kg versus UN Comtrade customs benchmark of $2.10/kg (+333.3% price gap, $140,000.00 overcharge) routed from Coral Dunes Commodities FZE (Jebel Ali, Dubai).`,
+  FINCEN_111: `CONFIDENTIAL SUSPICIOUS ACTIVITY REPORT (FINCEN FORM 111 · SYNTHETIC DEMO)
 STATUTORY BASIS: Bank Secrecy Act 31 U.S.C. § 5318(g) | 31 CFR § 1020.320
 FILING INSTITUTION: Correspondent Settlement Review Desk
-SUBJECT: Meghna Industrial & Agro Processing Ltd
+SUBJECT: Padma Loom & Agro Export Ltd
 
 FACTUAL SUMMARY:
-Cross-border trade settlement ($48,500 USD) exhibited +333.7% invoice over-valuation against port customs benchmarks and rapid pass-through transfers to free-zone intermediaries.`,
-  GOAML_XML: `CONFIDENTIAL UNODC goAML v4.2 SUSPICIOUS TRANSACTION DOSSIER
+Cross-border trade settlement ($48,500.00 USD initial tranche) exhibited +333.3% invoice over-valuation against customs benchmarks and rapid pass-through transfers to free-zone intermediaries.`,
+  GOAML_XML: `CONFIDENTIAL UNODC goAML v4.2 SUSPICIOUS TRANSACTION DOSSIER (SYNTHETIC DEMO)
 REPORT CODE: STR | LOCAL CURRENCY: BDT | STATUTORY REF: MLPA 2012 § 25
-SUBJECT: Meghna Industrial & Agro Processing Ltd (BD22-EBLB-4829-1092-8823)
+SUBJECT: Padma Loom & Agro Export Ltd (BDM-0104-48291092)
 
 FACTUAL SUMMARY:
-Structured documentary trade packet LC-CTG-2026-9921 flagged for +333.7% ASYCUDA unit-price divergence on HS 5201.00 raw cotton routed via JAFZA free-zone counterparty.`,
+Structured documentary trade packet LC-CTG-2026-9921 flagged for +333.3% customs unit-price divergence on HS 5201.00 raw cotton routed from Jebel Ali (AEJEA) to Chattogram (BDCGP).`,
 };
 
 function SarWorkbenchInner() {
@@ -78,8 +78,8 @@ function SarWorkbenchInner() {
   const [activeTab, setActiveTab] = useState<'sar' | 'ctr'>('sar');
   const [stepIdx, setStepIdx] = useState(2);
   const [templateMode, setTemplateMode] = useState<TemplateMode>('BFIU_STR1');
-  const [subjectEntity, setSubjectEntity] = useState('Meghna Industrial & Agro Processing Ltd');
-  const [accountNumber, setAccountNumber] = useState('BD22-EBLB-4829-1092-8823');
+  const [subjectEntity, setSubjectEntity] = useState('Padma Loom & Agro Export Ltd (Synthetic)');
+  const [accountNumber, setAccountNumber] = useState('BDM-0104-48291092');
   const [baselineNarrative, setBaselineNarrative] = useState(TEMPLATE_TEXT.BFIU_STR1);
   const [narrative, setNarrative] = useState(TEMPLATE_TEXT.BFIU_STR1);
   const [showDiff, setShowDiff] = useState(false);

@@ -8,13 +8,13 @@ import { Dialog, DialogContent } from '@/components/ui';
 const SHORTCUTS = [
   { keys: 'Cmd / Ctrl + K', action: 'Open Global Command Palette' },
   { keys: '?', action: 'Toggle Keyboard Shortcuts Sheet' },
-  { keys: '1 – 9, 0', action: 'Jump across Compliance Pages 1–10' },
+  { keys: '1 – 9, 0', action: 'Jump across Compliance Pages' },
   { keys: 'G', action: 'Open System Health & Audit Log' },
   { keys: 'Esc', action: 'Clear selected table rows or close modal' },
 ];
 
 export function ShortcutsModal() {
-  const { isShortcutsOpen, setShortcutsOpen } = useAppStore();
+  const { isShortcutsOpen, setShortcutsOpen, hotkeysEnabled, setHotkeysEnabled } = useAppStore();
 
   return (
     <Dialog open={isShortcutsOpen} onOpenChange={setShortcutsOpen}>
@@ -37,6 +37,20 @@ export function ShortcutsModal() {
               </kbd>
             </div>
           ))}
+          <div className="pt-2 border-t border-line flex items-center justify-between text-xs">
+            <span className="text-muted">Enable single-key shortcuts (1-9, 0, G)</span>
+            <button
+              type="button"
+              onClick={() => setHotkeysEnabled(!hotkeysEnabled)}
+              className={`px-2.5 py-1 rounded border text-xs font-medium cursor-pointer ${
+                hotkeysEnabled
+                  ? 'bg-accent/15 text-accent border-accent/40'
+                  : 'bg-surface text-muted border-line'
+              }`}
+            >
+              {hotkeysEnabled ? 'Enabled' : 'Disabled'}
+            </button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

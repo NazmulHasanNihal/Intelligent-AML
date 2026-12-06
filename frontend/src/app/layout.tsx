@@ -29,6 +29,7 @@ export const metadata: Metadata = {
     template: '%s | Intelligent-AML'
   },
   description: 'Simple, fast anti-money laundering monitoring and alert triage for banks and payment networks.',
+  alternates: { canonical: '/' },
   keywords: ['AML', 'Anti-Money Laundering', 'Bank Compliance', 'Fraud Monitoring', 'KYC', 'Sanctions Screening'],
   authors: [{ name: 'Intelligent-AML Engineering & Research' }],
   creator: 'Intelligent-AML Platform',

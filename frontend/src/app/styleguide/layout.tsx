@@ -1,8 +1,14 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'UI Design System & Institutional Styleguide',
+  title: 'UI Design System & Styleguide',
   description: 'Internal component reference for Intelligent-AML Night Ledger and Federal Paper themes.',
+  alternates: { canonical: '/styleguide' },
+  openGraph: {
+    title: 'UI Design System & Styleguide | Intelligent-AML',
+    description: 'Internal component reference for Intelligent-AML Night Ledger and Federal Paper themes.',
+    url: 'https://intelligent-aml.vercel.app/styleguide',
+  },
   robots: {
     index: false,
     follow: false,

@@ -28,7 +28,9 @@ export const DemoDisclaimerBanner: React.FC = () => {
         className="w-full bg-surface/80 border-b border-line px-3 py-0.5 text-center text-xs text-accent-2 flex items-center justify-center gap-1.5 select-none truncate"
       >
         <ShieldCheck className="w-3.5 h-3.5 text-accent shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <span className="truncate">Private Bank Mode · Local Demo Data</span>
+        <span className="truncate">
+          Synthetic Data · Demo Environment — Not affiliated with BFIU, FinCEN, or AMLA
+        </span>
       </aside>
     );
   }
@@ -39,7 +41,9 @@ export const DemoDisclaimerBanner: React.FC = () => {
       className="w-full bg-surface/80 border-b border-line px-3 py-0.5 text-center text-xs text-muted flex items-center justify-center gap-1.5 select-none truncate"
     >
       <AlertCircle className="w-3.5 h-3.5 text-tier-2 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-      <span className="truncate">Live Demo Mode · Sample Banking Data</span>
+      <span className="truncate">
+        Synthetic Data · Demo Environment — Not affiliated with BFIU, FinCEN, or AMLA
+      </span>
     </aside>
   );
 };

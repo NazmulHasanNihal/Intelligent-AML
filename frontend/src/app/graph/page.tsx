@@ -71,14 +71,14 @@ interface SubgraphEdge {
 }
 
 const SCENARIOS = [
-  { id: 'meghna', label: 'Trade Overpricing', node: 'BD22-EBLB-4829-1092-8823' },
+  { id: 'padma', label: 'Trade Overpricing', node: 'BDM-0104-48291092' },
   { id: 'mfs', label: 'Split Cash Ring', node: 'MFS-BKASH-0171-8840' },
   { id: 'offshore', label: 'Offshore Transfers', node: 'KY-CIMA-7719-4402-1102' },
 ];
 
 function ForensicGraphStudioInner() {
   const searchParams = useSearchParams();
-  const initialNode = searchParams?.get('node') || 'BD22-EBLB-4829-1092-8823';
+  const initialNode = searchParams?.get('node') || 'BDM-0104-48291092';
 
   const { setFourEyesModalOpen, mergeEntityCluster, freezeAccount } = useAppStore();
 
@@ -93,7 +93,7 @@ function ForensicGraphStudioInner() {
   const [rawNodes, setRawNodes] = useState<SubgraphNode[]>([]);
   const [rawEdges, setRawEdges] = useState<SubgraphEdge[]>([]);
   const [selectedNode, setSelectedNode] = useState<SubgraphNode | null>(null);
-  const [mergeTargetId, setMergeTargetId] = useState<string>('BD22-SCBL-9912-3341-7719');
+  const [mergeTargetId, setMergeTargetId] = useState<string>('MTC-0208-99123341');
 
   const canvasBoxRef = useRef<HTMLDivElement>(null);
   const cyHostRef = useRef<HTMLDivElement>(null);

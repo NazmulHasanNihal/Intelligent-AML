@@ -1,8 +1,14 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Compliance RFI & Inter-Bank Sharing Hub',
-  description: 'Audited requests for information, document collection, and correspondent bank verification.',
+  title: 'Bank Requests (RFI) & Document Vault',
+  description: 'Audited requests for information, document verification, and correspondent bank escalation.',
+  alternates: { canonical: '/rfi' },
+  openGraph: {
+    title: 'Bank Requests (RFI) & Document Vault | Intelligent-AML',
+    description: 'Audited requests for information, document verification, and correspondent bank escalation.',
+    url: 'https://intelligent-aml.vercel.app/rfi',
+  },
   robots: {
     index: false,
     follow: false,

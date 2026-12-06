@@ -26,6 +26,7 @@ import {
 import { toast } from 'sonner';
 import { useAppStore } from '@/store/aml-store';
 import { verifyAuditChain } from '@/lib/audit/hashChain';
+import { CHANNEL_LATENCY_SERIES, formatEnumLabel } from '@/lib/compliance/labels';
 import { BFIU_GUIDANCE_MAPPING, REGULATORY_CONFIG } from '@/lib/config/regulatory';
 import { useGovernanceTabQueryState } from '@/hooks/use-aml-url-sync';
 import {
@@ -68,10 +69,10 @@ interface BenchmarkRow {
 }
 
 const BENCHMARK_ROWS: BenchmarkRow[] = [
-  { rail: 'SWIFT MT700 / Documentary Credits', macroF1: 0.965, empiricalFnr: 0.62, coveragePct: 99.18, p99LatencyMs: 0.84 },
-  { rail: 'ISO 20022 pacs.008 RTGS', macroF1: 0.952, empiricalFnr: 0.74, coveragePct: 99.06, p99LatencyMs: 0.81 },
-  { rail: 'BEFTN Electronic Clearing', macroF1: 0.941, empiricalFnr: 0.88, coveragePct: 99.01, p99LatencyMs: 0.79 },
-  { rail: 'MFS (bKash, Nagad, Rocket)', macroF1: 0.948, empiricalFnr: 0.79, coveragePct: 99.04, p99LatencyMs: 0.85 },
+  { rail: CHANNEL_LATENCY_SERIES[0]!.rail, macroF1: 0.965, empiricalFnr: 0.62, coveragePct: 99.18, p99LatencyMs: CHANNEL_LATENCY_SERIES[0]!.p99LatencyMs },
+  { rail: CHANNEL_LATENCY_SERIES[1]!.rail, macroF1: 0.952, empiricalFnr: 0.74, coveragePct: 99.06, p99LatencyMs: CHANNEL_LATENCY_SERIES[1]!.p99LatencyMs },
+  { rail: CHANNEL_LATENCY_SERIES[2]!.rail, macroF1: 0.941, empiricalFnr: 0.88, coveragePct: 99.01, p99LatencyMs: CHANNEL_LATENCY_SERIES[2]!.p99LatencyMs },
+  { rail: CHANNEL_LATENCY_SERIES[3]!.rail, macroF1: 0.948, empiricalFnr: 0.79, coveragePct: 99.04, p99LatencyMs: CHANNEL_LATENCY_SERIES[3]!.p99LatencyMs },
 ];
 
 export default function ModelGovernancePage() {
@@ -80,6 +81,7 @@ export default function ModelGovernancePage() {
   const activeTab = ['overview', 'calibration', 'audit', 'bfiu'].includes(urlTab) ? urlTab : 'overview';
 
   const [shiftActive, setShiftActive] = useState(false);
+  const [chartAsTable, setChartAsTable] = useState(false);
   const [sortKey, setSortKey] = useState<keyof BenchmarkRow>('macroF1');
   const [sortAsc, setSortAsc] = useState(false);
   const [isTampered, setIsTampered] = useState(false);
@@ -202,7 +204,7 @@ export default function ModelGovernancePage() {
     <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
         title="System Health & Audit Trail"
-        subtitle="Detection safety checks, channel speeds, and tamper-checked activity history."
+        subtitle="Simulated detection safety checks, channel speeds, and SR 11-7-aligned & Bangladesh Bank / BFIU-aligned audit history."
         badge={<Badge variant="accent" dot>Audit Verified</Badge>}
         actions={
           <>
@@ -273,18 +275,53 @@ export default function ModelGovernancePage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-fg">
-                  Traffic Change vs. Detection Safety
+                  Traffic Change vs. Detection Safety (Simulated)
                 </h2>
                 <p className="text-xs text-muted">
                   Checks automatically tighten when payment patterns change.
                 </p>
               </div>
-              <Badge variant={shiftActive ? 'review' : 'cleared'} dot>
-                {shiftActive ? 'Tighter Checks Active' : 'Normal Traffic'}
-              </Badge>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setChartAsTable((v) => !v)}
+                  className="px-2.5 py-1 rounded text-xs border border-line bg-surface text-muted hover:text-fg cursor-pointer"
+                >
+                  {chartAsTable ? 'Chart' : 'Table'}
+                </button>
+                <Badge variant={shiftActive ? 'review' : 'cleared'} dot>
+                  {shiftActive ? 'Tighter Checks Active' : 'Normal Traffic'}
+                </Badge>
+              </div>
             </div>
 
-            <div className="h-72 w-full">
+            {chartAsTable ? (
+              <div className="overflow-x-auto rounded-lg border border-line">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-surface border-b border-line text-muted">
+                    <tr>
+                      <th className="px-3 py-2">Window</th>
+                      <th className="px-3 py-2">Traffic Change</th>
+                      <th className="px-3 py-2">Safety Coverage</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line font-mono tabular-aml">
+                    {chartData.map((pt) => (
+                      <tr key={pt.window}>
+                        <td className="px-3 py-2 text-fg">{pt.window}</td>
+                        <td className="px-3 py-2 text-tier-2">{pt.ksDrift}</td>
+                        <td className="px-3 py-2 text-tier-3">{pt.adaptiveCoverage}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+            <div
+              className="h-72 w-full"
+              role="img"
+              aria-label="Simulated 8-week traffic change and detection safety chart"
+            >
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 18, right: 56, left: 12, bottom: 12 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.18)" />
@@ -342,6 +379,7 @@ export default function ModelGovernancePage() {
                 </LineChart>
               </ResponsiveContainer>
             </div>
+            )}
           </div>
 
           {/* Sortable Benchmark Table */}
@@ -507,7 +545,7 @@ export default function ModelGovernancePage() {
                       <span className="col-span-1 font-mono font-semibold tabular-aml">
                         #{block.sequence || block.blockHeight}
                       </span>
-                      <span className="col-span-3 font-mono truncate">{block.action}</span>
+                      <span className="col-span-3 font-mono truncate">{formatEnumLabel(block.action)}</span>
                       <span className="col-span-2 font-mono text-muted truncate">
                         {block.targetAccount}
                       </span>

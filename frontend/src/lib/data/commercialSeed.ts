@@ -96,7 +96,7 @@ export interface CommercialCustomer {
   maskedNidTin: string;
   actualNidTin: string;
   riskRating: 'PROHIBITED' | 'HIGH_EDD' | 'MEDIUM' | 'LOW';
-  kycStatus: 'VERIFIED' | 'EXPIRING_SOON' | 'OVERDUE';
+  kycStatus: 'VERIFIED' | 'EXPIRING_SOON' | 'OVERDUE' | 'EXPIRED';
   accountStatus: 'ACTIVE' | 'DEBIT_HOLD' | 'FROZEN' | 'WHITELISTED';
   onboardedDate: string;
   nextReviewDate: string;
@@ -110,6 +110,7 @@ export interface CommercialCustomer {
     name: string;
     shareholdingPct: number;
     pepStatus: boolean;
+    entityRiskFlag?: string;
     jurisdiction: string;
   }>;
 }
@@ -164,10 +165,15 @@ export interface CashThresholdReport {
 // ─────────────────────────────────────────────────────────────────
 
 export function getRelativeTimestamp(hoursAgo: number, minutesAgo: number = 0): string {
-  // Uses deterministic anchor or current runtime date to prevent stale hardcoded dates
-  const now = typeof window !== 'undefined' ? new Date() : new Date('2026-11-23T12:00:00Z');
+  const now = new Date();
   const d = new Date(now.getTime() - (hoursAgo * 3600000 + minutesAgo * 60000));
   return d.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+}
+
+export function getSeedRelativeDateIso(daysOffset: number): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + daysOffset);
+  return d.toISOString().slice(0, 10);
 }
 
 export const BASELINE_TIER3_CLEARED = 146284;
@@ -177,14 +183,14 @@ export const INITIAL_ALERTS: CommercialAlert[] = [
     id: 'ALT-994821',
     caseId: 'CASE-2026-0881',
     timestamp: getRelativeTimestamp(1, 14),
-    account: 'BD22-EBLB-4829-1092-8823',
-    entityName: 'Meghna Industrial & Agro Processing Ltd',
+    account: 'BDM-0104-48291092',
+    entityName: 'Padma Loom & Agro Export Ltd (Synthetic)',
     amount: 48500.00,
     amountBdt: 5820000.00,
     rail: 'SWIFT MT700 (LC)',
-    bic: 'EBLBBDDH',
-    counterparty: 'AE-EBIL-1109-8421-4402',
-    counterpartyName: 'Gulf Star Commodities FZE (JAFZA Dubai)',
+    bic: 'BDMDBDDH',
+    counterparty: 'AE-NBD-1109-84214402',
+    counterpartyName: 'Coral Dunes Commodities FZE (JAFZA Dubai)',
     counterpartyBic: 'EBILAEAD',
     counterpartyCountry: 'United Arab Emirates',
     tier: 'Tier 1 Hold',
@@ -192,44 +198,45 @@ export const INITIAL_ALERTS: CommercialAlert[] = [
     riskScore: 0.984,
     status: 'UNDER_INVESTIGATION',
     assignee: 'Amina Rahman, CFE (Demo)',
-    typology: 'TBML Over-Invoicing (ASYCUDA Divergence)',
+    typology: 'TBML Over-Invoicing (Customs Gap)',
     typologyBadge: 'TBML Over-Invoice',
     decisionSet: 'Urgent Hold',
     slaMinutesLeft: 38,
     flowConservationRatio: 0.998,
     velocityBurstScore: 4.82,
-    whyFlagged: 'Trade bill price for cotton is 333.7% higher than standard customs value on a Dubai free-zone shipment.',
+    whyFlagged: 'Import letter of credit LC-CTG-2026-9921 declared cotton (HS 5201.00) at $9.10/kg vs $2.10/kg customs benchmark (+333.3% gap) via UAE free-zone route.',
+    // UN Comtrade HS 5201.00 (Cotton, not carded or combed) average benchmark ~$2.10/kg on 20,000 kg container ($42,000 baseline vs $182,000 declared; $48,500 initial sight tranche)
     tbmlData: {
-      lcNumber: 'LC-2026-CTG-88912',
-      hsCode: 'HS 5201.00 (Raw Cotton / Combed Yarn)',
-      declaredPrice: '$42.50 / kg',
-      benchmarkPrice: '$9.80 / kg',
-      priceDeviationPct: 333.7,
-      ports: 'Chittagong Port (BDCGP) ➔ Jebel Ali Dubai (AEJEA)',
-      vessel: 'MV Banglar Joy (IMO 9832101)'
+      lcNumber: 'LC-CTG-2026-9921',
+      hsCode: 'HS 5201.00 (Cotton, not carded or combed)',
+      declaredPrice: '$9.10 / kg',
+      benchmarkPrice: '$2.10 / kg',
+      priceDeviationPct: 333.3,
+      ports: 'Jebel Ali, Dubai (AEJEA) -> Chattogram Port (BDCGP)',
+      vessel: 'MV Surma Horizon (IMO 9832101)'
     },
     wirePayload: {
       messageType: 'MT700',
-      orderingCustomer: 'Meghna Industrial & Agro Processing Ltd (BD22-EBLB-4829-1092-8823)',
-      orderingInstitution: 'Eastern Bank PLC (BIC: EBLBBDDH)',
-      beneficiaryCustomer: 'Gulf Star Commodities FZE (AE-EBIL-1109-8421-4402)',
-      beneficiaryInstitution: 'Emirates NBD Bank (BIC: EBILAEAD)',
-      remittanceInfo: 'COMMERCIAL INVOICE #CTG-2026-44102 FOR RAW COMBED COTTON GRADE-A 220 METRIC TONS',
-      regulatoryFlags: ['ASYCUDA_UNIT_PRICE_DIVERGENCE_333_7PCT', 'JAFZA_FREE_ZONE_COUNTERPARTY', 'HIGH_RISK_TRADE_CORRIDOR']
+      orderingCustomer: 'Padma Loom & Agro Export Ltd (BDM-0104-48291092)',
+      orderingInstitution: 'Bengal Delta Merchants Bank (BIC: BDMDBDDH)',
+      beneficiaryCustomer: 'Coral Dunes Commodities FZE (AE-NBD-1109-84214402)',
+      beneficiaryInstitution: 'Emirates Crescent Bank (BIC: EBILAEAD)',
+      remittanceInfo: 'COMMERCIAL INVOICE #CTG-2026-9921 HS 5201.00 RAW COTTON 20,000 KG (TRANCHE 1)',
+      regulatoryFlags: ['TBML_OVER_INVOICE_TRIGGER', 'JAFZA_CORRIDOR_SCREEN', 'HIGH_VALUE_THRESHOLD_HOLD']
     }
   },
   {
     id: 'ALT-994824',
     caseId: 'CASE-2026-0894',
     timestamp: getRelativeTimestamp(1, 29),
-    account: 'BD22-SCBL-9912-3341-7719',
-    entityName: 'Delta River Logistics & Freight Agency',
+    account: 'MTC-0208-99123341',
+    entityName: 'Surma River Logistics & Freight (Synthetic)',
     amount: 7950.00,
     amountBdt: 954000.00,
     rail: 'BEFTN / Cash Counter',
-    bic: 'SCBLBDDX',
-    counterparty: 'BD22-IBBL-4412-9901-2211',
-    counterpartyName: 'Al-Madina Trading Syndicate (MFS Cash Hub)',
+    bic: 'MTCBBDDX',
+    counterparty: 'KUS-0412-99012211',
+    counterpartyName: 'Kushiyara Cash Clearing Desk (Synthetic)',
     counterpartyBic: 'IBBLBDDH',
     counterpartyCountry: 'Bangladesh',
     tier: 'Tier 1 Hold',
@@ -237,34 +244,34 @@ export const INITIAL_ALERTS: CommercialAlert[] = [
     riskScore: 0.946,
     status: 'UNDER_INVESTIGATION',
     assignee: 'Tanvir Ahmed (Demo)',
-    typology: 'Smurfing & Multi-Agent Cash Structuring',
+    typology: 'Multi-Branch Cash Structuring',
     typologyBadge: 'Cash Structuring',
     decisionSet: 'Urgent Hold',
     slaMinutesLeft: 74,
     flowConservationRatio: 0.985,
     velocityBurstScore: 5.12,
-    whyFlagged: 'Three cash deposits totaling ৳954,000 ($7,950) placed at different branches under 45 mins, just under the ৳1,000,000 limit.',
+    whyFlagged: 'Three cash deposits totaling ৳9,54,000 ($7,950.00) placed at different branches under 45 mins, just below the ৳10,00,000 limit.',
     wirePayload: {
       messageType: 'RTGS_BGD',
-      orderingCustomer: 'Delta River Logistics & Freight Agency',
-      orderingInstitution: 'Standard Chartered Bank Bangladesh',
-      beneficiaryCustomer: 'Al-Madina Trading Syndicate',
-      beneficiaryInstitution: 'Islami Bank Bangladesh PLC',
+      orderingCustomer: 'Surma River Logistics & Freight',
+      orderingInstitution: 'Metropolitan Commercial Bank Demo',
+      beneficiaryCustomer: 'Kushiyara Cash Clearing Desk',
+      beneficiaryInstitution: 'Delta Savings Clearing Desk',
       remittanceInfo: 'MFS SUB-AGENT CASH REPLENISHMENT BATCH #8812',
-      regulatoryFlags: ['SUB_CTR_STRUCTURING_95pct', 'MULTI_BRANCH_DEPOSIT_BURST', 'AGENT_FAN_OUT']
+      regulatoryFlags: ['SUB_CTR_STRUCTURING', 'HIGH_VALUE_THRESHOLD_HOLD']
     }
   },
   {
     id: 'ALT-994828',
     timestamp: getRelativeTimestamp(1, 44),
-    account: 'BD22-CITY-5512-8819-0021',
-    entityName: 'Apex Meridian Apparel Exporters',
+    account: 'KRN-0302-55128819',
+    entityName: 'Turag Meridian Apparel Ltd (Synthetic)',
     amount: 148500.00,
     amountBdt: 17820000.00,
     rail: 'ISO 20022 pacs.008',
     bic: 'CIBLBDDH',
-    counterparty: 'SG-DBSX-9941-8812-4411',
-    counterpartyName: 'Pacific Rim Textile Logistics Pte Ltd',
+    counterparty: 'SG-DBS-99418812',
+    counterpartyName: 'Meridian Textile Freight Pte Ltd (Synthetic)',
     counterpartyBic: 'DBSSSGSG',
     counterpartyCountry: 'Singapore',
     tier: 'Tier 2 Review',
@@ -278,28 +285,28 @@ export const INITIAL_ALERTS: CommercialAlert[] = [
     slaMinutesLeft: 195,
     flowConservationRatio: 0.994,
     velocityBurstScore: 2.18,
-    whyFlagged: 'Inflow of $148,500 transferred to Singapore entity within 12 minutes of arrival with zero overnight balance retention.',
+    whyFlagged: 'Inflow of $148,500.00 transferred onward to Singapore entity within 12 minutes of arrival with near-zero overnight balance.',
     wirePayload: {
       messageType: 'pacs.008',
-      orderingCustomer: 'Apex Meridian Apparel Exporters',
-      orderingInstitution: 'City Bank PLC',
-      beneficiaryCustomer: 'Pacific Rim Textile Logistics Pte Ltd',
-      beneficiaryInstitution: 'DBS Bank Singapore',
+      orderingCustomer: 'Turag Meridian Apparel Ltd',
+      orderingInstitution: 'Karnafuli Commercial Bank Demo',
+      beneficiaryCustomer: 'Meridian Textile Freight Pte Ltd',
+      beneficiaryInstitution: 'Singapore Clearing Bank',
       remittanceInfo: 'SETTLEMENT INVOICE #PRT-2026-99120',
-      regulatoryFlags: ['ZERO_BALANCE_PASSTHROUGH', 'RAPID_CROSSBORDER_OUTFLOW']
+      regulatoryFlags: ['HIGH_VALUE_THRESHOLD_HOLD']
     }
   },
   {
     id: 'ALT-994832',
     timestamp: getRelativeTimestamp(2, 5),
-    account: 'BD22-BRAC-7712-4410-9901',
-    entityName: 'Karnaphuli Steel & Re-Rolling Mills Ltd',
+    account: 'SUR-0115-77124410',
+    entityName: 'Karnafuli Alloy & Foundry Ltd (Synthetic)',
     amount: 320000.00,
     amountBdt: 38400000.00,
     rail: 'SWIFT MT103',
     bic: 'BRAEBDDH',
-    counterparty: 'CH-UBSW-4412-0091-8822',
-    counterpartyName: 'Helvetia Metallurgical Trading AG',
+    counterparty: 'CH-UBS-44120091',
+    counterpartyName: 'Alpine Brass & Alloy AG (Synthetic)',
     counterpartyBic: 'UBSWCHZH',
     counterpartyCountry: 'Switzerland',
     tier: 'Tier 2 Review',
@@ -316,10 +323,10 @@ export const INITIAL_ALERTS: CommercialAlert[] = [
     whyFlagged: 'Industrial equipment payment exceeding high-value monitoring threshold under standard documentation verification.',
     wirePayload: {
       messageType: 'MT103',
-      orderingCustomer: 'Karnaphuli Steel & Re-Rolling Mills Ltd',
-      orderingInstitution: 'BRAC Bank PLC',
-      beneficiaryCustomer: 'Helvetia Metallurgical Trading AG',
-      beneficiaryInstitution: 'UBS Switzerland AG',
+      orderingCustomer: 'Karnafuli Alloy & Foundry Ltd',
+      orderingInstitution: 'Bengal Delta Merchants Bank',
+      beneficiaryCustomer: 'Alpine Brass & Alloy AG',
+      beneficiaryInstitution: 'Helvetia Clearing AG',
       remittanceInfo: 'SETTLEMENT FOR INDUCTION FURNACE LINE 4',
       regulatoryFlags: ['HIGH_VALUE_THRESHOLD_HOLD']
     }
@@ -331,21 +338,21 @@ export function generateFullAlertQueue(): CommercialAlert[] {
   const alerts: CommercialAlert[] = [...INITIAL_ALERTS];
   const rails = ['SWIFT MT103', 'SWIFT MT700 (LC)', 'ISO 20022 pacs.008', 'RTGS / MFS', 'BEFTN Wire'];
   const entities = [
-    'Padma River Agro Exporters Ltd',
-    'Chittagong Global Maritime Logistics',
-    'Sonali Yarn & Spinning Mills Ltd',
-    'Bexim Synthetic Fibers Ltd',
-    'Habib & Brothers Currency Exchange',
-    'Sylhet Overseas Remittance Center',
-    'Dhaka Digital Commerce MFS Hub',
-    'Crown Cement Shipping Agency'
+    'Padma Loom & Agro Export Ltd (Synthetic)',
+    'Chattogram Oceanic Cargo Ltd (Synthetic)',
+    'Sonargaon Knit & Spinning Ltd (Synthetic)',
+    'Turag Synthetic Fibers Ltd (Synthetic)',
+    'Nawabpur Coin & Exchange (Synthetic)',
+    'Sylhet Corridor Remittance House (Synthetic)',
+    'Narayanganj Digital Clearing Hub (Synthetic)',
+    'Barishal Marine Cement Co. (Synthetic)'
   ];
   const typologies = [
-    'TBML Over-Invoicing',
-    'MFS Cash Smurfing',
-    'Pass-Through Layering',
-    'High-Velocity Fan-Out',
-    'Circular UBO Loop'
+    'Overpriced Trade Bill',
+    'Split Mobile Cash Deposits',
+    'Rapid Pass-Through Chain',
+    'High-Speed Transfer Burst',
+    'Circular Ownership Flow'
   ];
 
   // Seed up to exactly 2,028: 1,280 Tier 1 Hold and 748 Tier 2 Review
@@ -358,14 +365,14 @@ export function generateFullAlertQueue(): CommercialAlert[] {
       id: `ALT-99${seq}`,
       caseId: i % 4 === 0 ? `CASE-2026-${Math.floor(1000 + (i % 30))}` : undefined,
       timestamp: getRelativeTimestamp(Math.floor(i / 120), (i * 7) % 60),
-      account: `BD22-CORP-${String(1000 + (i % 8900))}-${String(1000 + ((i * 37) % 8900))}`,
+      account: `BDM-${String(1000 + (i % 8900)).slice(0, 4)}-${String(10000000 + ((i * 37) % 89000000))}`,
       entityName: entities[i % entities.length]!,
       amount: 4500 + ((i * 137) % 8500),
       amountBdt: (4500 + ((i * 137) % 8500)) * 120,
       rail: rails[i % rails.length]!,
-      bic: 'EBLBBDDH',
+      bic: 'BDMDBDDH',
       counterparty: `EXT-${String(2000 + i)}-TRADE`,
-      counterpartyName: 'Offshore Trading Intermediary FZE',
+      counterpartyName: 'Coral Dunes Trading LLC (Synthetic)',
       counterpartyBic: 'EBILAEAD',
       counterpartyCountry: i % 2 === 0 ? 'United Arab Emirates' : 'Singapore',
       tier: 'Tier 1 Hold',
@@ -388,14 +395,14 @@ export function generateFullAlertQueue(): CommercialAlert[] {
     alerts.push({
       id: `ALT-99${seq}`,
       timestamp: getRelativeTimestamp(Math.floor(i / 120), (i * 11) % 60),
-      account: `BD22-SME-${String(3000 + (i % 6900))}-${String(1000 + ((i * 43) % 8900))}`,
+      account: `KRN-${String(3000 + (i % 6900)).slice(0, 4)}-${String(10000000 + ((i * 43) % 89000000))}`,
       entityName: entities[(i + 3) % entities.length]!,
       amount: 15000 + ((i * 241) % 55000),
       amountBdt: (15000 + ((i * 241) % 55000)) * 120,
       rail: rails[(i + 1) % rails.length]!,
-      bic: 'SCBLBDDX',
+      bic: 'MTCBBDDX',
       counterparty: `EXT-${String(6000 + i)}-CORP`,
-      counterpartyName: 'Regional Industrial Supplier Pte',
+      counterpartyName: 'Regional Logistics Partner Pte (Synthetic)',
       counterpartyBic: 'DBSSSGSG',
       counterpartyCountry: 'Singapore',
       tier: 'Tier 2 Review',
@@ -419,44 +426,44 @@ export function generateFullAlertQueue(): CommercialAlert[] {
 export const INITIAL_CASES: CommercialCase[] = [
   {
     id: 'CASE-2026-0881',
-    title: 'Meghna Agro & Industrial — TBML Over-Invoicing Syndicate',
+    title: 'Padma Loom & Agro — Trade Price Gap Investigation',
     leadInvestigator: 'Amina Rahman, CFE (Demo)',
     createdAt: getRelativeTimestamp(2, 30),
     status: 'INVESTIGATION_OPEN',
     slaHours: 72,
     slaDeadline: getRelativeTimestamp(-70, 0),
-    riskExposureUsd: 148500.00,
-    riskExposureBdt: 17820000.00,
-    targetAccount: 'BD22-EBLB-4829-1092-8823',
-    entityName: 'Meghna Industrial & Agro Processing Ltd',
-    primaryTypology: 'Trade-Based Money Laundering (TBML Over-Invoicing)',
+    riskExposureUsd: 182000.00,
+    riskExposureBdt: 21840000.00,
+    targetAccount: 'BDM-0104-48291092',
+    entityName: 'Padma Loom & Agro Export Ltd (Synthetic)',
+    primaryTypology: 'Trade-Based Money Laundering (Overpriced Invoice)',
     milestonesCompleted: 4,
     milestonesTotal: 6,
     milestones: [
-      { title: '1. Alert Quarantined', status: 'COMPLETE', time: '2026-09-02 08:14 UTC', detail: 'Automated Tier 1 hold executed' },
-      { title: '2. Triage & Intake', status: 'COMPLETE', time: '2026-09-02 08:35 UTC', detail: 'Sarah Jenkins assigned as Lead' },
-      { title: '3. Compliance RFI Issued', status: 'COMPLETE', time: '2026-09-02 09:00 UTC', detail: 'Commercial invoice requested' },
-      { title: '4. Evidence Hash Chain Sealed', status: 'COMPLETE', time: '2026-09-02 10:15 UTC', detail: '3 documents sealed with SHA-256' },
-      { title: '5. Regulatory SAR Drafted', status: 'IN_PROGRESS', detail: 'Automated statutory assembly ready' },
-      { title: '6. 4-Eyes CCO Sign-Off', status: 'PENDING', detail: 'Awaiting dual signatory ratification' }
+      { title: '1. Alert Held', status: 'COMPLETE', time: getRelativeTimestamp(2, 30), detail: 'Automated Urgent Hold placed on LC tranche' },
+      { title: '2. Triage & Assignment', status: 'COMPLETE', time: getRelativeTimestamp(2, 10), detail: 'Amina Rahman assigned as Lead Investigator' },
+      { title: '3. Document Request Sent', status: 'COMPLETE', time: getRelativeTimestamp(1, 50), detail: 'Commercial invoice & Bill of Entry requested' },
+      { title: '4. Evidence Verified', status: 'COMPLETE', time: getRelativeTimestamp(1, 15), detail: '3 trade documents sealed with SHA-256' },
+      { title: '5. SAR Draft Ready', status: 'IN_PROGRESS', detail: 'Draft narrative prepared for review' },
+      { title: '6. Dual Officer Sign-Off', status: 'PENDING', detail: 'Awaiting second approver authorization' }
     ],
     evidenceItems: [
       {
-        name: 'ASYCUDA_Customs_Bill_CTG_88912.pdf',
+        name: 'Customs_Bill_Of_Entry_CTG_9921.pdf',
         type: 'Customs Declaration',
         sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
         size: '2.4 MB',
         verified: true
       },
       {
-        name: 'SWIFT_MT700_Documentary_Credit.xml',
+        name: 'SWIFT_MT700_LC_CTG_2026_9921.xml',
         type: 'Settlement Rail',
         sha256: 'ca978112ca1bbdcafac231b39a23dc4da786081442f05d060a31e8725b7e0ee9',
         size: '48 KB',
         verified: true
       },
       {
-        name: 'Commercial_Invoice_Cotton_Overvaluation.pdf',
+        name: 'Commercial_Invoice_HS5201_Cotton.pdf',
         type: 'Trade Invoice',
         sha256: '4e1243bd22c66e76c2ba9eddc1f91394e57f9f835f8c6e7f225d57b545464a02',
         size: '1.8 MB',
@@ -466,23 +473,23 @@ export const INITIAL_CASES: CommercialCase[] = [
     notes: [
       {
         id: 'NOTE-1',
-        author: 'Sarah L. Jenkins',
-        role: 'INVESTIGATOR_L2',
-        timestamp: '2026-09-02 09:12 UTC',
-        content: 'Cross-checked declared unit price $42.50/kg against Chittagong customs historical tariff benchmark ($9.80/kg). Discrepancy represents 333.7% capital flight premium.'
+        author: 'Amina Rahman, CFE (Demo)',
+        role: 'Lead Investigator',
+        timestamp: getRelativeTimestamp(1, 45),
+        content: 'Cross-checked declared unit price $9.10/kg against UN Comtrade HS 5201.00 raw cotton unit benchmark ($2.10/kg) across 20,000 kg container. Divergence is +333.3% ($140,000.00 value gap).'
       },
       {
         id: 'NOTE-2',
         author: 'Kazi Rafiqul Islam, CAMS (Demo)',
-        role: 'CCO_L3',
+        role: 'Chief Compliance Officer (MLRO)',
         timestamp: getRelativeTimestamp(1, 0),
-        content: 'Reviewed beneficiary Gulf Star Commodities in JAFZA. No operating warehouse found at declared address. Recommending emergency quarantine and SAR drafting.'
+        content: 'Reviewed Coral Dunes Commodities FZE in JAFZA (route Jebel Ali -> Chattogram). Confirming urgent hold and SAR draft.'
       }
     ]
   },
   {
     id: 'CASE-2026-0894',
-    title: 'Delta River Logistics — Multi-Branch Cash Smurfing Ring',
+    title: 'Surma River Logistics — Split Cash Deposits Ring',
     leadInvestigator: 'Tanvir Ahmed (Demo)',
     createdAt: getRelativeTimestamp(2, 5),
     status: 'INVESTIGATION_OPEN',
@@ -490,18 +497,18 @@ export const INITIAL_CASES: CommercialCase[] = [
     slaDeadline: getRelativeTimestamp(-69, 55),
     riskExposureUsd: 87500.00,
     riskExposureBdt: 10500000.00,
-    targetAccount: 'BD22-SCBL-9912-3341-7719',
-    entityName: 'Delta River Logistics & Freight Agency',
-    primaryTypology: 'Cash Smurfing & CTR Evasion',
+    targetAccount: 'MTC-0208-99123341',
+    entityName: 'Surma River Logistics & Freight (Synthetic)',
+    primaryTypology: 'Split Cash Deposits Near Reporting Limit',
     milestonesCompleted: 3,
     milestonesTotal: 6,
     milestones: [
-      { title: '1. Alert Quarantined', status: 'COMPLETE', time: getRelativeTimestamp(2, 30), detail: 'Rapid burst cash deposits intercepted' },
-      { title: '2. Triage & Intake', status: 'COMPLETE', time: getRelativeTimestamp(2, 5), detail: 'Tanvir Ahmed assigned' },
-      { title: '3. Compliance RFI Issued', status: 'COMPLETE', time: getRelativeTimestamp(1, 35), detail: 'Proof of commercial cash origin requested' },
-      { title: '4. Evidence Hash Chain Sealed', status: 'IN_PROGRESS', detail: 'Gathering branch CCTV & deposit slips' },
-      { title: '5. Regulatory SAR Drafted', status: 'PENDING', detail: 'Awaiting deposit slip confirmation' },
-      { title: '6. 4-Eyes CCO Sign-Off', status: 'PENDING', detail: 'Awaiting dual signatory ratification' }
+      { title: '1. Alert Held', status: 'COMPLETE', time: getRelativeTimestamp(2, 30), detail: 'Split multi-branch cash deposits flagged' },
+      { title: '2. Triage & Assignment', status: 'COMPLETE', time: getRelativeTimestamp(2, 5), detail: 'Tanvir Ahmed assigned' },
+      { title: '3. Document Request Sent', status: 'COMPLETE', time: getRelativeTimestamp(1, 35), detail: 'Commercial cash origin requested' },
+      { title: '4. Evidence Verified', status: 'IN_PROGRESS', detail: 'Collecting branch deposit receipts' },
+      { title: '5. SAR Draft Ready', status: 'PENDING', detail: 'Awaiting receipt verification' },
+      { title: '6. Dual Officer Sign-Off', status: 'PENDING', detail: 'Awaiting supervisor sign-off' }
     ],
     evidenceItems: [
       {
@@ -516,9 +523,9 @@ export const INITIAL_CASES: CommercialCase[] = [
       {
         id: 'NOTE-1',
         author: 'Tanvir Ahmed (Demo)',
-        role: 'INVESTIGATOR_L2',
+        role: 'Analyst (L1)',
         timestamp: getRelativeTimestamp(1, 20),
-        content: 'Pattern demonstrates deliberate structuring at ৳954,000 BDT to evade mandatory ৳1,000,000 CTR filing under MLPA 2012 § 25.'
+        content: 'Deposits structured at ৳9,54,000 BDT right below the ৳10,00,000 CTR limit across 3 branches within 45 minutes.'
       }
     ]
   }
@@ -527,41 +534,41 @@ export const INITIAL_CASES: CommercialCase[] = [
 export const INITIAL_CUSTOMERS: CommercialCustomer[] = [
   {
     id: 'CUST-0081',
-    accountNumber: 'BD22-EBLB-4829-1092-8823',
-    name: 'Meghna Industrial & Agro Processing Ltd',
+    accountNumber: 'BDM-0104-48291092',
+    name: 'Padma Loom & Agro Export Ltd (Synthetic)',
     type: 'CORPORATE',
     registrationNo: 'C-78491/2014 (RJSC Dhaka)',
-    maskedNidTin: '8022-****-****-8823 / TIN 481-***-991',
-    actualNidTin: '8022-1984-7712-8823 / TIN 481-992-991',
+    maskedNidTin: '8022-****-8823 / TIN ***-**-8991',
+    actualNidTin: '8022-1984-7712-8823 / TIN 481-992-8991',
     riskRating: 'HIGH_EDD',
     kycStatus: 'EXPIRING_SOON',
     accountStatus: 'DEBIT_HOLD',
     onboardedDate: '2019-04-12',
-    nextReviewDate: '2026-09-30',
+    nextReviewDate: getSeedRelativeDateIso(14),
     declaredMonthlyTurnoverUsd: 25000,
     actualMonthlyTurnoverUsd: 412000,
-    turnoverVarianceMultiplier: 16.48, // 16.5x anomaly
+    turnoverVarianceMultiplier: 16.48,
     linkedAlertCount: 6,
     linkedCaseCount: 1,
-    linkedRfiCount: 2,
+    linkedRfiCount: 1,
     uboHierarchy: [
-      { name: 'Kazi Farhan Ahmed', shareholdingPct: 65.0, pepStatus: false, jurisdiction: 'Bangladesh' },
-      { name: 'Gulf Star Holdings LLC (Offshore)', shareholdingPct: 35.0, pepStatus: true, jurisdiction: 'UAE' }
+      { name: 'Tariqul Hasan Chowdhury', shareholdingPct: 65.0, pepStatus: true, jurisdiction: 'Bangladesh' },
+      { name: 'Coral Dunes Holdings LLC (Offshore)', shareholdingPct: 35.0, pepStatus: false, entityRiskFlag: 'Sanctions Watchlist Hit', jurisdiction: 'UAE' }
     ]
   },
   {
     id: 'CUST-0094',
-    accountNumber: 'BD22-SCBL-9912-3341-7719',
-    name: 'Delta River Logistics & Freight Agency',
+    accountNumber: 'MTC-0208-99123341',
+    name: 'Surma River Logistics & Freight (Synthetic)',
     type: 'CORPORATE',
-    registrationNo: 'P-11928/2018 (Chittagong)',
-    maskedNidTin: '7712-****-****-3341 / TIN 331-***-882',
-    actualNidTin: '7712-9901-4412-3341 / TIN 331-884-882',
+    registrationNo: 'P-11928/2018 (Chattogram)',
+    maskedNidTin: '7712-****-3341 / TIN ***-**-8882',
+    actualNidTin: '7712-9901-4412-3341 / TIN 331-884-8882',
     riskRating: 'HIGH_EDD',
-    kycStatus: 'VERIFIED',
+    kycStatus: 'EXPIRED',
     accountStatus: 'ACTIVE',
     onboardedDate: '2021-08-19',
-    nextReviewDate: '2027-08-19',
+    nextReviewDate: getSeedRelativeDateIso(-12),
     declaredMonthlyTurnoverUsd: 15000,
     actualMonthlyTurnoverUsd: 185000,
     turnoverVarianceMultiplier: 12.33,
@@ -574,17 +581,17 @@ export const INITIAL_CUSTOMERS: CommercialCustomer[] = [
   },
   {
     id: 'CUST-0105',
-    accountNumber: 'BD22-BRAC-7712-4410-9901',
-    name: 'Karnaphuli Steel & Re-Rolling Mills Ltd',
+    accountNumber: 'SUR-0115-77124410',
+    name: 'Karnafuli Alloy & Foundry Ltd (Synthetic)',
     type: 'CORPORATE',
-    registrationNo: 'C-22910/2005 (Chittagong)',
-    maskedNidTin: '5510-****-****-9901 / TIN 110-***-441',
-    actualNidTin: '5510-8812-3310-9901 / TIN 110-221-441',
+    registrationNo: 'C-22910/2005 (Chattogram)',
+    maskedNidTin: '5510-****-9901 / TIN ***-**-4441',
+    actualNidTin: '5510-8812-3310-9901 / TIN 110-221-4441',
     riskRating: 'LOW',
     kycStatus: 'VERIFIED',
     accountStatus: 'WHITELISTED',
     onboardedDate: '2010-02-14',
-    nextReviewDate: '2028-02-14',
+    nextReviewDate: getSeedRelativeDateIso(245),
     declaredMonthlyTurnoverUsd: 5000000,
     actualMonthlyTurnoverUsd: 4850000,
     turnoverVarianceMultiplier: 0.97,
@@ -593,7 +600,7 @@ export const INITIAL_CUSTOMERS: CommercialCustomer[] = [
     linkedRfiCount: 0,
     uboHierarchy: [
       { name: 'Engr. M. A. Rashid', shareholdingPct: 70.0, pepStatus: false, jurisdiction: 'Bangladesh' },
-      { name: 'Karnaphuli Industrial Trust', shareholdingPct: 30.0, pepStatus: false, jurisdiction: 'Bangladesh' }
+      { name: 'Karnafuli Industrial Holdings', shareholdingPct: 30.0, pepStatus: false, jurisdiction: 'Bangladesh' }
     ]
   }
 ];
@@ -601,19 +608,19 @@ export const INITIAL_CUSTOMERS: CommercialCustomer[] = [
 export const INITIAL_SCREENING_RECORDS: WatchlistScreeningRecord[] = [
   {
     id: 'SCR-2026-001',
-    screenedName: 'Gulf Star Commodities FZE',
-    screenedAccount: 'AE-EBIL-1109-8421-4402',
+    screenedName: 'Coral Dunes Commodities FZE',
+    screenedAccount: 'AE-NBD-1109-84214402',
     screenedAt: getRelativeTimestamp(0, 15),
-    matchedEntity: 'Gulf Star Trading & Logistics LLC (SDN-19482)',
-    watchlistSource: 'OFAC SDN',
+    matchedEntity: 'Coral Dunes Trading & Logistics LLC (SDN-19482)',
+    watchlistSource: 'OFAC Sanctions',
     matchScore: 93.8,
-    matchAlgorithm: 'Jaro-Winkler + Token-Set + Phonetic Soundex',
+    matchAlgorithm: 'Name Similarity + Word Match + Sound Match',
     matchType: 'FUZZY_JARO_WINKLER',
     disposition: 'CONFIRMED_TRUE_HIT',
     tokenDiffs: {
-      screenedTokens: ['gulf', 'star', 'commodities'],
-      matchedTokens: ['gulf', 'star'],
-      commonTokens: ['gulf', 'star']
+      screenedTokens: ['coral', 'dunes', 'commodities'],
+      matchedTokens: ['coral', 'dunes'],
+      commonTokens: ['coral', 'dunes']
     },
     algorithmBreakdown: {
       jaroWinklerScore: 88.6,
@@ -629,25 +636,25 @@ export const INITIAL_SCREENING_RECORDS: WatchlistScreeningRecord[] = [
   },
   {
     id: 'SCR-2026-002',
-    screenedName: 'Kazi Farhan Ahmed',
-    screenedAccount: 'BD22-EBLB-9921-0044-7711',
+    screenedName: 'Tariqul Hasan Chowdhury',
+    screenedAccount: 'BDM-0104-99210044',
     screenedAt: getRelativeTimestamp(0, 35),
-    matchedEntity: 'Farhan Ahmed Kazi (PEP-BD-0441)',
-    watchlistSource: 'BFIU Domestic',
-    matchScore: 100.0,
-    matchAlgorithm: 'Word Permutation Invariant + Phonetic Soundex',
+    matchedEntity: 'Tariqul H. Chowdhury (PEP-BD-0441)',
+    watchlistSource: 'Domestic PEP List',
+    matchScore: 91.4,
+    matchAlgorithm: 'Name Order + Sound Match',
     matchType: 'WORD_REVERSAL_PERMUTATION',
-    disposition: 'CONFIRMED_TRUE_HIT',
+    disposition: 'ESCALATED_RFI',
     tokenDiffs: {
-      screenedTokens: ['kazi', 'farhan', 'ahmed'],
-      matchedTokens: ['farhan', 'ahmed', 'kazi'],
-      commonTokens: ['ahmed', 'farhan', 'kazi']
+      screenedTokens: ['tariqul', 'hasan', 'chowdhury'],
+      matchedTokens: ['chowdhury', 'tariqul', 'hasan'],
+      commonTokens: ['chowdhury', 'hasan', 'tariqul']
     },
     algorithmBreakdown: {
-      jaroWinklerScore: 71.6,
+      jaroWinklerScore: 76.2,
       tokenSetScore: 100.0,
       phoneticScore: 100.0,
-      corroborationAdjustment: 15.0
+      corroborationAdjustment: 10.0
     },
     corroborationDetails: {
       dobStatus: 'EXACT_MATCH',
@@ -657,26 +664,54 @@ export const INITIAL_SCREENING_RECORDS: WatchlistScreeningRecord[] = [
   },
   {
     id: 'SCR-2026-003',
-    screenedName: 'Helvetia Metallurgical Trading AG',
-    screenedAccount: 'CH-UBSW-4412-0091-8822',
+    screenedName: 'Alpine Brass & Alloy AG',
+    screenedAccount: 'CH-UBS-44120091',
     screenedAt: getRelativeTimestamp(0, 52),
-    matchedEntity: 'Helvetia Metals Corp (Dismissed)',
+    matchedEntity: 'Alpine Metals Corp (Cleared)',
     watchlistSource: 'EU Consolidated',
     matchScore: 88.1,
-    matchAlgorithm: 'Jaro-Winkler + Token-Set Ratio',
+    matchAlgorithm: 'Name Similarity + Word Match',
     matchType: 'FUZZY_JARO_WINKLER',
     disposition: 'DISMISSED_FALSE_POSITIVE',
     reviewedBy: 'Amina Rahman, CFE (Demo)',
     tokenDiffs: {
-      screenedTokens: ['helvetia', 'metallurgical'],
-      matchedTokens: ['helvetia', 'metals'],
-      commonTokens: ['helvetia']
+      screenedTokens: ['alpine', 'brass', 'alloy'],
+      matchedTokens: ['alpine', 'metals'],
+      commonTokens: ['alpine']
     },
     algorithmBreakdown: {
       jaroWinklerScore: 91.4,
       tokenSetScore: 91.4,
       phoneticScore: 50.0,
       corroborationAdjustment: 5.0
+    },
+    corroborationDetails: {
+      dobStatus: 'NOT_PROVIDED',
+      countryStatus: 'MATCH',
+      idStatus: 'NOT_PROVIDED'
+    }
+  },
+  {
+    id: 'SCR-2026-004',
+    screenedName: 'Kushiyara Cash Clearing Desk',
+    screenedAccount: 'KUS-0412-99012211',
+    screenedAt: getRelativeTimestamp(0, 10),
+    matchedEntity: 'Kushiyara Holdings Group (Adverse Media)',
+    watchlistSource: 'Regional Watchlist',
+    matchScore: 84.5,
+    matchAlgorithm: 'Name Similarity + Word Match',
+    matchType: 'FUZZY_JARO_WINKLER',
+    disposition: 'PENDING_REVIEW',
+    tokenDiffs: {
+      screenedTokens: ['kushiyara', 'cash', 'clearing'],
+      matchedTokens: ['kushiyara', 'holdings'],
+      commonTokens: ['kushiyara']
+    },
+    algorithmBreakdown: {
+      jaroWinklerScore: 82.0,
+      tokenSetScore: 85.0,
+      phoneticScore: 80.0,
+      corroborationAdjustment: 0.0
     },
     corroborationDetails: {
       dobStatus: 'NOT_PROVIDED',
@@ -690,37 +725,37 @@ export const INITIAL_CTR_RECORDS: CashThresholdReport[] = [
   {
     id: 'CTR-2026-9901',
     timestamp: getRelativeTimestamp(1, 10),
-    accountNumber: 'BD22-IBBL-4412-9901-2211',
-    entityName: 'Al-Madina Trading Syndicate',
-    branch: 'Chawkbazar Commercial Branch, Dhaka',
+    accountNumber: 'KUS-0412-99012211',
+    entityName: 'Kushiyara Cash Clearing Desk (Synthetic)',
+    branch: 'Chawkbazar Branch, Dhaka',
     amountNative: 1450000.00,
     amountUsd: 12083.33,
     currency: 'BDT',
     rail: 'CASH_OVER_THE_COUNTER',
     isStructuringSuspect: false,
-    thresholdPercentage: 145.0, // Crosses ৳1,000,000 threshold
+    thresholdPercentage: 145.0,
     status: 'BATCHED_FOR_XML'
   },
   {
     id: 'CTR-2026-9902',
     timestamp: getRelativeTimestamp(1, 45),
-    accountNumber: 'BD22-SCBL-9912-3341-7719',
-    entityName: 'Delta River Logistics & Freight Agency',
-    branch: 'Agrabad Corporate Branch, Chittagong',
+    accountNumber: 'MTC-0208-99123341',
+    entityName: 'Surma River Logistics & Freight (Synthetic)',
+    branch: 'Agrabad Branch, Chattogram',
     amountNative: 954000.00,
     amountUsd: 7950.00,
     currency: 'BDT',
     rail: 'MFS_AGENT_AGGREGATE',
     isStructuringSuspect: true,
-    thresholdPercentage: 95.4, // Near-CTR Structuring Flag
+    thresholdPercentage: 95.4,
     status: 'PENDING_SUBMISSION'
   },
   {
     id: 'CTR-2026-9903',
     timestamp: getRelativeTimestamp(2, 20),
-    accountNumber: 'BD22-EBLB-1192-8812-4412',
-    entityName: 'Chittagong Maritime Supply Agency',
-    branch: 'Khatunganj Commodity Branch',
+    accountNumber: 'BDM-0104-11928812',
+    entityName: 'Chattogram Oceanic Cargo Ltd (Synthetic)',
+    branch: 'Khatunganj Branch, Chattogram',
     amountNative: 2800000.00,
     amountUsd: 23333.33,
     currency: 'BDT',

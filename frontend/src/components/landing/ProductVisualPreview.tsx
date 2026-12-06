@@ -7,10 +7,10 @@ import { ArrowRight, ExternalLink, ShieldAlert, CheckCircle2, AlertTriangle } fr
 const SAMPLE_QUEUE = [
   {
     id: 'ALT-994821',
-    entity: 'Meghna Industrial & Agro Ltd',
+    entity: 'Padma Loom & Agro Export Ltd',
     rail: 'SWIFT MT700',
-    amountUsd: '$945,000.00',
-    amountBdt: '৳11,34,00,000',
+    amountUsd: '$182,000.00',
+    amountBdt: '৳2,18,40,000',
     setLabel: 'Urgent Hold',
     tier: 'Tier 1 Hold',
     tierStyle: 'text-rose-400 bg-rose-500/10 border-rose-500/30',
@@ -19,7 +19,7 @@ const SAMPLE_QUEUE = [
   },
   {
     id: 'ALT-884012',
-    entity: 'Tanvir MFS Merchant Hub',
+    entity: 'Surma River MFS Agent Desk',
     rail: 'bKash / Nagad Agent',
     amountUsd: '$7,950.00',
     amountBdt: '৳9,54,000',
@@ -31,7 +31,7 @@ const SAMPLE_QUEUE = [
   },
   {
     id: 'ALT-771204',
-    entity: 'Apex Footwear Corporate Payroll',
+    entity: 'Karnafuli Alloy Corporate Payroll',
     rail: 'ISO 20022 RTGS',
     amountUsd: '$218,400.00',
     amountBdt: '৳2,62,08,000',
@@ -45,26 +45,26 @@ const SAMPLE_QUEUE = [
 
 export const ProductVisualPreview: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'TRIAGE' | 'GRAPH'>('TRIAGE');
-  const [selectedNode, setSelectedNode] = useState<'MEGHNA' | 'CUSTOMS' | 'GULFSTAR'>('MEGHNA');
+  const [selectedNode, setSelectedNode] = useState<'APPLICANT' | 'CUSTOMS' | 'BENEFICIARY'>('APPLICANT');
 
   const nodeDetails = {
-    MEGHNA: {
-      title: 'Meghna Industrial & Agro Ltd (Applicant)',
-      bic: 'EBLBBDDH — Eastern Bank PLC',
+    APPLICANT: {
+      title: 'Padma Loom & Agro Export Ltd (Synthetic Applicant)',
+      bic: 'BDMKBDDH — Bengal Delta Merchants Bank (Demo)',
       metric: 'Pass-Through 99.2% · Risk 94%',
       summary: '94% of trade funds sent offshore within 15 minutes across 3 intermediaries.'
     },
     CUSTOMS: {
       title: 'Chattogram Customs Record #C-1882910',
-      bic: 'HS 5205.12.00 · Combed Cotton Yarn',
-      metric: 'Price Overcharge +333.7% ($9.45 vs $2.18/kg)',
-      summary: 'Declared invoice exceeds normal 90-day port customs price by $727,000 USD.'
+      bic: 'HS 5201.00 · Cotton, not carded or combed',
+      metric: 'Price Overcharge +333.3% ($9.10 vs $2.10/kg)',
+      summary: 'Declared invoice ($182,000.00) exceeds 90-day UN Comtrade baseline ($42,000.00) by $140,000.00.'
     },
-    GULFSTAR: {
-      title: 'Gulf Star Commodities FZE (Beneficiary)',
-      bic: 'EBILAEAD — JAFZA Free Zone, Dubai',
+    BENEFICIARY: {
+      title: 'Coral Dunes Commodities FZE (Beneficiary)',
+      bic: 'EBILAEAD — Jebel Ali Free Zone (AEJEA)',
       metric: 'Link Strength 91% · 2-Hop Destination',
-      summary: 'AIS vessel telemetry shows port diversion to Jebel Ali without Port Klang discharge.'
+      summary: 'AIS vessel telemetry shows corridor mismatch from Jebel Ali (AEJEA) to Chattogram Port (BDCGP).'
     }
   }[selectedNode];
 
@@ -178,29 +178,29 @@ export const ProductVisualPreview: React.FC = () => {
 
               {/* Edge Labels */}
               <text x="345" y="122" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily="monospace">
-                MT700 Wire · $945,000 USD
+                MT700 Wire · $182,000.00 USD
               </text>
               <text x="235" y="60" textAnchor="middle" fill="#fcd34d" fontSize="9" fontFamily="monospace">
                 BoE #C-1882910
               </text>
 
-              {/* Node 1: Meghna */}
-              <g onClick={() => setSelectedNode('MEGHNA')} className="cursor-pointer">
+              {/* Node 1: Applicant */}
+              <g onClick={() => setSelectedNode('APPLICANT')} className="cursor-pointer">
                 <rect
                   x="20"
                   y="62"
                   width="165"
                   height="56"
                   rx="8"
-                  fill={selectedNode === 'MEGHNA' ? '#192231' : '#0D121A'}
-                  stroke={selectedNode === 'MEGHNA' ? '#f43f5e' : '#263244'}
+                  fill={selectedNode === 'APPLICANT' ? '#192231' : '#0D121A'}
+                  stroke={selectedNode === 'APPLICANT' ? '#f43f5e' : '#263244'}
                   strokeWidth="1.5"
                 />
                 <text x="32" y="84" fill="#f8fafc" fontSize="11" fontWeight="bold" fontFamily="sans-serif">
-                  Meghna Industrial (BD)
+                  Padma Loom Export (BD)
                 </text>
                 <text x="32" y="102" fill="#94a3b8" fontSize="9.5" fontFamily="monospace">
-                  EBLBBDDH · 94% Risk
+                  BDMKBDDH · 94% Risk
                 </text>
               </g>
 
@@ -220,27 +220,27 @@ export const ProductVisualPreview: React.FC = () => {
                   ASYCUDA Customs
                 </text>
                 <text x="307" y="61" fill="#fbbf24" fontSize="9.5" fontFamily="monospace">
-                  +333.7% Overpriced
+                  +333.3% Overpriced
                 </text>
               </g>
 
-              {/* Node 3: Gulf Star */}
-              <g onClick={() => setSelectedNode('GULFSTAR')} className="cursor-pointer">
+              {/* Node 3: Beneficiary */}
+              <g onClick={() => setSelectedNode('BENEFICIARY')} className="cursor-pointer">
                 <rect
                   x="520"
                   y="62"
                   width="145"
                   height="56"
                   rx="8"
-                  fill={selectedNode === 'GULFSTAR' ? '#192231' : '#0D121A'}
-                  stroke={selectedNode === 'GULFSTAR' ? '#f43f5e' : '#263244'}
+                  fill={selectedNode === 'BENEFICIARY' ? '#192231' : '#0D121A'}
+                  stroke={selectedNode === 'BENEFICIARY' ? '#f43f5e' : '#263244'}
                   strokeWidth="1.5"
                 />
                 <text x="532" y="84" fill="#f8fafc" fontSize="11" fontWeight="bold" fontFamily="sans-serif">
-                  Gulf Star FZE (AE)
+                  Coral Dunes FZE (AE)
                 </text>
                 <text x="532" y="102" fill="#94a3b8" fontSize="9.5" fontFamily="monospace">
-                  EBILAEAD · JAFZA
+                  EBILAEAD · Jebel Ali
                 </text>
               </g>
             </svg>

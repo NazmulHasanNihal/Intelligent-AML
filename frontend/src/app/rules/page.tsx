@@ -24,6 +24,8 @@ export default function RuleStudioPage() {
     alerts,
     whitelistedEntities,
     whitelistEntity,
+    ctrThresholdBdt,
+    setCtrThresholdBdt,
     setFourEyesModalOpen,
     logAuditAction,
     addToast,
@@ -110,15 +112,15 @@ export default function RuleStudioPage() {
 
       <BentoGrid>
         <KpiTile
-          title="Current Alerts"
+          title="Current Daily Alerts"
           value={replayStats.baseCount.toLocaleString()}
-          helper="Active rules baseline"
+          helper={`~${(replayStats.baseCount * 30).toLocaleString()} / 30d run-rate`}
           tone="neutral"
         />
         <KpiTile
-          title="Simulated Alerts"
+          title="Simulated Daily Alerts"
           value={replayStats.challengerTriggered.toLocaleString()}
-          helper="Estimated under new limits"
+          helper={`~${(replayStats.challengerTriggered * 30).toLocaleString()} / 30d run-rate`}
           tone="accent"
         />
         <KpiTile
@@ -174,7 +176,7 @@ export default function RuleStudioPage() {
           </div>
 
           <div className="rounded-xl bg-panel border border-line p-4 space-y-4">
-            <h2 className="text-sm font-semibold text-fg">Active Checks</h2>
+            <h2 className="text-sm font-semibold text-fg">Active Checks &amp; Cash Limit</h2>
             <Switch
               checked={ruleTbmlEnabled}
               onCheckedChange={setRuleTbmlEnabled}
@@ -185,8 +187,17 @@ export default function RuleStudioPage() {
               onCheckedChange={setRuleMfsEnabled}
               label="Flag Split Cash & Mobile Transfers"
             />
+            <Slider
+              label="Cash Reporting Limit (BDT Lakh)"
+              value={Math.round(ctrThresholdBdt / 100000)}
+              onChange={(lakh) => setCtrThresholdBdt(lakh * 100000)}
+              min={5}
+              max={25}
+              step={1}
+              unit="L"
+            />
             <p className="text-xs text-muted pt-2 border-t border-line">
-              All changes run in test mode first and require two-person approval before going live.
+              Active limit: ৳{new Intl.NumberFormat('en-IN').format(ctrThresholdBdt)} BDT. All rule updates run in test mode and require dual approval before going live.
             </p>
           </div>
         </TabsContent>

@@ -136,10 +136,10 @@ export function ResizableWorkspace({
           type="button"
           onClick={resetSplit}
           className="inline-flex items-center gap-1.5 text-xs font-mono text-muted hover:text-fg px-2 py-1 rounded-md hover:bg-surface transition-colors cursor-pointer"
-          title="Reset workspace split to 50/50"
+          title="Restore equal left/right workspace panel width"
         >
           <RotateCcw className="w-3 h-3" strokeWidth={1.5} />
-          <span>Reset 50/50</span>
+          <span>Reset Layout</span>
         </button>
       </div>
 
@@ -155,7 +155,7 @@ export function ResizableWorkspace({
         </Panel>
 
         <Separator
-          aria-label="Resize workspace panels (double-click to reset 50/50)"
+          aria-label="Resize workspace panels (double-click to reset layout)"
           onDoubleClick={resetSplit}
           className={cn(
             'group relative flex w-2.5 items-center justify-center bg-surface border-x border-line',

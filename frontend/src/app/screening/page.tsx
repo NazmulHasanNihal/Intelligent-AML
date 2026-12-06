@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAppStore } from '@/store/aml-store';
+import { formatEnumLabel } from '@/lib/compliance/labels';
 import {
   Badge,
   Button,
@@ -36,11 +37,26 @@ export default function SanctionsScreeningPage() {
     logAuditAction,
   } = useAppStore();
 
-  const [filter, setFilter] = useState<'ALL' | 'PENDING_REVIEW' | 'CONFIRMED_TRUE_HIT' | 'DISMISSED_FALSE_POSITIVE'>('ALL');
+  const [filter, setFilter] = useState<
+    'ALL' | 'PENDING_REVIEW' | 'ESCALATED_RFI' | 'CONFIRMED_TRUE_HIT' | 'DISMISSED_FALSE_POSITIVE'
+  >('ALL');
   const [selectedId, setSelectedId] = useState<string>(screeningRecords[0]?.id || '');
   const [adHocName, setAdHocName] = useState('');
   const [adHocCountry, setAdHocCountry] = useState('United Arab Emirates');
   const [isSearching, setIsSearching] = useState(false);
+
+  const counts = useMemo(
+    () => ({
+      ALL: screeningRecords.length,
+      PENDING_REVIEW: screeningRecords.filter((r) => r.disposition === 'PENDING_REVIEW').length,
+      ESCALATED_RFI: screeningRecords.filter((r) => r.disposition === 'ESCALATED_RFI').length,
+      CONFIRMED_TRUE_HIT: screeningRecords.filter((r) => r.disposition === 'CONFIRMED_TRUE_HIT').length,
+      DISMISSED_FALSE_POSITIVE: screeningRecords.filter(
+        (r) => r.disposition === 'DISMISSED_FALSE_POSITIVE'
+      ).length,
+    }),
+    [screeningRecords]
+  );
 
   const filtered = useMemo(() => {
     if (filter === 'ALL') return screeningRecords;
@@ -93,7 +109,7 @@ export default function SanctionsScreeningPage() {
           <div className="sm:col-span-2">
             <Input
               aria-label="Entity or person name"
-              placeholder="Screen entity or PEP name (e.g. Gulf Star Commodities)..."
+              placeholder="Screen entity or PEP name (e.g. Coral Dunes Commodities)..."
               value={adHocName}
               onChange={(e) => setAdHocName(e.target.value)}
             />
@@ -122,10 +138,11 @@ export default function SanctionsScreeningPage() {
         value={filter}
         onChange={setFilter}
         options={[
-          { value: 'ALL', label: 'All' },
-          { value: 'PENDING_REVIEW', label: 'Pending' },
-          { value: 'CONFIRMED_TRUE_HIT', label: 'True Hit' },
-          { value: 'DISMISSED_FALSE_POSITIVE', label: 'Cleared' },
+          { value: 'ALL', label: `All (${counts.ALL})` },
+          { value: 'PENDING_REVIEW', label: `Pending (${counts.PENDING_REVIEW})` },
+          { value: 'ESCALATED_RFI', label: `Escalated (${counts.ESCALATED_RFI})` },
+          { value: 'CONFIRMED_TRUE_HIT', label: `True Hit (${counts.CONFIRMED_TRUE_HIT})` },
+          { value: 'DISMISSED_FALSE_POSITIVE', label: `Cleared (${counts.DISMISSED_FALSE_POSITIVE})` },
         ]}
       />
 
@@ -164,7 +181,7 @@ export default function SanctionsScreeningPage() {
                 </div>
                 <div className="text-xs text-muted mt-1 flex items-center justify-between gap-2">
                   <span className="truncate">{rec.watchlistSource}</span>
-                  <span className="font-mono text-xs">{rec.disposition.replace(/_/g, ' ')}</span>
+                  <span className="text-xs">{formatEnumLabel(rec.disposition)}</span>
                 </div>
               </button>
             );

@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAppStore } from '@/store/aml-store';
+import { formatEnumLabel, getOpenAlertsCount } from '@/lib/compliance/labels';
+import { formatCurrencyAmount } from '@/lib/i18n/formatters';
 import type { CommercialAlert } from '@/lib/data/commercialSeed';
 import { useTriageQueryState } from '@/hooks/use-aml-url-sync';
 import {
@@ -38,6 +40,7 @@ export default function AlertTriagePage() {
   const router = useRouter();
   const {
     alerts,
+    currentBanker,
     densityMode,
     setDensityMode,
     escalateToCase,
@@ -45,6 +48,7 @@ export default function AlertTriagePage() {
     setFourEyesModalOpen,
     setShortcutsOpen,
   } = useAppStore();
+  const isReadOnlyAuditor = currentBanker.role === 'AUDITOR' || currentBanker.role === 'MODEL_AUDITOR';
 
   const [queryState, setQueryState] = useTriageQueryState();
   const savedView: 'ALL' | 'T1_URGENT' | 'T2_CAL' | 'TBML' =
@@ -193,10 +197,10 @@ export default function AlertTriagePage() {
         cell: ({ row }) => (
           <div className="font-mono tabular-aml">
             <span className="font-semibold text-fg block">
-              ${row.original.amount.toLocaleString()}
+              {formatCurrencyAmount(row.original.amount * 120, 'USD', 'en')}
             </span>
             <span className="text-xs text-muted">
-              ৳{row.original.amountBdt.toLocaleString()}
+              {formatCurrencyAmount(row.original.amountBdt, 'BDT', 'en')}
             </span>
           </div>
         ),
@@ -231,7 +235,7 @@ export default function AlertTriagePage() {
         header: 'Status',
         cell: ({ row }) => (
           <Badge variant={row.original.status === 'QUARANTINED' ? 'critical' : 'info'}>
-            {row.original.status.replace(/_/g, ' ')}
+            {formatEnumLabel(row.original.status)}
           </Badge>
         ),
       },
@@ -304,10 +308,10 @@ export default function AlertTriagePage() {
         <div className="rounded-lg bg-surface border border-line p-3">
           <span className="text-muted block">Amount</span>
           <span className="font-mono text-lg font-semibold text-fg">
-            ${selectedAlert.amount.toLocaleString()}
+            {formatCurrencyAmount(selectedAlert.amount * 120, 'USD', 'en')}
           </span>
           <span className="font-mono text-xs text-muted block">
-            ৳{selectedAlert.amountBdt.toLocaleString()}
+            {formatCurrencyAmount(selectedAlert.amountBdt, 'BDT', 'en')}
           </span>
         </div>
       </div>
@@ -315,6 +319,20 @@ export default function AlertTriagePage() {
       <div className="rounded-lg bg-surface border border-line p-3 space-y-1">
         <span className="font-semibold text-fg block">Why This Was Flagged</span>
         <p className="text-muted leading-relaxed">{selectedAlert.whyFlagged}</p>
+        <div className="grid grid-cols-2 gap-2 pt-2 mt-1 border-t border-line font-mono tabular-aml">
+          <div>
+            <span className="text-muted block font-sans">Transfer Burst Speed</span>
+            <span className="text-tier-2 font-semibold">
+              {selectedAlert.velocityBurstScore.toFixed(1)} transfers / hr
+            </span>
+          </div>
+          <div>
+            <span className="text-muted block font-sans">Pass-Through Flow</span>
+            <span className="text-accent font-semibold">
+              {Math.round(selectedAlert.flowConservationRatio * 100)}% passed onward
+            </span>
+          </div>
+        </div>
       </div>
 
       <div className="rounded-lg bg-surface border border-line p-3 space-y-2">
@@ -387,6 +405,8 @@ export default function AlertTriagePage() {
           variant="primary"
           size="sm"
           icon={FolderPlus}
+          disabled={isReadOnlyAuditor}
+          title={isReadOnlyAuditor ? 'Read-only auditor role cannot escalate cases' : undefined}
           onClick={() => {
             const c = escalateToCase(selectedAlert.id);
             router.push(`/cases/${c.id}`);
@@ -398,6 +418,8 @@ export default function AlertTriagePage() {
           variant="danger"
           size="sm"
           icon={Lock}
+          disabled={isReadOnlyAuditor}
+          title={isReadOnlyAuditor ? 'Read-only auditor role cannot freeze accounts' : undefined}
           onClick={() =>
             setFourEyesModalOpen(true, {
               actionType: 'ACCOUNT_FREEZE',
@@ -417,7 +439,11 @@ export default function AlertTriagePage() {
       <PageHeader
         title="Alert Queue"
         subtitle="Filter, inspect, and act on flagged transfers."
-        badge={<Badge variant="accent" dot>{visibleAlerts.length.toLocaleString()} Active</Badge>}
+        badge={
+          <Badge variant="accent" dot>
+            {getOpenAlertsCount(alerts).toLocaleString()} Active
+          </Badge>
+        }
         actions={
           <SegmentedControl
             ariaLabel="Saved triage views"

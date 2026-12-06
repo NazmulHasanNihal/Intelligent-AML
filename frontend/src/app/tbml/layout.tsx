@@ -1,8 +1,14 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Trade-Based Money Laundering (TBML) Radar',
-  description: 'Trade corridor price divergence analytics, dual-use goods detection, and BFIU TBML Guidelines compliance.',
+  title: 'Trade Finance Checks & Price Divergence',
+  description: 'UN Comtrade unit-price checks, customs bill verification, and maritime route screening.',
+  alternates: { canonical: '/tbml' },
+  openGraph: {
+    title: 'Trade Finance Checks & Price Divergence | Intelligent-AML',
+    description: 'UN Comtrade unit-price checks, customs bill verification, and maritime route screening.',
+    url: 'https://intelligent-aml.vercel.app/tbml',
+  },
   robots: {
     index: false,
     follow: false,

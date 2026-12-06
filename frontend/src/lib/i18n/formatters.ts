@@ -34,19 +34,21 @@ export function formatCurrencyAmount(
   const rate = REGULATORY_CONFIG?.fxRatePolicy?.usdToBdt || 120.00; // 120.00 BDT/USD
 
   if (currency === 'BDT') {
-    const formattedNum = Math.round(amountBdt).toLocaleString('en-IN');
+    const formattedNum = new Intl.NumberFormat('en-IN', {
+      maximumFractionDigits: 0,
+    }).format(Math.round(amountBdt));
     if (language === 'bn') {
       return `৳${toBengaliDigits(formattedNum)}`;
     }
     return `৳${formattedNum}`;
   }
 
-  // Convert to USD
+  // Convert to USD (strictly 2 decimals)
   const amountUsd = amountBdt / rate;
-  const formattedUsd = amountUsd.toLocaleString('en-US', {
+  const formattedUsd = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  });
+  }).format(amountUsd);
 
   if (language === 'bn') {
     return `$${toBengaliDigits(formattedUsd)}`;

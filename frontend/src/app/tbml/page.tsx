@@ -15,30 +15,33 @@ import {
   type IngestedEvidenceFile,
 } from '@/components/ui';
 
+// Source benchmark: UN Comtrade HS 5201.00 ("Cotton, not carded or combed") average unit value ~$2.10/kg.
 const TBML_PACKETS = [
   {
     id: 'LC-CTG-2026-9921',
-    applicant: 'Meghna Industrial & Agro Processing Ltd',
-    beneficiary: 'Gulf Star Commodities FZE (JAFZA Dubai)',
-    goods: 'Raw Combed Cotton (HS 5201.00)',
-    declaredUnitUsd: 42.5,
-    asycudaBenchmarkUsd: 9.8,
-    quantityKg: 1141,
-    billOfEntry: 'ASYCUDA #C-1882910 (Chattogram Port)',
-    billOfLading: 'BL-BDCGP-AEJEA-994821 (MV Banglar Joy)',
-    ports: 'Chattogram (BDCGP) -> Jebel Ali (AEJEA)',
+    applicant: 'Padma Loom & Agro Export Ltd (Synthetic)',
+    beneficiary: 'Coral Dunes Commodities FZE (JAFZA Dubai)',
+    goods: 'Cotton, not carded or combed (HS 5201.00)',
+    declaredUnitUsd: 9.1,
+    asycudaBenchmarkUsd: 2.1,
+    quantityKg: 20000,
+    billOfEntry: 'Bill of Entry #C-1882910 (Chattogram Port)',
+    billOfLading: 'BL-AEJEA-BDCGP-9921 (MV Surma Horizon)',
+    ports: 'Jebel Ali, Dubai (AEJEA) -> Chattogram (BDCGP)',
+    corridorRisk: 'High Risk (Free-Zone Import)',
   },
   {
     id: 'LC-DHK-2026-4410',
-    applicant: 'Padma Textile Mills PLC',
-    beneficiary: 'Sino-Apex Fiber Trading (HK)',
+    applicant: 'Sonargaon Knit & Spinning Ltd (Synthetic)',
+    beneficiary: 'Meridian Textile Freight Pte Ltd (Singapore)',
     goods: 'Polyester DTY Yarn (HS 5402.33)',
     declaredUnitUsd: 4.9,
     asycudaBenchmarkUsd: 1.65,
-    quantityKg: 25000,
-    billOfEntry: 'ASYCUDA #C-1904112 (Benapole Customs)',
-    billOfLading: 'BL-HKG-BDCGP-4410 (MV Oriental Express)',
-    ports: 'Hong Kong (HKHKG) -> Chattogram (BDCGP)',
+    quantityKg: 20000,
+    billOfEntry: 'Bill of Entry #C-1904112 (Chattogram Customs)',
+    billOfLading: 'BL-SGSIN-BDCGP-4410 (MV Karnaphuli Trader)',
+    ports: 'Singapore (SGSIN) -> Chattogram (BDCGP)',
+    corridorRisk: 'Elevated Risk',
   },
 ];
 
@@ -80,8 +83,8 @@ export default function TradeFinanceTbmlPage() {
             setPinned(false);
           }}
           options={[
-            { value: '0', label: 'LC-9921 (Cotton +333.7%)' },
-            { value: '1', label: 'LC-4410 (Yarn +197%)' },
+            { value: '0', label: 'LC-9921 (Cotton +333.3%)' },
+            { value: '1', label: 'LC-4410 (Brass +197%)' },
           ]}
         />
       </div>
@@ -116,6 +119,7 @@ export default function TradeFinanceTbmlPage() {
         <div className="rounded-xl bg-surface border border-line p-3.5 space-y-1">
           <Badge variant="neutral">Bill of Lading</Badge>
           <div className="font-mono font-semibold text-fg pt-1">{packet.ports}</div>
+          <div className="text-xs font-medium text-tier-1">Corridor: {packet.corridorRisk}</div>
           <div className="text-muted">{packet.billOfLading}</div>
         </div>
       </div>

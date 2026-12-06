@@ -70,33 +70,33 @@ interface SampleRow {
 const SAMPLE_ROWS: SampleRow[] = [
   {
     id: 'ALT-994821',
-    entity: 'Meghna Industrial & Agro Ltd',
+    entity: 'Padma Loom & Agro Export Ltd',
     tier: 'tier-1',
     rail: 'SWIFT MT700',
     typology: 'TBML Over-Invoicing',
     amountBdt: 5820000,
     slaMinutes: 38,
-    status: 'PENDING_TRIAGE',
+    status: 'Pending Review',
   },
   {
     id: 'ALT-994824',
-    entity: 'Padma Retail Cash Aggregator',
+    entity: 'Surma River Cash Aggregator',
     tier: 'tier-2',
     rail: 'bKash / MFS',
     typology: 'CTR Structuring',
     amountBdt: 954000,
     slaMinutes: 112,
-    status: 'UNDER_REVIEW',
+    status: 'Under Investigation',
   },
   {
     id: 'ALT-994829',
-    entity: 'Bengal Knitwear Export Co',
+    entity: 'Turag Knitwear Export Co',
     tier: 'tier-3',
     rail: 'BEFTN / RTGS',
     typology: 'Verified Payroll',
     amountBdt: 1450000,
     slaMinutes: 480,
-    status: 'AUTO_CLEARED',
+    status: 'Auto-Cleared',
   },
 ];
 
@@ -312,7 +312,7 @@ export default function StyleguidePage() {
         <BentoGrid className="lg:grid-cols-3">
           <BentoTile className="space-y-3">
             <span className="text-xs font-mono text-muted uppercase">Controls & Inputs</span>
-            <Input label="Entity Account" placeholder="BD22-EBLB-4829-1092-8823" />
+            <Input label="Entity Account" placeholder="BDM-0104-48291092" />
             <Select
               ariaLabel="Jurisdiction Selector"
               value={selectVal}
@@ -357,7 +357,7 @@ export default function StyleguidePage() {
                 <TabsTrigger value="audit">Audit</TabsTrigger>
               </TabsList>
               <TabsContent value="drivers" className="text-xs text-muted">
-                ASYCUDA cotton unit-price divergence: +333.7% above 90-day HS-5201 baseline.
+                ASYCUDA cotton unit-price divergence: +333.3% above 90-day HS-5201 baseline.
               </TabsContent>
               <TabsContent value="kyc" className="text-xs text-muted">
                 RJSC Dhaka #C-94821/2014 | EDD Active Hold.

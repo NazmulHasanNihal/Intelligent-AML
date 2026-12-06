@@ -179,12 +179,43 @@ test.describe('Phase 4.2 End-to-End Compliance Workflows & Link Crawl', () => {
       '/terms',
       '/cookies',
       '/robots.txt',
+      '/sitemap.xml',
       '/manifest.webmanifest',
     ];
 
     for (const r of routes) {
       const res = await request.get(r);
       expect(res.status(), `Expected HTTP 200 for ${r}, got ${res.status()}`).toBe(200);
+    }
+  });
+
+  test('8. Brand consistency, zero raw enums, latency peak >= P99, screening tab sum & 404 page', async ({
+    page,
+  }) => {
+    // 1) Custom 404 page renders clean single h1 and return links
+    const res404 = await page.goto('/non-existent-aml-page-check');
+    expect(res404?.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+
+    // 2) Overview vs Alert Queue count parity & Peak >= P99
+    await page.goto('/app');
+    await expect(page.getByText(/View All \(2,028\)/)).toBeVisible();
+    await expect(page.getByText(/Peak: 0\.94 ms \(Simulated\)/)).toBeVisible();
+
+    await page.goto('/governance');
+    await expect(page.getByText(/0\.85 ms/)).toBeVisible();
+
+    // 3) Screening tab counts sum strictly to All
+    await page.goto('/screening');
+    await expect(page.getByRole('radio', { name: /All \(/i })).toBeVisible();
+    await expect(page.getByRole('radio', { name: /Escalated \(/i })).toBeVisible();
+
+    // 4) Zero raw UPPER_SNAKE_CASE enum tokens across key console screens
+    const rawEnumPattern = /\b(PENDING_TRIAGE|UNDER_INVESTIGATION|CONFIRMED_TRUE_HIT|ESCALATED_RFI|DISMISSED_FALSE_POSITIVE|PENDING_REVIEW|ACTIVE_REVIEW|INVESTIGATION_OPEN|PENDING_FOUR_EYES)\b/;
+    for (const r of ['/triage', '/customers', '/screening', '/cases']) {
+      await page.goto(r);
+      const bodyText = await page.locator('main').innerText();
+      expect(bodyText, `Raw enum token found on ${r}`).not.toMatch(rawEnumPattern);
     }
   });
 });

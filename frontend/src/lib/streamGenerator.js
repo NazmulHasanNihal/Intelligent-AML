@@ -13,40 +13,40 @@ import { scoreTransactionWithCSTGB } from './scoringEngine';
 
 // Counterparty templates for generating realistic multi-rail transactions
 const LICIT_ENTITIES = [
-  { name: 'Beximco Pharmaceuticals Ltd', account: 'BD04-BRAC-0192-8821-4401', rail: 'SWIFT MT103', bic: 'BRAKBDDH', currency: 'USD' },
-  { name: 'Square Fashion & Apparels Ltd', account: 'BD18-CIBL-3312-8804-1290', rail: 'SWIFT MT700 (LC)', bic: 'CIBLBDDH', currency: 'USD' },
-  { name: 'Bashundhara Paper & Steel Mills', account: 'BD91-DBBL-0091-8841-2091', rail: 'RTGS (BD Bank)', bic: 'DBBLBDDH', currency: 'BDT' },
-  { name: 'Walton Hi-Tech Industries PLC', account: 'BD08-SONA-9901-7721-5540', rail: 'BEFTN', bic: 'BSONBDDH', currency: 'BDT' },
-  { name: 'PRAN Agro Business Ltd', account: 'BD33-IBBL-5512-9901-3321', rail: 'RTGS (BD Bank)', bic: 'IBBLBDDH', currency: 'USD' },
-  { name: 'BSRM Steels Limited', account: 'BD20-BSRM-7712-4491-0021', rail: 'RTGS (BD Bank)', bic: 'EBLBBDDH', currency: 'BDT' },
-  { name: 'Apex Footwear Limited', account: 'BD15-APEX-9912-3301-8842', rail: 'SWIFT MT700 (LC)', bic: 'BRAKBDDH', currency: 'USD' },
-  { name: 'Ha-Meem Denim & Garments Ltd', account: 'BD09-HAME-4410-9921-5531', rail: 'SWIFT MT103', bic: 'SCBLBDDX', currency: 'USD' },
-  { name: 'Grameenphone Ltd (Corporate Treasury)', account: 'BD12-HSBC-2201-9940-1120', rail: 'RTGS (BD Bank)', bic: 'HSBCBDDH', currency: 'BDT' },
-  { name: 'Robi Axiata PLC Clearing Hub', account: 'BD11-ROBI-6612-4410-9912', rail: 'BEFTN', bic: 'CIBLBDDH', currency: 'BDT' },
-  { name: 'Confidence Cement PLC', account: 'BD07-CONF-8821-3301-4419', rail: 'RTGS (BD Bank)', bic: 'DBBLBDDH', currency: 'BDT' },
-  { name: 'Customs House Chattogram (NBR Tariff)', account: 'BD00-NBR-CUSTOMS-CTG-01', rail: 'NBR e-Challan', bic: 'BSONBDDH', currency: 'BDT' },
-  { name: 'Chittagong Port Authority Revenue Desk', account: 'BD00-CPA-PORT-AUTH-02', rail: 'RTGS (BD Bank)', bic: 'BSONBDDH', currency: 'BDT' },
-  { name: 'Dhaka Electric Supply Company (DESCO)', account: 'BD03-DESCO-5512-0091-7741', rail: 'BEFTN', bic: 'BRAKBDDH', currency: 'BDT' },
-  { name: 'Titas Gas T&D Co. Ltd', account: 'BD02-TITAS-1102-9941-8823', rail: 'RTGS (BD Bank)', bic: 'BSONBDDH', currency: 'BDT' },
-  { name: 'Shwapno Supermarket Ltd (Gulshan POS)', account: 'BD22-EBLB-8831-2901-4412', rail: 'NPSB Interbank', bic: 'EBLBBDDH', currency: 'BDT' },
-  { name: 'Aarong Flagship Outlet (Dhanmondi POS)', account: 'BD18-CIBL-9921-4410-1129', rail: 'NPSB Interbank', bic: 'CIBLBDDH', currency: 'BDT' },
-  { name: 'Daraz Online Shopping Marketplace POS', account: 'BD04-BRAC-9921-3310-5541', rail: 'bKash MFS', bic: 'BRAKBDDH', currency: 'BDT' },
-  { name: 'Nagad Commercial Cash Desk (Motijheel)', account: 'MFS-NAGAD-0182-9910', rail: 'Nagad MFS', bic: 'NAGADBDD', currency: 'BDT' },
-  { name: 'Standard Chartered BD Corporate Desk', account: 'BD01-SCBL-4412-8819-3301', rail: 'SWIFT MT103', bic: 'SCBLBDDX', currency: 'USD' },
-  { name: 'DBS Bank Trade Services Desk (Singapore)', account: 'SG-DBS-8819-3301-4491', rail: 'SWIFT MT103', bic: 'DBSSSGSG', currency: 'USD' },
-  { name: 'Deutsche Bank Global Trade Frankfurt', account: 'DE-DB-9901-7721-5540', rail: 'SEPA Instant', bic: 'DEUTDEFF', currency: 'EUR' },
-  { name: 'Barclays London Commercial Clearing Hub', account: 'GB-BARC-1109-8421-4402', rail: 'CHAPS', bic: 'BARCGB22', currency: 'GBP' },
-  { name: 'JPMorgan Chase Bank N.A. New York', account: 'US-JPMC-4829-1092-8823', rail: 'Fedwire', bic: 'CHASUS33', currency: 'USD' }
+  { name: 'Rupsha Pharmaceutical Labs Ltd (Synthetic)', account: 'BDM-0108-19288214', rail: 'SWIFT MT103', bic: 'BDMKBDDH', currency: 'USD' },
+  { name: 'Turag Meridian Apparel Ltd (Synthetic)', account: 'KRN-0302-55128819', rail: 'SWIFT MT700 (LC)', bic: 'KRNKBDDH', currency: 'USD' },
+  { name: 'Jamuna Valley Paper & Steel (Synthetic)', account: 'SUR-0118-91884120', rail: 'RTGS (BD Bank)', bic: 'SURBBDDH', currency: 'BDT' },
+  { name: 'Teesta Precision Appliances Ltd (Synthetic)', account: 'BDM-0204-90177215', rail: 'BEFTN', bic: 'BDMKBDDH', currency: 'BDT' },
+  { name: 'Barind Agro Processing Ltd (Synthetic)', account: 'KRN-0412-51299013', rail: 'RTGS (BD Bank)', bic: 'KRNKBDDH', currency: 'USD' },
+  { name: 'Karnafuli Alloy & Foundry Ltd (Synthetic)', account: 'SUR-0115-77124410', rail: 'RTGS (BD Bank)', bic: 'SURBBDDH', currency: 'BDT' },
+  { name: 'Chalan Footwear Industries Ltd (Synthetic)', account: 'BDM-0115-91233018', rail: 'SWIFT MT700 (LC)', bic: 'BDMKBDDH', currency: 'USD' },
+  { name: 'Ichamati Denim & Knitwear Ltd (Synthetic)', account: 'MTC-0209-41099215', rail: 'SWIFT MT103', bic: 'MTCKBDDX', currency: 'USD' },
+  { name: 'Bengal Delta Corporate Telecom Hub', account: 'BDM-0112-20199401', rail: 'RTGS (BD Bank)', bic: 'BDMKBDDH', currency: 'BDT' },
+  { name: 'Gomti Fibre Clearing Desk', account: 'MTC-0111-61244109', rail: 'BEFTN', bic: 'MTCKBDDX', currency: 'BDT' },
+  { name: 'Surma Portland Materials Ltd (Synthetic)', account: 'SUR-0107-82133014', rail: 'RTGS (BD Bank)', bic: 'SURBBDDH', currency: 'BDT' },
+  { name: 'Customs House Chattogram (NBR Tariff Demo)', account: 'NBR-0000-CUSTOMS-01', rail: 'NBR e-Challan', bic: 'BDMKBDDH', currency: 'BDT' },
+  { name: 'Maritime Port Revenue Desk (Demo)', account: 'CPA-0000-PORT-02', rail: 'RTGS (BD Bank)', bic: 'BDMKBDDH', currency: 'BDT' },
+  { name: 'Metro Grid Utilities Settlement (Demo)', account: 'BDM-0003-DESCO-7741', rail: 'BEFTN', bic: 'BDMKBDDH', currency: 'BDT' },
+  { name: 'Gas Transmission Treasury Desk (Demo)', account: 'BDM-0002-TITAS-8823', rail: 'RTGS (BD Bank)', bic: 'BDMKBDDH', currency: 'BDT' },
+  { name: 'Metro Mart Gulshan POS (Synthetic)', account: 'BDM-0311-83129014', rail: 'NPSB Interbank', bic: 'BDMKBDDH', currency: 'BDT' },
+  { name: 'Heritage Craft Dhanmondi POS (Synthetic)', account: 'KRN-0218-92144101', rail: 'NPSB Interbank', bic: 'KRNKBDDH', currency: 'BDT' },
+  { name: 'Riverbank Commerce Marketplace POS', account: 'BDM-0104-92133105', rail: 'bKash MFS', bic: 'BDMKBDDH', currency: 'BDT' },
+  { name: 'Kushiyara MFS Clearing Desk (Motijheel)', account: 'MFS-NAGAD-0182-9910', rail: 'Nagad MFS', bic: 'NAGADBDD', currency: 'BDT' },
+  { name: 'Mercantile Trust Corporate Desk (Synthetic)', account: 'MTC-0101-41288193', rail: 'SWIFT MT103', bic: 'MTCKBDDX', currency: 'USD' },
+  { name: 'Marina Bay Trade Clearing (Singapore)', account: 'SG-DBS-8819-3301-4491', rail: 'SWIFT MT103', bic: 'DBSSSGSG', currency: 'USD' },
+  { name: 'Rheinland Trade Clearing Frankfurt', account: 'DE-DB-9901-7721-5540', rail: 'SEPA Instant', bic: 'DEUTDEFF', currency: 'EUR' },
+  { name: 'Thames Commercial Clearing Hub London', account: 'GB-BARC-1109-8421-4402', rail: 'CHAPS', bic: 'BARCGB22', currency: 'GBP' },
+  { name: 'Hudson Correspondent Clearing NY', account: 'US-JPMC-4829-1092-8823', rail: 'Fedwire', bic: 'CHASUS33', currency: 'USD' }
 ];
 
 const SUSPICIOUS_ENTITIES = [
-  { name: 'Tanvir Ahmed Rahman (Trade Conduit)', account: 'BD04-BRAC-1109-8421-4402', rail: 'RTGS (BD Bank)', bic: 'BRAKBDDH', tbml: true },
-  { name: 'Gulf Star Commodities FZE (JAFZA Dubai)', account: 'AE-EBIL-4412-8819-3301', rail: 'SWIFT MT103', bic: 'EBILAEAD', tbml: true },
-  { name: 'Mohammad Rafiqul Islam (MFS Agent Desk)', account: 'MFS-BKASH-0171-8840', rail: 'bKash MFS', bic: 'BKASHBDD' },
-  { name: 'Kamrul Hasan Talukder (Hundi Courier)', account: 'BD22-EBLB-9902-1100-3419', rail: 'BEFTN', bic: 'EBLBBDDH' },
+  { name: 'Tariqul Hasan (Synthetic Trade Conduit)', account: 'BDM-0104-10984214', rail: 'RTGS (BD Bank)', bic: 'BDMKBDDH', tbml: true },
+  { name: 'Coral Dunes Commodities FZE (Jebel Ali)', account: 'AE-EBIL-4412-8819-3301', rail: 'SWIFT MT103', bic: 'EBILAEAD', tbml: true },
+  { name: 'Kushiyara Cash Agent Desk (Synthetic)', account: 'MFS-BKASH-0171-8840', rail: 'bKash MFS', bic: 'BKASHBDD' },
+  { name: 'Kamrul Hasan Desk (Synthetic Courier)', account: 'BDM-0412-90211003', rail: 'BEFTN', bic: 'BDMKBDDH' },
   { name: 'Pacific Commodities Pte Ltd (Singapore)', account: 'SG-DBS-8819-3301', rail: 'SWIFT MT103', bic: 'DBSSSGSG', tbml: true },
-  { name: 'Sadia Sultana (Dormant Payroll Account)', account: 'BD91-DBBL-4401-2299-1184', rail: 'BEFTN', bic: 'DBBLBDDH' },
-  { name: 'Chittagong Maritime Forwarders Ltd', account: 'BD01-SCBL-9921-3301-7740', rail: 'SWIFT MT700 (LC)', bic: 'SCBLBDDX', tbml: true }
+  { name: 'Sadia Sultana (Dormant Account Demo)', account: 'SUR-0191-40122991', rail: 'BEFTN', bic: 'SURBBDDH' },
+  { name: 'Port Bay Maritime Forwarders Ltd', account: 'MTC-0101-92133017', rail: 'SWIFT MT700 (LC)', bic: 'MTCKBDDX', tbml: true }
 ];
 
 /**
@@ -55,10 +55,10 @@ const SUSPICIOUS_ENTITIES = [
 export function normalizeBackendTransaction(raw) {
   if (!raw) return null;
 
-  const srcAcc = raw.source_account || raw.sourceAccount || 'BD22-EBLB-4829-1092-8823';
-  const srcName = raw.source_entity || raw.sourceEntity || 'Meghna Industrial & Agro Processing Ltd';
+  const srcAcc = raw.source_account || raw.sourceAccount || 'BDM-0104-48291092';
+  const srcName = raw.source_entity || raw.sourceEntity || 'Padma Loom & Agro Export Ltd (Synthetic)';
   const dstAcc = raw.target_account || raw.targetAccount || 'AE-EBIL-4412-8819-3301';
-  const dstName = raw.target_entity || raw.targetEntity || 'Gulf Star Commodities FZE (JAFZA Dubai)';
+  const dstName = raw.target_entity || raw.targetEntity || 'Coral Dunes Commodities FZE (Jebel Ali)';
   const amt = Number(raw.amount || 9450);
   const currency = raw.currency || (
     (raw.rail || '').includes('RTGS') || 
@@ -295,21 +295,21 @@ class TransactionStreamService {
       const typologyType = Math.random();
       if (typologyType < 0.35) {
         // Trade-Based Structuring near $10k
-        src = { name: 'Meghna Industrial & Agro Processing Ltd', account: 'BD22-EBLB-4829-1092-8823', rail: 'SWIFT MT700 (LC)', bic: 'EBLBBDDH' };
-        dst = SUSPICIOUS_ENTITIES[1]; // Gulf Star Commodities Dubai
+        src = { name: 'Padma Loom & Agro Export Ltd (Synthetic)', account: 'BDM-0104-48291092', rail: 'SWIFT MT700 (LC)', bic: 'BDMKBDDH' };
+        dst = SUSPICIOUS_ENTITIES[1]; // Coral Dunes Commodities FZE
         amount = Number((9410.00 + Math.random() * 560 + cents).toFixed(2));
         currency = 'USD';
         rail = 'SWIFT MT700 (LC)';
         const lcNo = `LC-2026-CTG-${Math.floor(88000 + Math.random() * 2000)}`;
         swiftRef = `FT-LC-2026-CTG-${Math.floor(10000 + Math.random() * 90000)}`;
-        const commodity = ['COMBED COTTON YARN', 'DENIM WEAVE INDIGO', 'CRUST FINISHED LEATHER', 'RAW TOSSAH JUTE'][Math.floor(Math.random() * 4)];
+        const commodity = ['RAW COTTON HS5201', 'DENIM WEAVE INDIGO', 'CRUST FINISHED LEATHER', 'RAW TOSSAH JUTE'][Math.floor(Math.random() * 4)];
         remittance = `/INV/2026/CTG/${txId}\n${commodity} DRAWDOWN UNDER ${lcNo}`;
         burst = true;
         crossBorder = true;
       } else if (typologyType < 0.70) {
         // Interbank RTGS Layering
-        src = SUSPICIOUS_ENTITIES[0]; // Tanvir Rahman
-        dst = { name: 'Meghna Industrial & Agro Processing Ltd', account: 'BD22-EBLB-4829-1092-8823', bic: 'EBLBBDDH' };
+        src = SUSPICIOUS_ENTITIES[0];
+        dst = { name: 'Padma Loom & Agro Export Ltd (Synthetic)', account: 'BDM-0104-48291092', bic: 'BDMKBDDH' };
         amount = Number((47200.00 + Math.random() * 18500 + cents).toFixed(2));
         currency = 'BDT';
         rail = 'RTGS (BD Bank)';
@@ -627,10 +627,10 @@ class TransactionStreamService {
       structuring: [
         {
           id: `TX-STRUC-01`,
-          sourceAccount: 'BD22-EBLB-4829-1092-8823',
-          sourceEntity: 'Meghna Industrial & Agro Processing Ltd',
+          sourceAccount: 'BDM-0104-48291092',
+          sourceEntity: 'Padma Loom & Agro Export Ltd (Synthetic)',
           targetAccount: 'AE-EBIL-4412-8819-3301',
-          targetEntity: 'Gulf Star Commodities FZE (JAFZA Dubai)',
+          targetEntity: 'Coral Dunes Commodities FZE (Jebel Ali)',
           amount: 9450,
           rail: 'SWIFT MT700 (LC)',
           burst: true,
@@ -638,10 +638,10 @@ class TransactionStreamService {
         },
         {
           id: `TX-STRUC-02`,
-          sourceAccount: 'BD22-EBLB-4829-1092-8823',
-          sourceEntity: 'Meghna Industrial & Agro Processing Ltd',
+          sourceAccount: 'BDM-0104-48291092',
+          sourceEntity: 'Padma Loom & Agro Export Ltd (Synthetic)',
           targetAccount: 'AE-EBIL-4412-8819-3301',
-          targetEntity: 'Gulf Star Commodities FZE (JAFZA Dubai)',
+          targetEntity: 'Coral Dunes Commodities FZE (Jebel Ali)',
           amount: 9600,
           rail: 'SWIFT MT700 (LC)',
           burst: true,
@@ -649,10 +649,10 @@ class TransactionStreamService {
         },
         {
           id: `TX-STRUC-03`,
-          sourceAccount: 'BD22-EBLB-4829-1092-8823',
-          sourceEntity: 'Meghna Industrial & Agro Processing Ltd',
+          sourceAccount: 'BDM-0104-48291092',
+          sourceEntity: 'Padma Loom & Agro Export Ltd (Synthetic)',
           targetAccount: 'AE-EBIL-4412-8819-3301',
-          targetEntity: 'Gulf Star Commodities FZE (JAFZA Dubai)',
+          targetEntity: 'Coral Dunes Commodities FZE (Jebel Ali)',
           amount: 9800,
           rail: 'SWIFT MT700 (LC)',
           burst: true,
@@ -662,10 +662,10 @@ class TransactionStreamService {
       cycle3_loop: [
         {
           id: `TX-LOOP-01`,
-          sourceAccount: 'BD22-EBLB-4829-1092-8823',
-          sourceEntity: 'Meghna Industrial & Agro Processing Ltd',
-          targetAccount: 'BD04-BRAC-1109-8421-4402',
-          targetEntity: 'Tanvir Ahmed Rahman (Trade Conduit)',
+          sourceAccount: 'BDM-0104-48291092',
+          sourceEntity: 'Padma Loom & Agro Export Ltd (Synthetic)',
+          targetAccount: 'BDM-0104-10984214',
+          targetEntity: 'Tariqul Hasan (Synthetic Trade Conduit)',
           amount: 47600,
           rail: 'RTGS (BD Bank)',
           burst: true,
@@ -673,10 +673,10 @@ class TransactionStreamService {
         },
         {
           id: `TX-LOOP-02`,
-          sourceAccount: 'BD04-BRAC-1109-8421-4402',
-          sourceEntity: 'Tanvir Ahmed Rahman (Trade Conduit)',
+          sourceAccount: 'BDM-0104-10984214',
+          sourceEntity: 'Tariqul Hasan (Synthetic Trade Conduit)',
           targetAccount: 'AE-EBIL-4412-8819-3301',
-          targetEntity: 'Gulf Star Commodities FZE (JAFZA Dubai)',
+          targetEntity: 'Coral Dunes Commodities FZE (Jebel Ali)',
           amount: 47600,
           rail: 'SWIFT MT103',
           burst: true,
@@ -685,9 +685,9 @@ class TransactionStreamService {
         {
           id: `TX-LOOP-03`,
           sourceAccount: 'AE-EBIL-4412-8819-3301',
-          sourceEntity: 'Gulf Star Commodities FZE (JAFZA Dubai)',
-          targetAccount: 'BD22-EBLB-4829-1092-8823',
-          targetEntity: 'Meghna Industrial & Agro Processing Ltd',
+          sourceEntity: 'Coral Dunes Commodities FZE (Jebel Ali)',
+          targetAccount: 'BDM-0104-48291092',
+          targetEntity: 'Padma Loom & Agro Export Ltd (Synthetic)',
           amount: 47600,
           rail: 'SWIFT MT700 (LC)',
           burst: true,
@@ -697,10 +697,10 @@ class TransactionStreamService {
       camouflage_chaff: [
         {
           id: `TX-CHAFF-01`,
-          sourceAccount: 'BD04-BRAC-1109-8421-4402',
-          sourceEntity: 'Tanvir Ahmed Rahman (Trade Conduit)',
-          targetAccount: 'BD22-EBLB-8831-2901-4412',
-          targetEntity: 'Shwapno Supermarket Ltd (Gulshan POS)',
+          sourceAccount: 'BDM-0104-10984214',
+          sourceEntity: 'Tariqul Hasan (Synthetic Trade Conduit)',
+          targetAccount: 'BDM-0311-83129014',
+          targetEntity: 'Metro Mart Gulshan POS (Synthetic)',
           amount: 12.00,
           rail: 'NPSB POS',
           burst: false,
@@ -708,10 +708,10 @@ class TransactionStreamService {
         },
         {
           id: `TX-CHAFF-02`,
-          sourceAccount: 'BD04-BRAC-1109-8421-4402',
-          sourceEntity: 'Tanvir Ahmed Rahman (Trade Conduit)',
-          targetAccount: 'BD12-HSBC-2201-9940-1120',
-          targetEntity: 'Grameenphone Corporate Billing',
+          sourceAccount: 'BDM-0104-10984214',
+          sourceEntity: 'Tariqul Hasan (Synthetic Trade Conduit)',
+          targetAccount: 'BDM-0112-20199401',
+          targetEntity: 'Bengal Delta Telecom Billing',
           amount: 4.80,
           rail: 'bKash MFS',
           burst: false,

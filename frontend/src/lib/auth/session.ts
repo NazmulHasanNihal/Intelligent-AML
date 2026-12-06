@@ -29,7 +29,7 @@ const personaL1: BankerProfile = {
   role: 'ANALYST_L1',
   roleTitle: 'First-Line Triage Analyst (Demo L1 Maker)',
   department: 'Real-Time Clearing Surveillance Desk',
-  institution: 'Eastern Bank PLC',
+  institution: 'Bengal Delta Merchants Bank (Demo)',
   avatar: 'TA',
   permissions: [
     'TRIAGE_READ',
@@ -47,7 +47,7 @@ const personaL2: BankerProfile = {
   role: 'ANALYST_L2',
   roleTitle: 'Senior AML Forensic Investigator (Demo L2 Maker)',
   department: 'Special Investigations & Trade AML Unit',
-  institution: 'Eastern Bank PLC',
+  institution: 'Bengal Delta Merchants Bank (Demo)',
   avatar: 'AR',
   permissions: [
     'TRIAGE_EVALUATE',
@@ -69,7 +69,7 @@ const personaSup: BankerProfile = {
   role: 'SUPERVISOR',
   roleTitle: 'AML Operations & Alert Triage Supervisor (Demo Checker)',
   department: 'Financial Crime Compliance Operations',
-  institution: 'Eastern Bank PLC',
+  institution: 'Bengal Delta Merchants Bank (Demo)',
   avatar: 'FA',
   permissions: [
     'ALL_CASES_READ',
@@ -90,7 +90,7 @@ const personaMLRO: BankerProfile = {
   role: 'MLRO_CAMLCO',
   roleTitle: 'Chief Anti-Money Laundering Compliance Officer (Demo L3 Checker)',
   department: 'Financial Crime Compliance Directorate',
-  institution: 'Eastern Bank PLC',
+  institution: 'Bengal Delta Merchants Bank (Demo)',
   avatar: 'KR',
   permissions: [
     'ALL',
@@ -134,7 +134,7 @@ const personaAdmin: BankerProfile = {
   role: 'ADMIN',
   roleTitle: 'Platform Security & Infrastructure Admin',
   department: 'Enterprise Security Architecture',
-  institution: 'Eastern Bank PLC',
+  institution: 'Bengal Delta Merchants Bank (Demo)',
   avatar: 'SA',
   permissions: ['ALL'],
   mfaVerified: true,

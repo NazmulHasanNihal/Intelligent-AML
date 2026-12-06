@@ -219,7 +219,7 @@ export const InstitutionalInquiryModal: React.FC<InstitutionalInquiryModalProps>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input
                 label="Institution Name"
-                placeholder="Eastern Bank PLC"
+                placeholder="Bengal Delta Merchants Bank (Demo)"
                 value={formData.institutionName}
                 onChange={(e) => setFormData({ ...formData, institutionName: e.target.value })}
                 error={errors.institutionName}

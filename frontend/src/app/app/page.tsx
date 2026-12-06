@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '@/store/aml-store';
 import { JURISDICTIONS } from '@/lib/compliance/jurisdictions';
+import { getGlobalLatencySummary, getOpenAlertsCount } from '@/lib/compliance/labels';
 import type { CommercialAlert } from '@/lib/data/commercialSeed';
 import {
   Badge,
@@ -75,9 +76,10 @@ export default function SurveillanceOverviewPage() {
   const jur = JURISDICTIONS[activeJurisdiction];
 
   const [sandboxOpen, setSandboxOpen] = useState(true);
+  const [chartAsTable, setChartAsTable] = useState(false);
   const [testAmount, setTestAmount] = useState<number>(48500);
   const [testRail, setTestRail] = useState<string>('SWIFT MT700 (LC)');
-  const [testPriceDev, setTestPriceDev] = useState<number>(333.7);
+  const [testPriceDev, setTestPriceDev] = useState<number>(333.3);
   const [testBurst, setTestBurst] = useState<boolean>(true);
   const [testCountry, setTestCountry] = useState<string>('United Arab Emirates (JAFZA)');
   const [isScoring, setIsScoring] = useState<boolean>(false);
@@ -90,6 +92,8 @@ export default function SurveillanceOverviewPage() {
     (a) => a.tierCode === 2 && a.status !== 'FALSE_POSITIVE_DISMISSED'
   ).length;
   const total24h = baselineTier3Cleared + tier1Count + tier2Count;
+  const openAlertsCount = getOpenAlertsCount(alerts);
+  const { peakMs } = getGlobalLatencySummary();
   const stpRate = Number(((baselineTier3Cleared / total24h) * 100).toFixed(1));
 
   const tierMixData = useMemo(
@@ -132,7 +136,7 @@ export default function SurveillanceOverviewPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           amount: Number(testAmount) || 1000,
-          sourceAccount: 'BD22-EBLB-4829-1092-8823',
+          sourceAccount: 'BDM-0104-48291092',
           targetAccount: 'AE-EBIL-4412-8819-3301',
           rail: testRail,
           burst: testBurst,
@@ -162,14 +166,14 @@ export default function SurveillanceOverviewPage() {
     const newAlert: CommercialAlert = {
       id: newId,
       timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC',
-      account: 'BD22-EBLB-4829-1092-8823',
-      entityName: 'Meghna Industrial & Agro Processing Ltd',
+      account: 'BDM-0104-48291092',
+      entityName: 'Padma Loom & Agro Export Ltd (Synthetic)',
       amount: Number(testAmount),
       amountBdt: Number(testAmount) * jur.usdFxRate,
       rail: testRail,
-      bic: 'EBLBBDDH',
+      bic: 'BDMKBDDH',
       counterparty: 'AE-EBIL-4412-8819-3301',
-      counterpartyName: 'Gulf Star Commodities FZE',
+      counterpartyName: 'Coral Dunes Commodities FZE',
       counterpartyBic: 'EBILAEAD',
       counterpartyCountry: testCountry,
       tier:
@@ -197,7 +201,11 @@ export default function SurveillanceOverviewPage() {
     <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
         title="Overview"
-        subtitle={`${jur.name} · Cash Limit ${jur.currencySymbol}${jur.ctrThresholdNative.toLocaleString()} ${jur.currency}`}
+        subtitle={`Reporting Jurisdiction: ${jur.name} (${jur.shortCode}) · Cash Limit ${
+          jur.id === 'BD_BFIU'
+            ? `৳${new Intl.NumberFormat('en-IN').format(jur.ctrThresholdNative)} BDT`
+            : `${jur.currencySymbol}${jur.ctrThresholdNative.toLocaleString('en-US')} ${jur.currency}`
+        }`}
         actions={
           <>
             <Link href="/triage">
@@ -276,7 +284,7 @@ export default function SurveillanceOverviewPage() {
             {consumerLag.toFixed(2)} ms
           </div>
           <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line tabular-aml">
-            <span className="font-mono">Peak: 0.82 ms</span>
+            <span className="font-mono">Peak: {peakMs.toFixed(2)} ms (Simulated)</span>
             <span className="text-tier-3 font-semibold">
               {isStreamRunning ? `Live ${streamSpeed}x` : 'Paused'}
             </span>
@@ -290,29 +298,65 @@ export default function SurveillanceOverviewPage() {
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-fg">Hourly Alert Activity</h2>
-              <p className="text-xs text-muted">Flagged transfers across recent hours</p>
+              <p className="text-xs text-muted">Simulated transfer holds and reviews by hour</p>
             </div>
-            <Badge variant="neutral">{isStreamRunning ? 'Live Updating' : 'Paused'}</Badge>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setChartAsTable((v) => !v)}
+                className="px-2 py-1 rounded text-xs border border-line bg-surface text-muted hover:text-fg cursor-pointer"
+              >
+                {chartAsTable ? 'Chart' : 'Table'}
+              </button>
+              <Badge variant="neutral">{isStreamRunning ? 'Live Updating' : 'Paused'}</Badge>
+            </div>
           </div>
-          <div className="h-40 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={liveHourlyVolume} margin={{ top: 6, right: 12, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
-                <XAxis dataKey="hour" stroke="#94A3B8" tick={{ fontSize: 12 }} />
-                <YAxis stroke="#94A3B8" tick={{ fontSize: 12 }} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'var(--theme-panel)',
-                    borderColor: 'var(--theme-line)',
-                    borderRadius: 8,
-                    fontSize: 12,
-                  }}
-                />
-                <Area isAnimationActive={false} type="monotone" dataKey="tier1" name="Urgent Hold" stroke="#EF4444" fill="#EF4444" fillOpacity={0.18} />
-                <Area isAnimationActive={false} type="monotone" dataKey="tier2" name="Needs Review" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.15} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+          {chartAsTable ? (
+            <div className="h-40 overflow-y-auto rounded-lg border border-line">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-surface border-b border-line text-muted">
+                  <tr>
+                    <th className="px-2.5 py-1.5">Window</th>
+                    <th className="px-2.5 py-1.5 text-right">Urgent Hold</th>
+                    <th className="px-2.5 py-1.5 text-right">Needs Review</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line font-mono tabular-aml">
+                  {liveHourlyVolume.map((row) => (
+                    <tr key={row.hour}>
+                      <td className="px-2.5 py-1 text-fg">{row.hour}</td>
+                      <td className="px-2.5 py-1 text-right text-tier-1">{row.tier1}</td>
+                      <td className="px-2.5 py-1 text-right text-tier-2">{row.tier2}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div
+              className="h-40 w-full"
+              role="img"
+              aria-label={`Hourly alert activity chart from 08:00 to Now showing ${tier1Count} urgent holds and ${tier2Count} review alerts`}
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={liveHourlyVolume} margin={{ top: 6, right: 12, left: -10, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
+                  <XAxis dataKey="hour" stroke="#94A3B8" tick={{ fontSize: 12 }} />
+                  <YAxis stroke="#94A3B8" tick={{ fontSize: 12 }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'var(--theme-panel)',
+                      borderColor: 'var(--theme-line)',
+                      borderRadius: 8,
+                      fontSize: 12,
+                    }}
+                  />
+                  <Area isAnimationActive={false} type="monotone" dataKey="tier1" name="Urgent Hold" stroke="#EF4444" fill="#EF4444" fillOpacity={0.18} />
+                  <Area isAnimationActive={false} type="monotone" dataKey="tier2" name="Needs Review" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.15} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </div>
 
         <div className="lg:col-span-3 rounded-xl bg-panel border border-line p-3.5 flex flex-col justify-between gap-2">
@@ -492,7 +536,7 @@ export default function SurveillanceOverviewPage() {
               href="/triage"
               className="text-xs font-mono text-accent hover:underline inline-flex items-center min-h-[24px] px-1 gap-1"
             >
-              <span>View All ({alerts.length.toLocaleString()})</span>
+              <span>View All ({openAlertsCount.toLocaleString()})</span>
               <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
             </Link>
           </div>

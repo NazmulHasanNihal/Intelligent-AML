@@ -14,6 +14,7 @@ import {
   Send,
 } from 'lucide-react';
 import { useAppStore } from '@/store/aml-store';
+import { formatEnumLabel } from '@/lib/compliance/labels';
 import type { CommercialCase } from '@/lib/data/commercialSeed';
 import { useCaseQueryState } from '@/hooks/use-aml-url-sync';
 import {
@@ -114,7 +115,7 @@ export default function CasesPage() {
         header: 'Status',
         cell: ({ row }) => (
           <Badge variant={row.original.status === 'CLOSED' ? 'cleared' : 'review'}>
-            {row.original.status.replace(/_/g, ' ')}
+            {formatEnumLabel(row.original.status)}
           </Badge>
         ),
       },
@@ -193,7 +194,7 @@ export default function CasesPage() {
                   {c.id}
                 </span>
                 <Badge variant={c.status === 'CLOSED' ? 'cleared' : 'review'}>
-                  {c.status.replace(/_/g, ' ')}
+                  {formatEnumLabel(c.status)}
                 </Badge>
               </div>
 
@@ -379,13 +380,13 @@ export default function CasesPage() {
           <form onSubmit={handleCreateCase} className="space-y-3 text-xs">
             <Input
               label="Case Title"
-              placeholder="e.g. Meghna Industrial — MT700 Divergence"
+              placeholder="e.g. Padma Loom & Agro — MT700 Divergence"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
             />
             <Input
               label="Subject Entity"
-              placeholder="e.g. Meghna Industrial & Agro Processing Ltd"
+              placeholder="e.g. Padma Loom & Agro Export Ltd (Synthetic)"
               value={newSubject}
               onChange={(e) => setNewSubject(e.target.value)}
             />

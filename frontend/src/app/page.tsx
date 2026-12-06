@@ -237,7 +237,7 @@ export default function EnterpriseLandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           <div className="lg:col-span-6 space-y-5 flex flex-col justify-center">
             <Badge variant="accent" dot>
-              Bank-Grade AML Suite · Private Deployment Ready
+              Simulated Bank AML Demo · Synthetic Data
             </Badge>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-fg leading-tight">
@@ -245,7 +245,7 @@ export default function EnterpriseLandingPage() {
             </h1>
 
             <p className="text-sm sm:text-base text-muted max-w-xl leading-relaxed">
-              Automatically separate urgent money-laundering holds from safe daily transfers—with dual-officer approval and ready-to-file SAR reports built in.
+              Built for Bangladesh &amp; international bank compliance teams. Separate urgent holds from routine transfers with two-person approval and regulator-ready SAR &amp; CTR workflows (simulated demo metrics).
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -268,19 +268,19 @@ export default function EnterpriseLandingPage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-line">
               <div>
                 <div className="text-lg font-mono font-semibold text-fg tabular-aml">94.5%</div>
-                <div className="text-xs text-muted">Detection Accuracy</div>
+                <div className="text-xs text-muted">Detection Accuracy (Sim.)</div>
               </div>
               <div>
                 <div className="text-lg font-mono font-semibold text-accent tabular-aml">84.2%</div>
-                <div className="text-xs text-muted">False Alerts Cut</div>
+                <div className="text-xs text-muted">False Alerts Cut (Sim.)</div>
               </div>
               <div>
                 <div className="text-lg font-mono font-semibold text-fg tabular-aml">&lt; 1 ms</div>
-                <div className="text-xs text-muted">Check Speed</div>
+                <div className="text-xs text-muted">Check Speed (Sim.)</div>
               </div>
               <div>
                 <div className="text-lg font-mono font-semibold text-fg tabular-aml">99.2%</div>
-                <div className="text-xs text-muted">Auto-Clear Safety</div>
+                <div className="text-xs text-muted">Auto-Clear Safety (Sim.)</div>
               </div>
             </div>
           </div>
@@ -412,7 +412,7 @@ export default function EnterpriseLandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-fg font-medium">
             <Briefcase className="w-4 h-4 text-accent" strokeWidth={1.75} />
-            <span>Intelligent-AML Platform · Bank Compliance Suite</span>
+            <span>Intelligent-AML Platform · Synthetic Demo — Not affiliated with BFIU, FinCEN, or AMLA</span>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link href="/privacy" className="inline-flex items-center min-h-[28px] hover:text-fg">

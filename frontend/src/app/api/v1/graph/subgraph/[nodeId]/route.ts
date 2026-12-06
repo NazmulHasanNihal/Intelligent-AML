@@ -34,7 +34,7 @@ function buildDeterministicSubgraph(centerNodeId: string, maxHops: number) {
     {
       id: centerNodeId,
       label: 'Subject Hub',
-      entityName: 'Meghna Industrial & Agro Processing Ltd',
+      entityName: 'Padma Loom & Agro Export Ltd (Synthetic)',
       type: 'corporate',
       riskScore: 0.984,
       tier: 1,
@@ -47,7 +47,7 @@ function buildDeterministicSubgraph(centerNodeId: string, maxHops: number) {
     {
       id: 'AE-EBIL-4412-8819-3301',
       label: 'JAFZA Counterparty',
-      entityName: 'Gulf Star Commodities FZE',
+      entityName: 'Coral Dunes Commodities FZE',
       type: 'offshore',
       riskScore: 0.942,
       tier: 1,
@@ -60,7 +60,7 @@ function buildDeterministicSubgraph(centerNodeId: string, maxHops: number) {
     {
       id: 'MFS-BKASH-0171-8840',
       label: 'MFS Hub #1',
-      entityName: 'Dhaka MFS Cash Aggregator',
+      entityName: 'Kushiyara Cash Aggregator (Synthetic)',
       type: 'mule',
       riskScore: 0.892,
       tier: 1,
@@ -71,9 +71,9 @@ function buildDeterministicSubgraph(centerNodeId: string, maxHops: number) {
       isCamouflage: false,
     },
     {
-      id: 'BD22-SCBL-9912-3341-7719',
+      id: 'MTC-0208-99123341',
       label: 'Mule Feeder',
-      entityName: 'Delta River Logistics Agency',
+      entityName: 'Surma River Logistics Agency (Synthetic)',
       type: 'mule',
       riskScore: 0.915,
       tier: 1,

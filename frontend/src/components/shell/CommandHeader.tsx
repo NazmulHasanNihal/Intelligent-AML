@@ -19,6 +19,7 @@ import {
 import { useTheme } from 'next-themes';
 import { useAppStore } from '@/store/aml-store';
 import { JURISDICTIONS, JurisdictionCode } from '@/lib/compliance/jurisdictions';
+import { formatEnumLabel } from '@/lib/compliance/labels';
 import { useJurisdictionUrlSync } from '@/hooks/use-aml-url-sync';
 
 export const CommandHeader: React.FC = () => {
@@ -294,8 +295,8 @@ export const CommandHeader: React.FC = () => {
           <div className="w-6 h-6 rounded-full bg-accent text-accent-fg font-bold text-xs flex items-center justify-center shrink-0">
             {currentBanker.avatar}
           </div>
-          <span className="font-medium text-fg hidden lg:inline truncate max-w-[92px]">
-            {currentBanker.role}
+          <span className="font-medium text-fg hidden lg:inline truncate max-w-[120px]">
+            {formatEnumLabel(currentBanker.role)}
           </span>
           <span className="sr-only">Switch Role</span>
           <ChevronDown className="w-3 h-3 text-muted shrink-0 hidden sm:block" strokeWidth={1.75} aria-hidden="true" />

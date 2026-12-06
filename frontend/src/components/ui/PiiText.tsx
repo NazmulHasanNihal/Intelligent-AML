@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAppStore } from '@/store/aml-store';
 
+import { maskSensitiveIdentifier } from '@/lib/compliance/labels';
+
 interface PiiTextProps {
   value: string;
   type?: 'account' | 'name' | 'id';
@@ -37,23 +39,7 @@ export const PiiText: React.FC<PiiTextProps> = ({ value, type = 'account', class
     return () => clearInterval(timer);
   }, [activeUntil, piiRevealedUntil, remaskPii]);
 
-  const maskValue = (val: string): string => {
-    if (!val) return '••••';
-    if (type === 'account') {
-      const parts = val.split('-');
-      if (parts.length >= 3) {
-        return `${parts[0]}-****-****-${parts[parts.length - 1]}`;
-      }
-      return val.length > 8
-        ? `${val.substring(0, 4)}-****-****-${val.substring(val.length - 4)}`
-        : '••••••••';
-    }
-    if (type === 'id') {
-      return val.length > 6 ? `***-**-${val.substring(val.length - 4)}` : '••••••';
-    }
-    const names = val.split(' ');
-    return names.map((n, i) => (i === 0 ? n : '***')).join(' ');
-  };
+  const maskValue = (val: string): string => maskSensitiveIdentifier(val, type);
 
   const toggleReveal = (e: React.MouseEvent) => {
     e.stopPropagation();

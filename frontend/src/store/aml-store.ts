@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { toast } from 'sonner';
-import { BANKER_PERSONAS, BankingRole, BankerProfile } from '@/lib/auth/session';
+import { BANKER_PERSONAS, BankingRole, BankerProfile, canRevealPii } from '@/lib/auth/session';
 import { backendClient } from '@/lib/api/backendClient';
 import { IS_ONPREM_MODE, APP_MODE } from '@/lib/config/env';
 import type { EngineExecutionMode } from '@/lib/backend-bridge';
@@ -16,6 +16,7 @@ import {
   restoreAuditChain,
 } from '@/lib/audit/hashChain';
 import { JurisdictionCode, JURISDICTIONS } from '@/lib/compliance/jurisdictions';
+import { getRelativeDateIso } from '@/lib/compliance/labels';
 import {
   CommercialAlert,
   CommercialCase,
@@ -90,6 +91,10 @@ export interface UnifiedBankingState {
   densityMode: 'comfortable' | 'compact';
   setDensity: (mode: 'comfortable' | 'compact') => void;
   setDensityMode: (mode: 'comfortable' | 'compact') => void;
+  hotkeysEnabled: boolean;
+  setHotkeysEnabled: (enabled: boolean) => void;
+  ctrThresholdBdt: number;
+  setCtrThresholdBdt: (val: number) => void;
 
   // Multi-Jurisdiction Engine
   jurisdiction: JurisdictionCode;
@@ -309,15 +314,15 @@ export const useAppStore = create<UnifiedBankingState>()(
                 id: a.id,
                 timestamp: a.timestamp,
                 account: a.target_account,
-                entityName: a.target_account.includes('EBLB')
-                  ? 'Meghna Industrial & Agro'
+                entityName: a.target_account.includes('EBLB') || a.target_account.includes('BDM')
+                  ? 'Padma Loom & Agro Export Ltd (Synthetic)'
                   : 'Commercial Trading Client',
                 amount: a.amount_usd,
                 amountBdt: a.amount_usd * 120.0,
                 rail: 'ISO 20022 RTGS',
-                bic: 'EBLBBDDH',
+                bic: 'BDMKBDDH',
                 counterparty: a.counterparty,
-                counterpartyName: 'Gulf Star Commodities FZE',
+                counterpartyName: 'Coral Dunes Commodities FZE',
                 counterpartyBic: 'EBILAEAD',
                 counterpartyCountry: 'UAE',
                 tier: isT1 ? 'Tier 1 Hold' : isT2 ? 'Tier 2 Review' : 'Tier 3 Clear',
@@ -374,6 +379,10 @@ export const useAppStore = create<UnifiedBankingState>()(
       densityMode: 'compact',
       setDensity: (mode) => set({ density: mode, densityMode: mode }),
       setDensityMode: (mode) => set({ density: mode, densityMode: mode }),
+      hotkeysEnabled: true,
+      setHotkeysEnabled: (hotkeysEnabled) => set({ hotkeysEnabled }),
+      ctrThresholdBdt: 1000000,
+      setCtrThresholdBdt: (val) => set({ ctrThresholdBdt: Math.max(100000, Number(val) || 1000000) }),
 
       // Active Jurisdiction (Default BFIU)
       jurisdiction: 'BD_BFIU',
@@ -478,8 +487,8 @@ export const useAppStore = create<UnifiedBankingState>()(
         {
           id: 'TX-884921',
           time: '09:50:12 UTC',
-          entityName: 'Square Fashion & Apparels Ltd',
-          counterpartyName: 'DBS Trade Services (Singapore)',
+          entityName: 'Turag Meridian Apparel Ltd (Synthetic)',
+          counterpartyName: 'Marina Bay Clearing Pte Ltd',
           amount: 42800,
           amountBdt: 5136000,
           rail: 'SWIFT MT700 (LC)',
@@ -491,8 +500,8 @@ export const useAppStore = create<UnifiedBankingState>()(
         {
           id: 'TX-884920',
           time: '09:50:08 UTC',
-          entityName: 'Meghna Industrial & Agro Ltd',
-          counterpartyName: 'Gulf Star Commodities FZE',
+          entityName: 'Padma Loom & Agro Export Ltd (Synthetic)',
+          counterpartyName: 'Coral Dunes Commodities FZE',
           amount: 48500,
           amountBdt: 5820000,
           rail: 'SWIFT MT700 (LC)',
@@ -504,8 +513,8 @@ export const useAppStore = create<UnifiedBankingState>()(
         {
           id: 'TX-884919',
           time: '09:50:03 UTC',
-          entityName: 'PRAN Agro Business Ltd',
-          counterpartyName: 'Bangladesh Bank RTGS Hub',
+          entityName: 'Karnafuli Alloy & Foundry Ltd (Synthetic)',
+          counterpartyName: 'Domestic RTGS Settlement Hub',
           amount: 18500,
           amountBdt: 2220000,
           rail: 'RTGS (BD Bank)',
@@ -527,7 +536,7 @@ export const useAppStore = create<UnifiedBankingState>()(
             ? Math.round(rawAmount)
             : Number(raw.amountBdt) || Math.round(rawAmount * 120);
         const amountUsd = Number((amountBdt / 120).toFixed(2));
-        const sourceAcc = String(raw.sourceAccount || 'BD22-EBLB-4829-1092-8823');
+        const sourceAcc = String(raw.sourceAccount || 'BDM-0104-48291092');
         const railStr = String(raw.rail || 'RTGS (BD Bank)');
 
         const liveItem: LiveTransactionItem = {
@@ -562,14 +571,15 @@ export const useAppStore = create<UnifiedBankingState>()(
             };
           });
 
-          // Auto-record Large Cash / CTR entry on local rails >= 800k BDT
+          // Auto-record Large Cash / CTR entry on local rails >= 80% of configured threshold
           let nextCtrs = s.ctrRecords;
           const isLocalRail =
             railStr.includes('RTGS') ||
             railStr.includes('BEFTN') ||
             railStr.includes('MFS') ||
             railStr.includes('Cash');
-          if (isLocalRail && amountBdt >= 800000) {
+          const limit = s.ctrThresholdBdt || 1000000;
+          if (isLocalRail && amountBdt >= limit * 0.8) {
             const ctrEntry: CashThresholdReport = {
               id: `CTR-2026-${Math.floor(4000 + Math.random() * 5999)}`,
               timestamp: liveItem.time,
@@ -584,9 +594,9 @@ export const useAppStore = create<UnifiedBankingState>()(
                 : railStr.includes('RTGS')
                   ? 'RTGS_CASH_SETTLEMENT'
                   : 'CASH_OVER_THE_COUNTER',
-              isStructuringSuspect: amountBdt >= 800000 && amountBdt < 1000000,
-              thresholdPercentage: Math.round((amountBdt / 1000000) * 100),
-              status: amountBdt >= 1000000 ? 'PENDING_SUBMISSION' : 'BATCHED_FOR_XML',
+              isStructuringSuspect: amountBdt >= limit * 0.8 && amountBdt < limit,
+              thresholdPercentage: Math.round((amountBdt / limit) * 100),
+              status: amountBdt >= limit ? 'PENDING_SUBMISSION' : 'BATCHED_FOR_XML',
             };
             nextCtrs = [ctrEntry, ...s.ctrRecords].slice(0, 40);
           }
@@ -610,7 +620,7 @@ export const useAppStore = create<UnifiedBankingState>()(
             amount: liveItem.amount,
             amountBdt: liveItem.amountBdt,
             rail: liveItem.rail,
-            bic: String(raw.bic || 'EBLBBDDH'),
+            bic: String(raw.bic || 'BDMKBDDH'),
             counterparty: String(raw.targetAccount || 'AE-EBIL-4412-8819-3301'),
             counterpartyName: liveItem.counterpartyName,
             counterpartyBic: 'EBILAEAD',
@@ -664,24 +674,24 @@ export const useAppStore = create<UnifiedBankingState>()(
         const nowStr = new Date().toISOString().substring(11, 19) + ' UTC';
         const presets = {
           'overpriced-trade': {
-            entityName: 'Meghna Industrial & Agro Processing Ltd',
-            account: 'BD22-EBLB-4829-1092-8823',
-            counterpartyName: 'Gulf Star Commodities FZE (Dubai)',
-            counterparty: 'AE-EBIL-4412-8819-3301',
+            entityName: 'Padma Loom & Agro Export Ltd (Synthetic)',
+            account: 'BDM-0104-48291092',
+            counterpartyName: 'Coral Dunes Commodities FZE (Dubai)',
+            counterparty: 'AE-NBD-1109-84214402',
             amount: 48500,
             rail: 'SWIFT MT700 (LC)',
             tierCode: 1 as const,
             riskScore: 0.984,
             typology: 'Overpriced Trade Bill',
             typologyBadge: 'TBML',
-            whyFlagged: 'Trade bill price for cotton is +333.7% higher than standard customs value.',
+            whyFlagged: 'Import trade bill price for cotton (HS 5201.00) is +333.3% higher than $2.10/kg customs benchmark.',
             country: 'United Arab Emirates',
           },
           'split-cash': {
-            entityName: 'Delta River Logistics & Freight',
-            account: 'BD04-BRAC-1109-8421-4402',
-            counterpartyName: 'Motijheel Multi-Branch Desk',
-            counterparty: 'BD04-BRAC-8820-1002-7714',
+            entityName: 'Surma River Logistics & Freight (Synthetic)',
+            account: 'MTC-0208-99123341',
+            counterpartyName: 'Kushiyara Multi-Branch Desk',
+            counterparty: 'KUS-0412-99012211',
             amount: 7950,
             rail: 'BEFTN / Cash Counter',
             tierCode: 1 as const,
@@ -692,10 +702,10 @@ export const useAppStore = create<UnifiedBankingState>()(
             country: 'Bangladesh',
           },
           'offshore-loop': {
-            entityName: 'Pacific Commodities Pte Ltd',
-            account: 'SG-DBS-8819-3301-4491',
-            counterpartyName: 'Apex Cayman Capital HoldCo',
-            counterparty: 'KY-CAYM-7712-9012-3310',
+            entityName: 'Turag Meridian Apparel Ltd (Synthetic)',
+            account: 'SG-DBS-88193301',
+            counterpartyName: 'Meridian Textile Freight Pte',
+            counterparty: 'KY-CAYM-77129012',
             amount: 31200,
             rail: 'SWIFT MT103',
             tierCode: 2 as const,
@@ -706,10 +716,10 @@ export const useAppStore = create<UnifiedBankingState>()(
             country: 'Cayman Islands',
           },
           'clean-payroll': {
-            entityName: 'Walton Hi-Tech Industries PLC',
-            account: 'BD08-SONA-9901-7721-5540',
+            entityName: 'Karnafuli Alloy & Foundry Ltd (Synthetic)',
+            account: 'SUR-0115-77124410',
             counterpartyName: 'Local Employee Salary Clearing',
-            counterparty: 'BD08-SONA-0001-PAYROLL-01',
+            counterparty: 'SUR-0001-PAYROLL01',
             amount: 14200,
             rail: 'BEFTN Payroll',
             tierCode: 3 as const,
@@ -759,7 +769,7 @@ export const useAppStore = create<UnifiedBankingState>()(
           amount: cfg.amount,
           amountBdt,
           rail: cfg.rail,
-          bic: 'EBLBBDDH',
+          bic: 'BDMKBDDH',
           counterparty: cfg.counterparty,
           counterpartyName: cfg.counterpartyName,
           counterpartyBic: 'EBILAEAD',
@@ -833,16 +843,25 @@ export const useAppStore = create<UnifiedBankingState>()(
       // Global PII Masking with Audited 60-Second Reveal
       piiRevealedUntil: 0,
       revealPii: async () => {
+        const current = get().currentBanker;
+        if (!canRevealPii(current.role)) {
+          get().addToast(
+            'Access Restricted',
+            `${current.roleTitle} cannot unmask customer IDs.`,
+            'critical'
+          );
+          return;
+        }
         const expiresAt = Date.now() + 60000;
         set({ piiRevealedUntil: expiresAt });
         await get().logAuditAction(
           'PII_UNMASKED_AUDIT',
-          'Sensitive customer identifiers (Account, NID, TIN) temporarily unmasked for 60 seconds by authorized officer.',
+          'Sensitive customer identifiers (Account, NID, TIN) temporarily shown for 60 seconds by authorized officer.',
           'GLOBAL_PII'
         );
         get().addToast(
-          'PII Unmasked (60s Audited)',
-          'Customer identifiers unmasked for 60 seconds. WORM block appended.',
+          'IDs Shown (60s Audited)',
+          'Customer identifiers visible for 60 seconds and logged in audit trail.',
           'accent'
         );
       },
@@ -886,9 +905,9 @@ export const useAppStore = create<UnifiedBankingState>()(
         {
           id: 'NOTIF-2',
           timestamp: '25m ago',
-          title: '4-Eyes Ratification Required',
+          title: 'Dual Approval Required',
           description:
-            'Amina Rahman (Lead Investigator) submitted Emergency Account Freeze for Meghna Industrial.',
+            'Amina Rahman (Lead Investigator) submitted Urgent Hold for Padma Loom & Agro Export Ltd.',
           type: 'FOUR_EYES_REQUEST',
           read: false,
           linkedHref: '/cases/CASE-2026-0881',
@@ -896,9 +915,9 @@ export const useAppStore = create<UnifiedBankingState>()(
         {
           id: 'NOTIF-3',
           timestamp: '45m ago',
-          title: 'OFAC Sanctions Hit Flagged',
+          title: 'Sanctions Hit Flagged',
           description:
-            'Pre-settlement screening detected 94.6% Jaro-Winkler match for Gulf Star Commodities.',
+            'Pre-settlement screening detected 93.8% name match for Coral Dunes Commodities FZE.',
           type: 'SANCTIONS_INTERDICTION',
           read: false,
           linkedHref: '/screening',
@@ -924,6 +943,10 @@ export const useAppStore = create<UnifiedBankingState>()(
       // Cross-Module Operational Actions
       freezeAccount: async (accountId, reason) => {
         const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor', 'Auditor role cannot freeze accounts.', 'critical');
+          return;
+        }
         set((s) => ({
           customers: s.customers.map((c) =>
             c.accountNumber === accountId ? { ...c, accountStatus: 'FROZEN' } : c
@@ -950,6 +973,10 @@ export const useAppStore = create<UnifiedBankingState>()(
 
       whitelistEntity: async (accountOrId, entityName, reason) => {
         const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor Role', 'Auditors cannot whitelist entities.', 'critical');
+          return;
+        }
         set((s) => ({
           whitelistedEntities: Array.from(new Set([...s.whitelistedEntities, accountOrId])),
           customers: s.customers.map((c) =>
@@ -979,6 +1006,10 @@ export const useAppStore = create<UnifiedBankingState>()(
 
       mergeEntityCluster: async (primaryAccount, mergedAccounts) => {
         const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor Role', 'Auditors cannot merge entity clusters.', 'critical');
+          return;
+        }
         const record: MergedClusterRecord = {
           id: `CLU-${Date.now()}`,
           primaryAccount,
@@ -1050,6 +1081,15 @@ export const useAppStore = create<UnifiedBankingState>()(
       },
 
       dismissAlert: (alertId, reason) => {
+        const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor', 'Auditor role cannot dismiss alerts.', 'critical');
+          return;
+        }
+        if (!reason?.trim()) {
+          get().addToast('Reason Required', 'Please provide a clear reason before dismissing an alert.', 'critical');
+          return;
+        }
         set((s) => ({
           alerts: s.alerts.map((a) =>
             a.id === alertId ? { ...a, status: 'FALSE_POSITIVE_DISMISSED' } : a
@@ -1062,7 +1102,16 @@ export const useAppStore = create<UnifiedBankingState>()(
         );
       },
 
-      batchDismissAlerts: (alertIds, _reason) => {
+      batchDismissAlerts: (alertIds, reason) => {
+        const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor', 'Auditor role cannot modify alerts.', 'critical');
+          return;
+        }
+        if (!reason?.trim()) {
+          get().addToast('Reason Required', 'Please enter a dismissal reason first.', 'critical');
+          return;
+        }
         const idSet = new Set(alertIds);
         set((s) => ({
           alerts: s.alerts.map((a) =>
@@ -1078,6 +1127,10 @@ export const useAppStore = create<UnifiedBankingState>()(
 
       overrideAlertScore: async (alertId, newScore, newTier, justificationCode, notes) => {
         const current = get().currentBanker;
+        if (current.role === 'AUDITOR' || current.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor', 'Auditor role cannot override scores.', 'critical');
+          return false;
+        }
         const target = get().alerts.find((a) => a.id === alertId);
         const origScore = target?.riskScore ?? 0.942;
         const origTier = target?.tier ?? 'Tier 1 Hold';
@@ -1134,10 +1187,14 @@ export const useAppStore = create<UnifiedBankingState>()(
       },
 
       escalateToCase: (alertIdsInput, title, slaHours = 72) => {
+        const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor Role', 'Auditors cannot escalate alerts to cases.', 'critical');
+          return get().cases[0]!;
+        }
         const alertIds = Array.isArray(alertIdsInput) ? alertIdsInput : [alertIdsInput];
         const targetAlert = get().alerts.find((a) => alertIds.includes(a.id)) || get().alerts[0]!;
         const newCaseId = `CASE-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-        const banker = get().currentBanker;
 
         const newCase: CommercialCase = {
           id: newCaseId,
@@ -1223,8 +1280,12 @@ export const useAppStore = create<UnifiedBankingState>()(
       },
 
       createCase: (caseData: any) => {
-        const newCaseId = `CASE-2026-${Math.floor(1000 + Math.random() * 9000)}`;
         const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor Role', 'Auditors cannot open new investigation dockets.', 'critical');
+          return get().cases[0]!;
+        }
+        const newCaseId = `CASE-2026-${Math.floor(1000 + Math.random() * 9000)}`;
         const newCase: CommercialCase = {
           id: newCaseId,
           title:
@@ -1237,7 +1298,7 @@ export const useAppStore = create<UnifiedBankingState>()(
           slaDeadline: new Date(Date.now() + 72 * 3600000).toISOString(),
           riskExposureUsd: caseData.exposureUsd || caseData.riskExposureUsd || 48500,
           riskExposureBdt: (caseData.exposureUsd || 48500) * 120,
-          targetAccount: caseData.targetAccount || 'BD22-EBLB-4829-1092-8823',
+          targetAccount: caseData.targetAccount || 'BDM-0104-48291092',
           entityName: caseData.subjectEntity || caseData.entityName || 'Enterprise Subject',
           primaryTypology: caseData.primaryTypology || 'HIGH_VELOCITY_STRUCTURING',
           milestonesCompleted: 2,
@@ -1332,6 +1393,10 @@ export const useAppStore = create<UnifiedBankingState>()(
 
       addCaseNote: (caseId, note) => {
         const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor Role', 'Auditors cannot modify case notes.', 'critical');
+          return;
+        }
         set((s) => ({
           cases: s.cases.map((c) => {
             if (c.id === caseId) {
@@ -1360,6 +1425,11 @@ export const useAppStore = create<UnifiedBankingState>()(
       },
 
       updateCaseMilestone: (caseId, milestoneIndex, status) => {
+        const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor Role', 'Auditors cannot alter case milestones.', 'critical');
+          return;
+        }
         set((s) => ({
           cases: s.cases.map((c) => {
             if (c.id === caseId && c.milestones[milestoneIndex]) {
@@ -1389,6 +1459,10 @@ export const useAppStore = create<UnifiedBankingState>()(
 
       dispositionScreening: (recordId, disposition) => {
         const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor Role', 'Auditors cannot disposition screening hits.', 'critical');
+          return;
+        }
         set((s) => ({
           screeningRecords: s.screeningRecords.map((r) =>
             r.id === recordId ? { ...r, disposition, reviewedBy: banker.name } : r
@@ -1460,6 +1534,10 @@ export const useAppStore = create<UnifiedBankingState>()(
 
       updateCustomerRiskRating: (customerId, newRating, reason) => {
         const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor Role', 'Auditors cannot override customer risk ratings.', 'critical');
+          return;
+        }
         set((s) => ({
           customers: s.customers.map((c) =>
             c.id === customerId ? { ...c, riskRating: newRating } : c
@@ -1474,10 +1552,16 @@ export const useAppStore = create<UnifiedBankingState>()(
       },
 
       triggerEddRefresh: (customerId) => {
+        const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor Role', 'Auditors cannot trigger EDD updates.', 'critical');
+          return;
+        }
+        const nextDueIso = getRelativeDateIso(365);
         set((s) => ({
           customers: s.customers.map((c) =>
             c.id === customerId
-              ? { ...c, kycStatus: 'VERIFIED', nextReviewDate: '2027-09-30' }
+              ? { ...c, kycStatus: 'VERIFIED', nextReviewDate: nextDueIso }
               : c
           ),
         }));
@@ -1543,6 +1627,11 @@ export const useAppStore = create<UnifiedBankingState>()(
 
       // 1-Click Workspace Reset
       resetWorkspaceData: () => {
+        const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          get().addToast('Read-Only Auditor Role', 'Auditors cannot reset sandbox workspace state.', 'critical');
+          return;
+        }
         restoreAuditChain();
         set({
           alerts: generateFullAlertQueue(),

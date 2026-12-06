@@ -48,7 +48,7 @@ export default function InternalSensitivityCalibrationPage() {
     setFourEyesModalOpen(true, {
       actionType: 'CORE_WEBHOOK_HOLD',
       actionTitle: 'Dual-Approved Account Hold Test',
-      targetId: 'BD22-EBLB-4829-1092-8823',
+      targetId: 'BDM-0104-48291092',
       onApproved: async () => {
         setIsDispatching(true);
         try {
@@ -58,7 +58,7 @@ export default function InternalSensitivityCalibrationPage() {
             body: JSON.stringify({
               connector: 'CORE_BANKING_ISO20022',
               eventType: 'ACCOUNT_HOLD_ACK',
-              account: 'BD22-EBLB-4829-1092-8823',
+              account: 'BDM-0104-48291092',
               amountUsd: 48500,
               rail: 'SWIFT MT700',
             }),
@@ -68,7 +68,7 @@ export default function InternalSensitivityCalibrationPage() {
           await logAuditAction(
             'CORE_WEBHOOK_4EYES_SIMULATED',
             `Tested account hold callback ${data.webhookId || 'WHK'} (HTTP ${res.status}).`,
-            'BD22-EBLB-4829-1092-8823'
+            'BDM-0104-48291092'
           );
           toast.success(`Hold Test Sent (HTTP ${res.status})`);
         } finally {

@@ -4,11 +4,13 @@ import React from 'react';
 import { RotateCcw, UserCheck, X } from 'lucide-react';
 import { useAppStore } from '@/store/aml-store';
 import { BANKER_PERSONAS, BankingRole } from '@/lib/auth/session';
+import { formatEnumLabel } from '@/lib/compliance/labels';
 import { Button } from '@/components/ui';
 
 const PRIMARY_ROLES: BankingRole[] = [
   'ANALYST_L1',
   'INVESTIGATOR_L2',
+  'SUPERVISOR',
   'CCO_L3',
   'MODEL_AUDITOR',
 ];
@@ -91,7 +93,7 @@ export const RoleSwitchModal: React.FC = () => {
                         : 'bg-panel text-muted border border-line'
                     }`}
                   >
-                    {isCurrent ? 'ACTIVE' : roleKey}
+                    {isCurrent ? 'ACTIVE' : formatEnumLabel(roleKey)}
                   </span>
                 </div>
 
@@ -101,7 +103,7 @@ export const RoleSwitchModal: React.FC = () => {
                       key={p}
                       className="px-1.5 py-0.5 rounded text-xs bg-panel text-muted border border-line"
                     >
-                      {p}
+                      {formatEnumLabel(p)}
                     </span>
                   ))}
                 </div>
@@ -118,12 +120,13 @@ export const RoleSwitchModal: React.FC = () => {
             variant="outline"
             size="sm"
             icon={RotateCcw}
+            disabled={currentBanker.role === 'AUDITOR' || currentBanker.role === 'MODEL_AUDITOR'}
             onClick={() => {
               resetWorkspaceData();
               setRoleModalOpen(false);
             }}
           >
-            Reset Sandbox Data
+            Reset Demo Data
           </Button>
         </div>
       </div>

@@ -60,7 +60,7 @@ export function ConnectorsDrawer() {
   ]);
   const [watchlists, setWatchlists] = useState<WatchlistFeed[]>([]);
   const [selectedConnector, setSelectedConnector] = useState('CORE_BANKING_ISO20022');
-  const [testAccount, setTestAccount] = useState('BD22-EBLB-4829-1092-8823');
+  const [testAccount, setTestAccount] = useState('BDM-0104-48291092');
   const [testAmount, setTestAmount] = useState('48500');
   const [isTesting, setIsTesting] = useState(false);
   const [lastWebhookResult, setLastWebhookResult] = useState<string | null>(null);
@@ -135,12 +135,12 @@ export function ConnectorsDrawer() {
             parsedAlerts.push({
               id: String(row.id || `IMP-${Date.now()}-${idx}`),
               timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC',
-              account: String(row.account || 'BD22-IMP-8821-1092-4410'),
+              account: String(row.account || 'BDM-0199-88211092'),
               entityName: String(row.entityName || 'Imported Commercial Entity'),
               amount: amountUsd,
               amountBdt: amountUsd * 120,
               rail: String(row.rail || 'SWIFT MT103'),
-              bic: 'EBLBBDDH',
+              bic: 'BDMKBDDH',
               counterparty: String(row.counterparty || 'EXT-IMP-9910'),
               counterpartyName: String(row.counterpartyName || 'External Counterparty'),
               counterpartyBic: 'EBILAEAD',
@@ -174,12 +174,12 @@ export function ConnectorsDrawer() {
           parsedAlerts.push({
             id: cols[0] || `CSV-${Date.now()}-${idx}`,
             timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC',
-            account: cols[3] || 'BD22-CSV-4410-8821-9012',
+            account: cols[3] || 'BDM-0199-44108821',
             entityName: cols[1] || 'CSV Batch Entity',
             amount: amountUsd,
             amountBdt: amountUsd * 120,
             rail: cols[4] || 'ISO 20022 pacs.008',
-            bic: 'EBLBBDDH',
+            bic: 'BDMKBDDH',
             counterparty: 'EXT-CSV-2026',
             counterpartyName: 'Correspondent Settlement Party',
             counterpartyBic: 'DBSSSGSG',
@@ -210,12 +210,12 @@ export function ConnectorsDrawer() {
     const sampleAlert: CommercialAlert = {
       id: `ALT-IMP-${Math.floor(1000 + Math.random() * 9000)}`,
       timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC',
-      account: 'BD22-EBLB-7741-9021-3318',
+      account: 'BDM-0104-77419021',
       entityName: 'Padma Maritime Freight Ltd (Bulk Connector)',
       amount: 34200,
       amountBdt: 4104000,
       rail: 'SWIFT MT700 (LC)',
-      bic: 'EBLBBDDH',
+      bic: 'BDMKBDDH',
       counterparty: 'AE-EBIL-9902-1123-7741',
       counterpartyName: 'Desert Horizon Trading FZE',
       counterpartyBic: 'EBILAEAD',

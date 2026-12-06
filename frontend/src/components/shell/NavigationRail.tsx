@@ -21,17 +21,23 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useAppStore } from '@/store/aml-store';
+import { getOpenAlertsCount } from '@/lib/compliance/labels';
 import { MobileSheet } from '@/components/ui';
+
+type NavGroup = 'Monitor' | 'Investigate' | 'Report' | 'Govern';
 
 interface NavItem {
   href: string;
   label: string;
   shortLabel: string;
+  group: NavGroup;
   icon: React.ElementType;
   badge?: number;
   badgeTone?: 'crimson' | 'amber';
   shortcut: string;
 }
+
+const NAV_GROUPS: NavGroup[] = ['Monitor', 'Investigate', 'Report', 'Govern'];
 
 export const NavigationRail: React.FC = () => {
   const pathname = usePathname();
@@ -41,28 +47,30 @@ export const NavigationRail: React.FC = () => {
     alerts,
     cases,
     screeningRecords,
+    hotkeysEnabled,
+    currentBanker,
     resetWorkspaceData,
     isMobileNavOpen,
     setMobileNavOpen,
     setShortcutsOpen,
   } = useAppStore();
 
-  const tier1Count = alerts.filter(
-    (a) => a.tierCode === 1 && a.status !== 'FALSE_POSITIVE_DISMISSED'
-  ).length;
+  const openAlertsCount = getOpenAlertsCount(alerts);
   const pendingScreening = screeningRecords.filter(
-    (r) => r.disposition === 'PENDING_REVIEW'
+    (r) => r.disposition === 'PENDING_REVIEW' || r.disposition === 'ESCALATED_RFI'
   ).length;
   const openCases = cases.filter((c) => c.status === 'INVESTIGATION_OPEN').length;
+  const isAuditor = currentBanker.role === 'AUDITOR' || currentBanker.role === 'MODEL_AUDITOR';
 
   const NAV_ITEMS: NavItem[] = [
-    { href: '/app', label: 'Overview', shortLabel: 'Overview', icon: LayoutDashboard, shortcut: '1' },
+    { href: '/app', label: 'Overview', shortLabel: 'Overview', group: 'Monitor', icon: LayoutDashboard, shortcut: '1' },
     {
       href: '/triage',
       label: 'Alert Queue',
       shortLabel: 'Alerts',
+      group: 'Monitor',
       icon: ShieldAlert,
-      badge: tier1Count,
+      badge: openAlertsCount,
       badgeTone: 'crimson',
       shortcut: '2',
     },
@@ -70,30 +78,32 @@ export const NavigationRail: React.FC = () => {
       href: '/screening',
       label: 'Sanctions & Watchlists',
       shortLabel: 'Screening',
+      group: 'Investigate',
       icon: UserCheck,
       badge: pendingScreening,
       badgeTone: 'crimson',
       shortcut: '3',
     },
-    { href: '/customers', label: 'Customer Profiles', shortLabel: 'Customers', icon: Building2, shortcut: '4' },
+    { href: '/customers', label: 'Customer Profiles', shortLabel: 'Customers', group: 'Investigate', icon: Building2, shortcut: '4' },
     {
       href: '/cases',
       label: 'Cases',
       shortLabel: 'Cases',
+      group: 'Investigate',
       icon: Briefcase,
       badge: openCases,
       badgeTone: 'amber',
       shortcut: '5',
     },
-    { href: '/graph', label: 'Money Flow Map', shortLabel: 'Flow Map', icon: GitBranch, shortcut: '6' },
-    { href: '/tbml', label: 'Trade Finance', shortLabel: 'Trade', icon: FileSpreadsheet, shortcut: '7' },
-    { href: '/sar', label: 'SAR & Cash Reports', shortLabel: 'Reports', icon: FileCheck2, shortcut: '8' },
-    { href: '/rfi', label: 'Customer Requests', shortLabel: 'Requests', icon: Mail, shortcut: '9' },
-    { href: '/rules', label: 'Rules & Trusted List', shortLabel: 'Rules', icon: Sliders, shortcut: '0' },
-    { href: '/governance', label: 'System Health & Log', shortLabel: 'Health', icon: Scale, shortcut: 'G' },
+    { href: '/graph', label: 'Money Flow Map', shortLabel: 'Flow Map', group: 'Investigate', icon: GitBranch, shortcut: '6' },
+    { href: '/tbml', label: 'Trade Finance', shortLabel: 'Trade', group: 'Investigate', icon: FileSpreadsheet, shortcut: '7' },
+    { href: '/sar', label: 'SAR & Cash Reports', shortLabel: 'Reports', group: 'Report', icon: FileCheck2, shortcut: '8' },
+    { href: '/rfi', label: 'Customer Requests', shortLabel: 'Requests', group: 'Report', icon: Mail, shortcut: '9' },
+    { href: '/rules', label: 'Rules & Trusted List', shortLabel: 'Rules', group: 'Govern', icon: Sliders, shortcut: '0' },
+    { href: '/governance', label: 'System Health & Log', shortLabel: 'Health', group: 'Govern', icon: Scale, shortcut: 'G' },
   ];
 
-  // Global keyboard shortcuts: 1-9, 0, G, ?
+  // Global keyboard shortcuts (disabled inside text inputs or when turned off in ?)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -114,6 +124,7 @@ export const NavigationRail: React.FC = () => {
         return;
       }
 
+      if (!hotkeysEnabled) return;
       const keyUpper = e.key.toUpperCase();
       const matched = NAV_ITEMS.find((item) => item.shortcut === keyUpper);
       if (matched) {
@@ -124,7 +135,7 @@ export const NavigationRail: React.FC = () => {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [router, setShortcutsOpen]);
+  }, [router, setShortcutsOpen, hotkeysEnabled]);
 
   const isRouteActive = (href: string) =>
     href === '/app'
@@ -161,53 +172,63 @@ export const NavigationRail: React.FC = () => {
             </button>
           </div>
 
-          <nav className="p-1.5 space-y-0.5">
-            {NAV_ITEMS.map((item) => {
-              const active = isRouteActive(item.href);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  title={item.label}
-                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors group ${
-                    active
-                      ? 'bg-accent/15 text-accent font-semibold border border-accent/30'
-                      : 'text-muted hover:text-fg hover:bg-surface border border-transparent'
-                  }`}
-                >
-                  <Icon
-                    className={`w-4 h-4 shrink-0 ${active ? 'text-accent' : 'text-muted group-hover:text-fg'}`}
-                    strokeWidth={1.75}
-                  />
-                  {!isCollapsed && (
-                    <div className="flex-1 flex items-center justify-between gap-2 overflow-hidden">
-                      <span className="truncate">{item.label}</span>
-                      {item.badge !== undefined && item.badge > 0 && (
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-xs font-mono font-semibold tabular-aml shrink-0 ${
-                            item.badgeTone === 'crimson'
-                              ? 'bg-tier1-crimson-bg text-tier-1 border border-tier1-crimson-border'
-                              : 'bg-tier2-amber-bg text-tier-2 border border-tier2-amber-border'
-                          }`}
-                        >
-                          {item.badge.toLocaleString()}
-                        </span>
+          <nav className="p-1.5 space-y-2">
+            {NAV_GROUPS.map((grp) => (
+              <div key={grp} className="space-y-0.5">
+                {!isCollapsed && (
+                  <div className="px-2.5 pt-1 text-xs font-semibold uppercase tracking-wider text-dim">
+                    {grp}
+                  </div>
+                )}
+                {NAV_ITEMS.filter((it) => it.group === grp).map((item) => {
+                  const active = isRouteActive(item.href);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      title={item.label}
+                      className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors group ${
+                        active
+                          ? 'bg-accent/15 text-accent font-semibold border border-accent/30'
+                          : 'text-muted hover:text-fg hover:bg-surface border border-transparent'
+                      }`}
+                    >
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${active ? 'text-accent' : 'text-muted group-hover:text-fg'}`}
+                        strokeWidth={1.75}
+                      />
+                      {!isCollapsed && (
+                        <div className="flex-1 flex items-center justify-between gap-2 overflow-hidden">
+                          <span className="truncate">{item.label}</span>
+                          {item.badge !== undefined && item.badge > 0 && (
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-xs font-mono font-semibold tabular-aml shrink-0 ${
+                                item.badgeTone === 'crimson'
+                                  ? 'bg-tier1-crimson-bg text-tier-1 border border-tier1-crimson-border'
+                                  : 'bg-tier2-amber-bg text-tier-2 border border-tier2-amber-border'
+                              }`}
+                            >
+                              {item.badge.toLocaleString()}
+                            </span>
+                          )}
+                        </div>
                       )}
-                    </div>
-                  )}
-                </Link>
-              );
-            })}
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
         </div>
 
         <div className="p-1.5 border-t border-line bg-surface/50">
           <button
             type="button"
+            disabled={isAuditor}
             onClick={resetWorkspaceData}
-            title="Reset Demo Data"
-            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-tier-1 hover:bg-tier1-crimson-bg transition-colors cursor-pointer"
+            title={isAuditor ? 'Read-Only Auditor cannot reset data' : 'Reset Demo Data'}
+            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-tier-1 hover:bg-tier1-crimson-bg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
             {!isCollapsed && <span className="truncate">Reset Demo Data</span>}
@@ -253,33 +274,40 @@ export const NavigationRail: React.FC = () => {
         title="All Workspaces"
         description="Jump to any section"
       >
-        <div className="space-y-1.5">
-          {NAV_ITEMS.map((item) => {
-            const active = isRouteActive(item.href);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileNavOpen(false)}
-                className={`min-h-11 flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border text-xs font-medium transition-colors ${
-                  active
-                    ? 'bg-accent/15 border-accent/40 text-accent font-semibold'
-                    : 'bg-surface border-line text-fg'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                  <span>{item.label}</span>
-                </span>
-                {item.badge !== undefined && item.badge > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-panel border border-line text-xs font-mono tabular-aml">
-                    {item.badge.toLocaleString()}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+        <div className="space-y-3">
+          {NAV_GROUPS.map((grp) => (
+            <div key={grp} className="space-y-1">
+              <div className="px-1 text-xs font-semibold uppercase tracking-wider text-muted">
+                {grp}
+              </div>
+              {NAV_ITEMS.filter((it) => it.group === grp).map((item) => {
+                const active = isRouteActive(item.href);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileNavOpen(false)}
+                    className={`min-h-10 flex items-center justify-between gap-3 px-3 py-2 rounded-xl border text-xs font-medium transition-colors ${
+                      active
+                        ? 'bg-accent/15 border-accent/40 text-accent font-semibold'
+                        : 'bg-surface border-line text-fg'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                      <span>{item.label}</span>
+                    </span>
+                    {item.badge !== undefined && item.badge > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-panel border border-line text-xs font-mono tabular-aml">
+                        {item.badge.toLocaleString()}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </MobileSheet>
     </>

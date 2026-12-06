@@ -137,8 +137,8 @@ export const NotificationDrawer: React.FC = () => {
         </div>
 
         <div className="p-3 border-t border-line bg-surface flex items-center justify-between text-xs text-muted font-mono tabular-aml">
-          <span>Event Broker: Connected</span>
-          <span className="text-accent font-semibold">P99 &lt; 0.82ms</span>
+          <span>Event Broker: Simulated</span>
+          <span className="text-accent font-semibold">P99 0.85ms / Peak 0.94ms</span>
         </div>
       </div>
     </div>

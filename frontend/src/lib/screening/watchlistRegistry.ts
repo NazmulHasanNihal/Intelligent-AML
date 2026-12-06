@@ -103,7 +103,7 @@ export const OFFICIAL_WATCHLIST_ENTITIES: WatchlistEntity[] = [
   {
     entityId: 'OFAC-SDN-19482',
     primaryName: 'Gulf Star Trading & Logistics LLC',
-    aliases: ['Gulf Star Commodities FZE', 'Gulf Star Trading Co.', 'Star Commodities Gulf'],
+    aliases: ['Gulf Star Commodities FZE', 'Coral Dunes Commodities FZE', 'Gulf Star Trading Co.', 'Star Commodities Gulf'],
     entityType: 'ENTITY',
     watchlistId: 'OFAC_SDN',
     country: 'United Arab Emirates',

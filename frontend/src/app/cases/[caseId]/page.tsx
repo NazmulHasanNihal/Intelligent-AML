@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, FileText, GitFork, Lock, Send } from 'lucide-react';
 import { useAppStore } from '@/store/aml-store';
+import { formatEnumLabel } from '@/lib/compliance/labels';
 import {
   Badge,
   Button,
@@ -19,8 +20,9 @@ import {
 export default function CaseDetailPage() {
   const params = useParams();
   const caseId = (params?.caseId as string) || 'CASE-2026-0881';
-  const { cases, updateCaseMilestone, addCaseNote, setFourEyesModalOpen, formatMoney } =
+  const { cases, currentBanker, updateCaseMilestone, addCaseNote, setFourEyesModalOpen, formatMoney } =
     useAppStore();
+  const isReadOnlyAuditor = currentBanker.role === 'AUDITOR' || currentBanker.role === 'MODEL_AUDITOR';
 
   const caseData = cases.find((c) => c.id === caseId) || cases[0];
   const [newNote, setNewNote] = useState('');
@@ -49,7 +51,7 @@ export default function CaseDetailPage() {
       <PageHeader
         title={`${caseData.id} · ${caseData.title}`}
         subtitle={`Lead: ${caseData.leadInvestigator} · Exposure: ${formatMoney(caseData.riskExposureBdt)}`}
-        badge={<Badge variant="review">{caseData.status.replace(/_/g, ' ')}</Badge>}
+        badge={<Badge variant="review">{formatEnumLabel(caseData.status)}</Badge>}
         actions={
           <>
             <Link href={`/graph?node=${encodeURIComponent(caseData.targetAccount)}`}>
@@ -66,6 +68,7 @@ export default function CaseDetailPage() {
               variant="danger"
               size="sm"
               icon={Lock}
+              disabled={isReadOnlyAuditor}
               onClick={() =>
                 setFourEyesModalOpen(true, {
                   actionType: 'CASE_SIGNOFF',

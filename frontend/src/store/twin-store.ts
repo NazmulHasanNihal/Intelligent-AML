@@ -93,6 +93,8 @@ export interface TwinState {
   executeStressExperiment: (cfg: Omit<StressExperimentConfig, 'rules'>) => StressExperimentResult;
 }
 
+let manualTxCounter = 0;
+
 function createInitialTwinSlice(seedOrConfig?: Partial<SimulationConfig>) {
   const world = buildSyntheticBankWorld(seedOrConfig);
   return {
@@ -106,7 +108,7 @@ function createInitialTwinSlice(seedOrConfig?: Partial<SimulationConfig>) {
       failedEvents: 0,
       duplicateEvents: 0,
       reversedEvents: 0,
-      avgLatencyMs: 0.44,
+      avgLatencyMs: 0.32,
     },
     branches: world.branches,
     customers: world.customers,
@@ -269,7 +271,7 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
         explanationSummary: '',
         relatedTxIds: [],
         groundTruthLabel: 0,
-        latencyMs: Number((0.35 + rng() * 0.35).toFixed(2)),
+        latencyMs: Number((0.22 + rng() * 0.22).toFixed(2)),
       };
 
       const evalRes = evaluateTransactionAml(tx, state.transactions, acctMap, custMap, state.rules);
@@ -300,6 +302,7 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
         settledEvents: state.metrics.settledEvents + settledDelta,
         pendingEvents: state.metrics.pendingEvents + pendingDelta,
         failedEvents: state.metrics.failedEvents + failedDelta,
+        avgLatencyMs: Number((0.22 + rng() * 0.20).toFixed(2)),
       },
     });
 
@@ -384,7 +387,8 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
     if (!src) return { ok: false, error: 'Source account not found.' };
 
     const fee = computeRailFee(params.amount, params.currency, params.rail);
-    const txId = `TX-MAN-${Date.now().toString(36).toUpperCase()}`;
+    manualTxCounter += 1;
+    const txId = `TX-MAN-${Date.now().toString(36).toUpperCase()}-${manualTxCounter}`;
     const tx: TwinTransaction = {
       id: txId,
       originalRef: `MAN-${Date.now().toString().slice(-6)}`,

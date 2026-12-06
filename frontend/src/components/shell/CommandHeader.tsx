@@ -149,7 +149,7 @@ export const CommandHeader: React.FC = () => {
 
           {isStreamRunning && (
             <div className="hidden 2xl:flex items-center text-xs pr-0.5 text-muted">
-              {([1, 2, 5] as const).map((speed) => (
+              {([1, 2, 5, 10] as const).map((speed) => (
                 <button
                   key={speed}
                   type="button"

@@ -154,6 +154,7 @@ export interface UnifiedBankingState {
   toggleStreamRunning: () => void;
   setStreamSpeed: (speed: number) => void;
   consumerLag: number;
+  liveTps: number;
   totalVolumeUsd24h: number;
   liveTransactions: LiveTransactionItem[];
   processSimulatedTick: () => void;
@@ -488,8 +489,13 @@ export const useAppStore = create<UnifiedBankingState>()(
           isLiveStreamActive: !s.isLiveStreamActive,
           isStreamRunning: !s.isStreamRunning,
         })),
-      setStreamSpeed: (speed) => set({ streamSpeed: speed }),
-      consumerLag: 0.45,
+      setStreamSpeed: (speed) =>
+        set({
+          streamSpeed: speed,
+          liveTps: speed >= 10 ? 2480 : speed >= 5 ? 1180 : speed >= 2 ? 490 : 215,
+        }),
+      consumerLag: 0.34,
+      liveTps: 215,
       totalVolumeUsd24h: 18429400,
       liveTransactions: [
         {
@@ -533,150 +539,161 @@ export const useAppStore = create<UnifiedBankingState>()(
         },
       ],
       processSimulatedTick: () => {
-        const raw = streamService.generateSyntheticTransaction() as Record<string, any>;
-        const tierCode: 1 | 2 | 3 = raw.tierCode === 1 ? 1 : raw.tierCode === 2 ? 2 : 3;
-        const decisionLabel =
-          tierCode === 1 ? 'Tier 1 Hold' : tierCode === 2 ? 'Tier 2 Review' : 'Tier 3 Clear';
-        const currency = String(raw.currency || 'USD');
-        const rawAmount = Number(raw.amount) || 1250;
-        const amountBdt =
-          currency === 'BDT'
-            ? Math.round(rawAmount)
-            : Number(raw.amountBdt) || Math.round(rawAmount * 120);
-        const amountUsd = Number((amountBdt / 120).toFixed(2));
-        const sourceAcc = String(raw.sourceAccount || 'BDM-0104-48291092');
-        const railStr = String(raw.rail || 'RTGS (BD Bank)');
+        const currentSpeed = get().streamSpeed || 1;
+        const batchCount =
+          currentSpeed >= 10 ? 4 : currentSpeed >= 5 ? 3 : currentSpeed >= 2 ? 2 : 1;
 
-        const liveItem: LiveTransactionItem = {
-          id: String(raw.id || `TX-${Math.floor(100000 + Math.random() * 900000)}`),
-          time: String(raw.timestamp || new Date().toISOString().substring(11, 19) + ' UTC'),
-          entityName: String(raw.sourceEntity || 'Commercial Client'),
-          counterpartyName: String(raw.targetEntity || 'Settlement Counterparty'),
-          amount: amountUsd,
-          amountBdt,
-          rail: railStr,
-          tierCode,
-          riskScore: Number(raw.riskScore) || 0.04,
-          decisionLabel,
-          latencyMs: Number(raw.latencyMs) || 0.45,
-        };
+        for (let b = 0; b < batchCount; b++) {
+          const raw = streamService.generateSyntheticTransaction() as Record<string, any>;
+          const tierCode: 1 | 2 | 3 = raw.tierCode === 1 ? 1 : raw.tierCode === 2 ? 2 : 3;
+          const decisionLabel =
+            tierCode === 1 ? 'Tier 1 Hold' : tierCode === 2 ? 'Tier 2 Review' : 'Tier 3 Clear';
+          const currency = String(raw.currency || 'USD');
+          const rawAmount = Number(raw.amount) || 1250;
+          const amountBdt =
+            currency === 'BDT'
+              ? Math.round(rawAmount)
+              : Number(raw.amountBdt) || Math.round(rawAmount * 120);
+          const amountUsd = Number((amountBdt / 120).toFixed(2));
+          const sourceAcc = String(raw.sourceAccount || 'BDM-0104-48291092');
+          const railStr = String(raw.rail || 'RTGS (BD Bank)');
 
-        set((s) => {
-          const nextLive = [liveItem, ...s.liveTransactions].slice(0, 16);
-          const nextLag = Number((0.36 + Math.random() * 0.32).toFixed(2));
-          const nextVol = Number((s.totalVolumeUsd24h + amountUsd).toFixed(2));
+          const liveItem: LiveTransactionItem = {
+            id: String(raw.id || `TX-${Math.floor(100000 + Math.random() * 900000)}`),
+            time: String(raw.timestamp || new Date().toISOString().substring(11, 19) + ' UTC'),
+            entityName: String(raw.sourceEntity || 'Commercial Client'),
+            counterpartyName: String(raw.targetEntity || 'Settlement Counterparty'),
+            amount: amountUsd,
+            amountBdt,
+            rail: railStr,
+            tierCode,
+            riskScore: Number(raw.riskScore) || 0.04,
+            decisionLabel,
+            latencyMs: Number((0.22 + Math.random() * 0.24).toFixed(2)),
+          };
 
-          // Update customer turnover if this account is tracked
-          const updatedCustomers = s.customers.map((c) => {
-            if (c.accountNumber !== sourceAcc && c.name !== liveItem.entityName) return c;
-            const nextActual = Math.round(c.actualMonthlyTurnoverUsd + amountUsd);
-            return {
-              ...c,
-              actualMonthlyTurnoverUsd: nextActual,
-              turnoverVarianceMultiplier: Number(
-                (nextActual / Math.max(1, c.declaredMonthlyTurnoverUsd)).toFixed(2)
-              ),
-            };
-          });
+          set((s) => {
+            const nextLive = [liveItem, ...s.liveTransactions].slice(0, 20);
+            const nextLag = Number((0.22 + Math.random() * 0.22).toFixed(2));
+            const baseTps =
+              s.streamSpeed >= 10 ? 2480 : s.streamSpeed >= 5 ? 1180 : s.streamSpeed >= 2 ? 490 : 215;
+            const nextTps = Math.round(baseTps + (Math.random() * 34 - 17));
+            const nextVol = Number((s.totalVolumeUsd24h + amountUsd).toFixed(2));
 
-          // Auto-record Large Cash / CTR entry on local rails >= 80% of configured threshold
-          let nextCtrs = s.ctrRecords;
-          const isLocalRail =
-            railStr.includes('RTGS') ||
-            railStr.includes('BEFTN') ||
-            railStr.includes('MFS') ||
-            railStr.includes('Cash');
-          const limit = s.ctrThresholdBdt || 1000000;
-          if (isLocalRail && amountBdt >= limit * 0.8) {
-            const ctrEntry: CashThresholdReport = {
-              id: `CTR-2026-${Math.floor(4000 + Math.random() * 5999)}`,
+            // Update customer turnover if this account is tracked
+            const updatedCustomers = s.customers.map((c) => {
+              if (c.accountNumber !== sourceAcc && c.name !== liveItem.entityName) return c;
+              const nextActual = Math.round(c.actualMonthlyTurnoverUsd + amountUsd);
+              return {
+                ...c,
+                actualMonthlyTurnoverUsd: nextActual,
+                turnoverVarianceMultiplier: Number(
+                  (nextActual / Math.max(1, c.declaredMonthlyTurnoverUsd)).toFixed(2)
+                ),
+              };
+            });
+
+            // Auto-record Large Cash / CTR entry on local rails >= 80% of configured threshold
+            let nextCtrs = s.ctrRecords;
+            const isLocalRail =
+              railStr.includes('RTGS') ||
+              railStr.includes('BEFTN') ||
+              railStr.includes('MFS') ||
+              railStr.includes('Cash');
+            const limit = s.ctrThresholdBdt || 1000000;
+            if (isLocalRail && amountBdt >= limit * 0.8) {
+              const ctrEntry: CashThresholdReport = {
+                id: `CTR-2026-${Math.floor(4000 + Math.random() * 5999)}`,
+                timestamp: liveItem.time,
+                accountNumber: sourceAcc,
+                entityName: liveItem.entityName,
+                branch: railStr.includes('MFS') ? 'MFS Clearing Hub' : 'Motijheel Main Branch',
+                amountNative: amountBdt,
+                amountUsd,
+                currency: 'BDT',
+                rail: railStr.includes('MFS')
+                  ? 'MFS_AGENT_AGGREGATE'
+                  : railStr.includes('RTGS')
+                    ? 'RTGS_CASH_SETTLEMENT'
+                    : 'CASH_OVER_THE_COUNTER',
+                isStructuringSuspect: amountBdt >= limit * 0.8 && amountBdt < limit,
+                thresholdPercentage: Math.round((amountBdt / limit) * 100),
+                status: amountBdt >= limit ? 'PENDING_SUBMISSION' : 'BATCHED_FOR_XML',
+              };
+              nextCtrs = [ctrEntry, ...s.ctrRecords].slice(0, 40);
+            }
+
+            if (tierCode === 3) {
+              return {
+                liveTransactions: nextLive,
+                baselineTier3Cleared: s.baselineTier3Cleared + 1,
+                totalVolumeUsd24h: nextVol,
+                consumerLag: nextLag,
+                liveTps: nextTps,
+                customers: updatedCustomers,
+                ctrRecords: nextCtrs,
+              };
+            }
+
+            const newAlert: CommercialAlert = {
+              id: `ALT-${Math.floor(995000 + Math.random() * 4999)}`,
               timestamp: liveItem.time,
-              accountNumber: sourceAcc,
+              account: sourceAcc,
               entityName: liveItem.entityName,
-              branch: railStr.includes('MFS') ? 'MFS Clearing Hub' : 'Motijheel Main Branch',
-              amountNative: amountBdt,
-              amountUsd,
-              currency: 'BDT',
-              rail: railStr.includes('MFS')
-                ? 'MFS_AGENT_AGGREGATE'
-                : railStr.includes('RTGS')
-                  ? 'RTGS_CASH_SETTLEMENT'
-                  : 'CASH_OVER_THE_COUNTER',
-              isStructuringSuspect: amountBdt >= limit * 0.8 && amountBdt < limit,
-              thresholdPercentage: Math.round((amountBdt / limit) * 100),
-              status: amountBdt >= limit ? 'PENDING_SUBMISSION' : 'BATCHED_FOR_XML',
+              amount: liveItem.amount,
+              amountBdt: liveItem.amountBdt,
+              rail: liveItem.rail,
+              bic: String(raw.bic || 'BDMKBDDH'),
+              counterparty: String(raw.targetAccount || 'AE-EBIL-4412-8819-3301'),
+              counterpartyName: liveItem.counterpartyName,
+              counterpartyBic: 'EBILAEAD',
+              counterpartyCountry: railStr.includes('SWIFT') ? 'United Arab Emirates' : 'Bangladesh',
+              tier: decisionLabel,
+              tierCode,
+              riskScore: liveItem.riskScore,
+              status: 'PENDING_TRIAGE',
+              assignee: tierCode === 1 ? 'Amina Rahman, CFE' : 'Tanvir Ahmed',
+              typology:
+                tierCode === 1
+                  ? 'Suspicious Pass-Through Burst'
+                  : 'Borderline Cash Concentration',
+              typologyBadge: tierCode === 1 ? 'Urgent Burst' : 'Cash Review',
+              decisionSet: tierCode === 1 ? 'Urgent Hold' : 'Officer Review',
+              slaMinutesLeft: tierCode === 1 ? 45 : 180,
+              whyFlagged:
+                tierCode === 1
+                  ? `Rapid transfer burst on ${liveItem.rail} above expected customer threshold.`
+                  : `Unusual transfer speed near daily reporting limit on ${liveItem.rail}.`,
+              flowConservationRatio: tierCode === 1 ? 0.98 : 0.72,
+              velocityBurstScore: tierCode === 1 ? 4.4 : 2.6,
             };
-            nextCtrs = [ctrEntry, ...s.ctrRecords].slice(0, 40);
-          }
 
-          if (tierCode === 3) {
+            let nextNotifs = s.notifications;
+            if (tierCode === 1) {
+              const notif: NotificationItem = {
+                id: `NOTIF-${Date.now()}`,
+                timestamp: 'Just now',
+                title: `Urgent Hold: ${liveItem.entityName}`,
+                description: `${newAlert.id} held $${amountUsd.toLocaleString()} on ${liveItem.rail}.`,
+                type: 'SLA_WARNING',
+                read: false,
+                linkedHref: `/triage?q=${encodeURIComponent(newAlert.id)}`,
+              };
+              nextNotifs = [notif, ...s.notifications].slice(0, 12);
+            }
+
             return {
               liveTransactions: nextLive,
-              baselineTier3Cleared: s.baselineTier3Cleared + 1,
+              alerts: [newAlert, ...s.alerts].slice(0, 2060),
               totalVolumeUsd24h: nextVol,
               consumerLag: nextLag,
+              liveTps: nextTps,
               customers: updatedCustomers,
               ctrRecords: nextCtrs,
+              notifications: nextNotifs,
             };
-          }
-
-          const newAlert: CommercialAlert = {
-            id: `ALT-${Math.floor(995000 + Math.random() * 4999)}`,
-            timestamp: liveItem.time,
-            account: sourceAcc,
-            entityName: liveItem.entityName,
-            amount: liveItem.amount,
-            amountBdt: liveItem.amountBdt,
-            rail: liveItem.rail,
-            bic: String(raw.bic || 'BDMKBDDH'),
-            counterparty: String(raw.targetAccount || 'AE-EBIL-4412-8819-3301'),
-            counterpartyName: liveItem.counterpartyName,
-            counterpartyBic: 'EBILAEAD',
-            counterpartyCountry: railStr.includes('SWIFT') ? 'United Arab Emirates' : 'Bangladesh',
-            tier: decisionLabel,
-            tierCode,
-            riskScore: liveItem.riskScore,
-            status: 'PENDING_TRIAGE',
-            assignee: tierCode === 1 ? 'Amina Rahman, CFE' : 'Tanvir Ahmed',
-            typology:
-              tierCode === 1
-                ? 'Suspicious Pass-Through Burst'
-                : 'Borderline Cash Concentration',
-            typologyBadge: tierCode === 1 ? 'Urgent Burst' : 'Cash Review',
-            decisionSet: tierCode === 1 ? 'Urgent Hold' : 'Officer Review',
-            slaMinutesLeft: tierCode === 1 ? 45 : 180,
-            whyFlagged:
-              tierCode === 1
-                ? `Rapid transfer burst on ${liveItem.rail} above expected customer threshold.`
-                : `Unusual transfer speed near daily reporting limit on ${liveItem.rail}.`,
-            flowConservationRatio: tierCode === 1 ? 0.98 : 0.72,
-            velocityBurstScore: tierCode === 1 ? 4.4 : 2.6,
-          };
-
-          let nextNotifs = s.notifications;
-          if (tierCode === 1) {
-            const notif: NotificationItem = {
-              id: `NOTIF-${Date.now()}`,
-              timestamp: 'Just now',
-              title: `Urgent Hold: ${liveItem.entityName}`,
-              description: `${newAlert.id} held $${amountUsd.toLocaleString()} on ${liveItem.rail}.`,
-              type: 'SLA_WARNING',
-              read: false,
-              linkedHref: `/triage?q=${encodeURIComponent(newAlert.id)}`,
-            };
-            nextNotifs = [notif, ...s.notifications].slice(0, 12);
-          }
-
-          return {
-            liveTransactions: nextLive,
-            alerts: [newAlert, ...s.alerts].slice(0, 2060),
-            totalVolumeUsd24h: nextVol,
-            consumerLag: nextLag,
-            customers: updatedCustomers,
-            ctrRecords: nextCtrs,
-            notifications: nextNotifs,
-          };
-        });
+          });
+        }
       },
       triggerScenarioSimulation: (scenario) => {
         const nowStr = new Date().toISOString().substring(11, 19) + ' UTC';

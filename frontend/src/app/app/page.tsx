@@ -74,6 +74,7 @@ export default function SurveillanceOverviewPage() {
     toggleStreamRunning,
     setStreamSpeed,
     consumerLag,
+    liveTps,
     totalVolumeUsd24h,
     formatMoney,
     triggerScenarioSimulation,
@@ -303,8 +304,8 @@ export default function SurveillanceOverviewPage() {
             </div>
             <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line tabular-aml">
               <span className="font-mono">Peak: {peakMs.toFixed(2)} ms (Simulated)</span>
-              <span className="text-tier-3 font-semibold">
-                {isStreamRunning ? `Live ${streamSpeed}x` : 'Paused'}
+              <span className="text-tier-3 font-semibold font-mono">
+                {isStreamRunning ? `${liveTps.toLocaleString()} tx/s · ${streamSpeed}x` : 'Paused'}
               </span>
             </div>
           </div>
@@ -458,7 +459,7 @@ export default function SurveillanceOverviewPage() {
               >
                 {isStreamRunning ? 'Live' : 'Paused'}
               </button>
-              {([1, 2, 5] as const).map((spd) => (
+              {([1, 2, 5, 10] as const).map((spd) => (
                 <button
                   key={spd}
                   type="button"

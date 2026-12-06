@@ -28,7 +28,7 @@ export default function TransactionTimeMachinePage() {
 
   useEffect(() => {
     if (!isPlaying) return;
-    const delay = speed === '5' ? 140 : speed === '2' ? 320 : 620;
+    const delay = speed === '5' ? 65 : speed === '2' ? 160 : 380;
     const timer = setInterval(() => {
       setCursorIndex((prev) => (prev >= safeMax ? 1 : prev + 1));
     }, delay);

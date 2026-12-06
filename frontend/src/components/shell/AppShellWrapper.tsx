@@ -29,7 +29,9 @@ export function AppShellWrapper({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isStandalone || !isStreamRunning) return;
-    const intervalMs = streamSpeed >= 5 ? 650 : streamSpeed >= 2 ? 1500 : 3000;
+    // Top-tier commercial clearing cadence: continuous real-time feed
+    const intervalMs =
+      streamSpeed >= 10 ? 60 : streamSpeed >= 5 ? 110 : streamSpeed >= 2 ? 210 : 400;
     const timer = setInterval(() => {
       processSimulatedTick();
     }, intervalMs);

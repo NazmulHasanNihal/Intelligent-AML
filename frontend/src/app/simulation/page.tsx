@@ -83,7 +83,8 @@ export default function SimulationControlCenterPage() {
 
   useEffect(() => {
     if (!isSimulationRunning) return;
-    const ms = Math.max(250, Math.round(1400 / config.speedMultiplier));
+    // Real-time top-tier bank clearing burst cadence
+    const ms = Math.max(60, Math.round(420 / config.speedMultiplier));
     const timer = setInterval(() => {
       const batch = stepSimulationBatch();
       pushFlaggedTwinAlerts(batch);
@@ -164,8 +165,17 @@ export default function SimulationControlCenterPage() {
 
       {/* Observability Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 tabular-aml">
-        <KpiTile title="Generated Events" value={metrics.generatedEvents.toLocaleString()} helper={`Tick #${simTickCounter}`} />
-        <KpiTile title="Settled Entries" value={metrics.settledEvents.toLocaleString()} tone="tier-3" />
+        <KpiTile
+          title="Generated Events"
+          value={metrics.generatedEvents.toLocaleString()}
+          helper={`Tick #${simTickCounter} · ${Math.round((config.batchSize * 1000) / Math.max(60, Math.round(420 / config.speedMultiplier))).toLocaleString()} tx/s`}
+        />
+        <KpiTile
+          title="Settled Entries"
+          value={metrics.settledEvents.toLocaleString()}
+          tone="tier-3"
+          helper={`Avg ${metrics.avgLatencyMs.toFixed(2)} ms/tx`}
+        />
         <KpiTile title="Pending / On Hold" value={metrics.pendingEvents.toLocaleString()} tone="tier-2" />
         <KpiTile title="Reversed / Failed" value={`${metrics.reversedEvents} / ${metrics.failedEvents}`} tone="tier-1" />
         <KpiTile title="Customers / Accounts" value={`${customers.length} / ${accounts.length}`} helper={`${branches.length} branches`} />
@@ -224,7 +234,7 @@ export default function SimulationControlCenterPage() {
               value={config.batchSize}
               onChange={(v) => updateConfig({ batchSize: v })}
               min={5}
-              max={25}
+              max={100}
               unit=" tx"
             />
             <Slider

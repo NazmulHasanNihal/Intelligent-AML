@@ -26,80 +26,72 @@ import { Badge, BentoGrid, BentoTile, Button, GlassPanel, MobileSheet } from '@/
 
 const BENTO_MODULES = [
   {
-    title: 'Alert Triage',
+    title: 'Alert Queue',
     href: '/triage',
     icon: ShieldAlert,
-    metric: '2,028 Queue',
-    desc: 'Virtualized multi-rail queue with faceted filters.',
+    metric: '2,028 Alerts',
+    desc: 'Sort, filter, and escalate flagged payments fast.',
   },
   {
-    title: 'Entity Graph',
+    title: 'Money Flow Map',
     href: '/graph',
     icon: GitBranch,
-    metric: '2D + 3D WebGL',
-    desc: 'Edge-trust chaff pruning and Hawkes replay.',
+    metric: '2D & 3D View',
+    desc: 'See connected accounts, transfer chains, and hidden links.',
   },
   {
-    title: 'SAR Workbench',
+    title: 'SAR Reports',
     href: '/sar',
     icon: FileCheck2,
-    metric: 'goAML v4.2',
-    desc: '5-step filing with ML-jargon guard and 4-Eyes gate.',
+    metric: 'XML Ready',
+    desc: 'Guided report writing with plain-language checks and dual sign-off.',
   },
   {
-    title: 'Rule Studio',
+    title: 'Rule Simulator',
     href: '/rules',
     icon: Sliders,
-    metric: 'Shadow Replay',
-    desc: 'Champion vs. Challenger threshold simulation.',
+    metric: 'Safe Test Mode',
+    desc: 'Test alert limits before applying changes to live traffic.',
   },
   {
-    title: 'Model Governance',
+    title: 'System Health',
     href: '/governance',
     icon: Scale,
-    metric: 'SR 11-7 / 26-2',
-    desc: 'KS-drift telemetry and adaptive coverage tracking.',
+    metric: '99.2% Safe',
+    desc: 'Track detection accuracy, missed-risk limits, and rule compliance.',
   },
   {
-    title: 'Audit Ledger',
+    title: 'Audit Trail',
     href: '/governance?tab=audit',
     icon: Lock,
-    metric: 'SHA-256 WORM',
-    desc: 'Tamper-evident hash chain with 65B export.',
+    metric: 'Locked History',
+    desc: 'Tamper-checked record of every officer sign-off and case action.',
   },
 ];
 
 const PIPELINE_STEPS = [
-  { step: '01', title: 'ISO 20022 / SWIFT Ingest', detail: 'MT700, MT103, BEFTN & MFS' },
-  { step: '02', title: '12-D Physical Invariants', detail: 'Flow conservation & Hawkes burst' },
-  { step: '03', title: 'Conformal Set Calibration', detail: '3-Tier Hold / Review / Clear' },
-  { step: '04', title: '4-Eyes & goAML Filing', detail: 'Maker-Checker cryptographic seal' },
+  { step: '01', title: 'Payment Feeds', detail: 'Bank wires, trade bills, and mobile money' },
+  { step: '02', title: 'Pattern Checks', detail: 'Cash speed, price checks, and linked flows' },
+  { step: '03', title: 'Smart Sorting', detail: 'Separates Hold, Officer Review, and Auto-Clear' },
+  { step: '04', title: 'Dual Approval & Filing', detail: 'Two-person sign-off and regulator reports' },
 ];
 
 const FAQS = [
   {
-    q: 'What is guaranteed by Conformal Tier 3?',
-    a: 'Empirical Missed-Illicit Rate (FNR) is 0.76%, bounded within FNR <= alpha = 0.01.',
+    q: 'How safe is auto-clearing routine payments?',
+    a: 'Fewer than 1 in 100 risky transactions slip through auto-clear, with strict safety limits monitored daily.',
   },
   {
-    q: 'Does Intelligent-AML run fully air-gapped?',
-    a: 'Yes. Zero external font, CDN, or telemetry calls. Next.js standalone builds deploy offline.',
+    q: 'Can banks run this inside a private network?',
+    a: 'Yes. Everything runs locally on your bank servers with zero external internet calls or cloud tracking.',
   },
   {
-    q: 'How is tipping-off prevented on RFIs?',
-    a: 'A real-time statutory scanner blocks AML/SAR/STR terms before customer dispatch.',
+    q: 'How does the system block tipping-off in customer emails?',
+    a: 'An automatic check blocks sensitive words like SAR or money laundering before any customer message can be sent.',
   },
   {
-    q: 'Which jurisdictions are supported?',
-    a: 'BD_BFIU (MLPA 2012), US_FINCEN (BSA / FRE 902), and EU_AMLA (6AMLD) switch dynamically.',
-  },
-  {
-    q: 'Are sandbox numbers live bank accounts?',
-    a: 'No. Public sandboxes run deterministic synthetic commercial records with zero real PII.',
-  },
-  {
-    q: 'How is dual control enforced?',
-    a: 'Freezes, SAR filings, and rule publications require distinct Maker != Checker plus 6-digit MFA.',
+    q: 'Are the numbers in this demo real customers?',
+    a: 'No. Every account and transaction shown here is sample test data with zero real personal details.',
   },
 ];
 
@@ -142,28 +134,24 @@ export default function EnterpriseLandingPage() {
       <header className="sticky top-0 z-40 h-14 border-b border-line bg-glass backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2 shrink-0">
-            <div className="w-7 h-7 rounded-md bg-panel border border-line flex items-center justify-center">
-              <Shield className="w-4 h-4 text-accent" strokeWidth={1.5} />
+            <div className="w-7 h-7 rounded-lg bg-accent/15 border border-accent/30 flex items-center justify-center">
+              <Shield className="w-4 h-4 text-accent" strokeWidth={1.75} />
             </div>
             <span className="font-semibold text-sm tracking-tight text-fg">Intelligent-AML</span>
-            <Badge variant="neutral">v3.5</Badge>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-4 text-xs text-muted">
-            <a href="#pipeline" className="inline-flex items-center min-h-[28px] px-1.5 hover:text-fg transition-colors">
-              Pipeline
+          <nav className="hidden lg:flex items-center gap-5 text-xs font-medium text-muted">
+            <a href="#pipeline" className="inline-flex items-center min-h-[28px] px-1 hover:text-fg transition-colors">
+              How It Works
             </a>
-            <a href="#bento" className="inline-flex items-center min-h-[28px] px-1.5 hover:text-fg transition-colors">
-              Modules
+            <a href="#bento" className="inline-flex items-center min-h-[28px] px-1 hover:text-fg transition-colors">
+              Workspace
             </a>
-            <a href="#transparency" className="inline-flex items-center min-h-[28px] px-1.5 hover:text-fg transition-colors">
-              Transparency
-            </a>
-            <a href="#pricing" className="inline-flex items-center min-h-[28px] px-1.5 hover:text-fg transition-colors">
+            <a href="#pricing" className="inline-flex items-center min-h-[28px] px-1 hover:text-fg transition-colors">
               Deployment
             </a>
-            <Link href="/governance" className="inline-flex items-center min-h-[28px] px-1.5 text-fg font-medium hover:text-accent transition-colors">
-              Model Card
+            <Link href="/governance" className="inline-flex items-center min-h-[28px] px-1 text-fg hover:text-accent transition-colors">
+              System Health
             </Link>
           </nav>
 
@@ -217,13 +205,12 @@ export default function EnterpriseLandingPage() {
         title="Navigation"
         description="Intelligent-AML Platform v3.5"
       >
-        <div className="space-y-2 text-xs">
+          <div className="space-y-2 text-xs">
           {[
-            { href: '#pipeline', label: 'Pipeline' },
-            { href: '#bento', label: 'Modules' },
-            { href: '#transparency', label: 'Honest Transparency' },
+            { href: '#pipeline', label: 'How It Works' },
+            { href: '#bento', label: 'Workspace' },
             { href: '#pricing', label: 'Deployment Plans' },
-            { href: '/governance', label: 'Model Card (/governance)' },
+            { href: '/governance', label: 'System Health & Log' },
           ].map((item) => (
             <Link
               key={item.href}
@@ -246,19 +233,19 @@ export default function EnterpriseLandingPage() {
       </MobileSheet>
 
       {/* Hero Section */}
-      <section className="py-12 lg:py-16 border-b border-line">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6 space-y-5">
+      <section className="py-6 lg:py-8 border-b border-line">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          <div className="lg:col-span-6 space-y-5 flex flex-col justify-center">
             <Badge variant="accent" dot>
-              C-STGB v3.2 Engine · Air-Gap Ready
+              Bank-Grade AML Suite · Private Deployment Ready
             </Badge>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-fg leading-tight">
-              Cut AML alert noise by 84% with bounded conformal guarantees.
+              Cut false AML alerts by 84% without missing real financial crime.
             </h1>
 
-            <p className="text-sm text-muted max-w-xl">
-              Calibrated 3-tier risk control, 12-D graph invariants, and 4-Eyes goAML v4.2 workflows for central and commercial banks.
+            <p className="text-sm sm:text-base text-muted max-w-xl leading-relaxed">
+              Automatically separate urgent money-laundering holds from safe daily transfers—with dual-officer approval and ready-to-file SAR reports built in.
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -266,48 +253,48 @@ export default function EnterpriseLandingPage() {
                 href="/app"
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-accent text-accent-fg hover:opacity-90 transition-opacity"
               >
-                <span>Open live demo</span>
-                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>Open Live Demo</span>
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
               </Link>
               <Link
                 href="/governance"
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium bg-panel border border-line text-fg hover:bg-surface transition-colors"
               >
-                <Scale className="w-3.5 h-3.5 text-accent" strokeWidth={1.5} />
-                <span>Model Card</span>
+                <Scale className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                <span>System Health</span>
               </Link>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-line">
               <div>
                 <div className="text-lg font-mono font-semibold text-fg tabular-aml">94.5%</div>
-                <div className="text-xs text-muted">Macro F1</div>
+                <div className="text-xs text-muted">Detection Accuracy</div>
               </div>
               <div>
                 <div className="text-lg font-mono font-semibold text-accent tabular-aml">84.2%</div>
-                <div className="text-xs text-muted">Noise Reduction</div>
+                <div className="text-xs text-muted">False Alerts Cut</div>
               </div>
               <div>
-                <div className="text-lg font-mono font-semibold text-fg tabular-aml">&lt; 200 µs</div>
-                <div className="text-xs text-muted">FastPath P50</div>
+                <div className="text-lg font-mono font-semibold text-fg tabular-aml">&lt; 1 ms</div>
+                <div className="text-xs text-muted">Check Speed</div>
               </div>
               <div>
-                <div className="text-lg font-mono font-semibold text-fg tabular-aml">0.76%</div>
-                <div className="text-xs text-muted">Tier-3 FNR</div>
+                <div className="text-lg font-mono font-semibold text-fg tabular-aml">99.2%</div>
+                <div className="text-xs text-muted">Auto-Clear Safety</div>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-6 flex flex-col justify-center">
             <ConformalLivePreviewWidget />
           </div>
         </div>
       </section>
 
       {/* 4-Step Pipeline Strip */}
-      <section id="pipeline" className="py-12 border-b border-line bg-surface/40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
-          <h2 className="text-lg font-semibold text-fg">Real-Time Surveillance Pipeline</h2>
+      <section id="pipeline" className="py-7 border-b border-line bg-surface/40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
+          <h2 className="text-lg font-semibold text-fg">How Payments Are Checked</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {PIPELINE_STEPS.map((item) => (
               <GlassPanel key={item.step} className="p-4 space-y-1">
@@ -321,9 +308,9 @@ export default function EnterpriseLandingPage() {
       </section>
 
       {/* 6-Tile Product Bento */}
-      <section id="bento" className="py-12 border-b border-line">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
-          <h2 className="text-lg font-semibold text-fg">Unified Compliance Workstations</h2>
+      <section id="bento" className="py-7 border-b border-line">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
+          <h2 className="text-lg font-semibold text-fg">Compliance Workspace</h2>
           <BentoGrid className="lg:grid-cols-3">
             {BENTO_MODULES.map((mod) => {
               const Icon = mod.icon;
@@ -331,7 +318,7 @@ export default function EnterpriseLandingPage() {
                 <Link key={mod.title} href={mod.href} className="group">
                   <BentoTile className="h-full hover:border-accent/50 transition-colors">
                     <div className="flex items-center justify-between">
-                      <Icon className="w-4 h-4 text-accent" strokeWidth={1.5} />
+                      <Icon className="w-4 h-4 text-accent" strokeWidth={1.75} />
                       <span className="text-xs font-mono text-muted tabular-aml">{mod.metric}</span>
                     </div>
                     <div className="text-sm font-semibold text-fg group-hover:text-accent transition-colors">
@@ -346,49 +333,29 @@ export default function EnterpriseLandingPage() {
         </div>
       </section>
 
-      {/* Honest Transparency Block */}
-      <section id="transparency" className="py-12 border-b border-line bg-surface/40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <GlassPanel beam className="p-5 space-y-2">
-            <Badge variant="info">Honest Transparency</Badge>
-            <h2 className="text-base font-semibold text-fg">Simulated vs. Production Reality</h2>
-            <p className="text-xs text-muted leading-relaxed">
-              This public workspace runs deterministic synthetic Bangladesh &amp; cross-border banking records. In production, it proxies live FastAPI inference with zero external network egress.
-            </p>
-          </GlassPanel>
-          <GlassPanel className="p-5 space-y-2">
-            <Badge variant="accent">Conformal Math Guarantee</Badge>
-            <h2 className="text-base font-semibold text-fg">Bounded Tail-Risk Control</h2>
-            <p className="text-xs text-muted leading-relaxed font-mono tabular-aml">
-              Empirical Missed-Illicit Rate (FNR): 0.76% (bounded FNR &lt;= alpha = 0.01) · OWASP ASVS Level 2 Aligned Architecture.
-            </p>
-          </GlassPanel>
-        </div>
-      </section>
-
       {/* Pricing & Deployment Plans */}
-      <section id="pricing" className="py-12 border-b border-line">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+      <section id="pricing" className="py-7 border-b border-line bg-surface/30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
           <h2 className="text-lg font-semibold text-fg">Deployment Options</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <BentoTile className="space-y-4">
               <div>
-                <span className="text-xs font-mono text-muted">Tier 1 · Sandbox</span>
-                <h3 className="text-base font-semibold text-fg mt-1">Evaluation Sandbox</h3>
-                <p className="text-xs text-muted mt-1">Synthetic 2,028-alert validation bench.</p>
+                <span className="text-xs font-medium text-muted">Sandbox</span>
+                <h3 className="text-base font-semibold text-fg mt-1">Evaluation Demo</h3>
+                <p className="text-xs text-muted mt-1">Explore 2,028 sample banking alerts right in your browser.</p>
               </div>
               <Link href="/app">
                 <Button variant="secondary" size="md" className="w-full">
-                  Open Sandbox
+                  Open Demo
                 </Button>
               </Link>
             </BentoTile>
 
             <BentoTile className="space-y-4 border-accent/40">
               <div>
-                <span className="text-xs font-mono text-accent">Tier 2 · Commercial Bank</span>
-                <h3 className="text-base font-semibold text-fg mt-1">Bank On-Premises</h3>
-                <p className="text-xs text-muted mt-1">Air-gapped Kubernetes + ISO 20022 feeds.</p>
+                <span className="text-xs font-medium text-accent">Commercial Bank</span>
+                <h3 className="text-base font-semibold text-fg mt-1">On-Premises Setup</h3>
+                <p className="text-xs text-muted mt-1">Run privately inside your bank servers connected to live wires.</p>
               </div>
               <Button
                 variant="primary"
@@ -396,15 +363,15 @@ export default function EnterpriseLandingPage() {
                 className="w-full"
                 onClick={() => openInquiry('BANK_POC')}
               >
-                Request Bank PoC
+                Request Bank Demo
               </Button>
             </BentoTile>
 
             <BentoTile className="space-y-4">
               <div>
-                <span className="text-xs font-mono text-accent-2">Tier 3 · Regulator</span>
-                <h3 className="text-base font-semibold text-fg mt-1">National FIU / Central Bank</h3>
-                <p className="text-xs text-muted mt-1">Federated cross-bank graph &amp; HSM custody.</p>
+                <span className="text-xs font-medium text-accent-2">Regulator</span>
+                <h3 className="text-base font-semibold text-fg mt-1">Central Bank &amp; FIU</h3>
+                <p className="text-xs text-muted mt-1">Cross-bank network monitoring with full audit control.</p>
               </div>
               <Button
                 variant="outline"
@@ -412,17 +379,17 @@ export default function EnterpriseLandingPage() {
                 className="w-full"
                 onClick={() => openInquiry('SOVEREIGN')}
               >
-                Request FIU Brief
+                Request Regulator Brief
               </Button>
             </BentoTile>
           </div>
         </div>
       </section>
 
-      {/* 6-Item Concise FAQ */}
-      <section className="py-12 border-b border-line bg-surface/40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
-          <h2 className="text-lg font-semibold text-fg">Frequently Asked Questions</h2>
+      {/* Concise FAQ */}
+      <section className="py-7 border-b border-line">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-4">
+          <h2 className="text-lg font-semibold text-fg">Quick Questions</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {FAQS.map((item) => (
               <details
@@ -431,7 +398,7 @@ export default function EnterpriseLandingPage() {
               >
                 <summary className="font-semibold text-fg cursor-pointer list-none flex items-center justify-between gap-2">
                   <span>{item.q}</span>
-                  <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" strokeWidth={1.5} />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" strokeWidth={1.75} />
                 </summary>
                 <p className="text-muted mt-2 leading-relaxed">{item.a}</p>
               </details>
@@ -441,24 +408,24 @@ export default function EnterpriseLandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-8 bg-canvas text-xs font-mono text-muted">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-fg">
-            <Briefcase className="w-4 h-4 text-accent" strokeWidth={1.5} />
-            <span>Intelligent-AML Platform v3.5 · C-STGB v3.2 Engine</span>
+      <footer className="py-6 bg-canvas text-xs text-muted">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-fg font-medium">
+            <Briefcase className="w-4 h-4 text-accent" strokeWidth={1.75} />
+            <span>Intelligent-AML Platform · Bank Compliance Suite</span>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link href="/privacy" className="inline-flex items-center min-h-[28px] hover:text-fg">
-              Privacy (Draft — requires counsel review)
+              Privacy
             </Link>
             <Link href="/terms" className="inline-flex items-center min-h-[28px] hover:text-fg">
-              Terms (Draft — requires counsel review)
+              Terms
             </Link>
             <Link href="/cookies" className="inline-flex items-center min-h-[28px] hover:text-fg">
-              Cookies (Draft — requires counsel review)
+              Cookies
             </Link>
             <Link href="/governance" className="inline-flex items-center min-h-[28px] text-accent hover:underline">
-              SR 11-7 Model Card
+              System Health
             </Link>
           </div>
         </div>

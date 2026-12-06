@@ -194,7 +194,7 @@ function ThemeSpecimenCard({ mode }: { mode: 'dark' | 'light' }) {
         <KpiTile
           title="Noise Reduction"
           value="84.2%"
-          helper="alpha = 0.01"
+          helper="Last 30 days"
           icon={Activity}
           tone="accent"
         />
@@ -339,7 +339,7 @@ export default function StyleguidePage() {
               label="4-Eyes Maker-Checker Lock"
             />
             <Slider
-              label="Conformal Coverage (1 - alpha)"
+              label="Safety Margin (%)"
               value={sliderVal}
               onChange={setSliderVal}
               min={90}
@@ -398,9 +398,9 @@ export default function StyleguidePage() {
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent>
-                  <p className="text-xs text-fg font-semibold">Conformal Alpha = 0.01</p>
+                  <p className="text-xs text-fg font-semibold">Safety Target: 99%</p>
                   <p className="text-xs text-muted mt-1">
-                    Empirical Missed-Illicit Rate (FNR): 0.76% (bounded FNR &lt;= 0.01).
+                    Missed Suspicious Rate: 0.76% (below 1% limit).
                   </p>
                 </PopoverContent>
               </Popover>
@@ -428,7 +428,7 @@ export default function StyleguidePage() {
         <h2 className="text-sm font-semibold text-fg">Workflow Stepper</h2>
         <Stepper
           steps={[
-            { id: 's1', label: 'Ingest & Conformal Score', detail: '11.8ms P95', status: 'complete' },
+            { id: 's1', label: 'Screen & Score Payment', detail: '11.8ms avg', status: 'complete' },
             { id: 's2', label: 'Analyst Triage & Evidence', detail: 'In Progress', status: 'current' },
             { id: 's3', label: '4-Eyes Checker Sign-Off', detail: 'MLCO Queue', status: 'upcoming' },
             { id: 's4', label: 'goAML v4.2 XML Filing', detail: 'BFIU STR-1', status: 'upcoming' },
@@ -508,7 +508,7 @@ export default function StyleguidePage() {
               <span className="text-xs font-semibold text-fg block">Secondary Forensic Pane</span>
               <RiskPill tier="tier-1" />
               <p className="text-xs text-muted">
-                Empirical Missed-Illicit Rate (FNR): 0.76% (bounded FNR &lt;= alpha = 0.01).
+                Missed Suspicious Rate: 0.76% (below the 1% bank limit).
               </p>
             </div>
           }

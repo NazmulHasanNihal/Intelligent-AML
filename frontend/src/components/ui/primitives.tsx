@@ -280,7 +280,7 @@ export function RiskPill({ tier, label, className }: RiskPillProps) {
     <span
       className={cn(
         'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-r-md rounded-l-xs border border-l-2',
-        'text-xs font-mono font-semibold whitespace-nowrap select-none tabular-aml',
+        'text-xs font-medium whitespace-nowrap select-none tabular-aml',
         meta.classes,
         className
       )}
@@ -328,7 +328,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs font-mono font-medium select-none whitespace-nowrap',
+        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-medium select-none whitespace-nowrap',
         variants[variant],
         className
       )}
@@ -353,7 +353,7 @@ export const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      'inline-flex items-center gap-1 rounded-lg bg-surface p-1 border border-line',
+      'inline-flex items-center gap-1 rounded-lg bg-surface p-1 border border-line max-w-full overflow-x-auto',
       className
     )}
     {...props}

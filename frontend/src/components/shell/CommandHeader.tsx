@@ -74,61 +74,58 @@ export const CommandHeader: React.FC = () => {
   const unreadNotifCount = notifications.filter((n) => !n.read).length;
 
   return (
-    <header className="w-full h-14 px-3 sm:px-4 border-b border-line bg-panel/95 backdrop-blur-md flex items-center justify-between gap-2 shrink-0 select-none max-w-full overflow-hidden">
-      {/* Left: Mobile Drawer Trigger, Brand + v3.5, Engine Mode & Live Stream */}
-      <div className="flex items-center gap-2 shrink-0">
+    <header className="w-full h-12 px-2.5 sm:px-4 bg-panel/95 flex items-center justify-between gap-2 shrink-0 select-none max-w-full overflow-hidden">
+      {/* Left: Mobile Drawer Trigger, Brand, Engine Mode & Live Stream */}
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink">
         <button
           type="button"
           onClick={() => setMobileNavOpen(true)}
           aria-label="Open navigation drawer"
-          className="md:hidden min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg border border-line bg-surface text-fg cursor-pointer"
+          className="md:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg border border-line bg-surface text-fg cursor-pointer shrink-0"
         >
-          <Menu className="w-4 h-4" strokeWidth={1.5} />
+          <Menu className="w-4 h-4" strokeWidth={1.75} />
         </button>
 
         <Link
           href="/"
-          className="flex items-center gap-2 pr-2 sm:pr-3 border-r border-line cursor-pointer"
+          className="flex items-center gap-2 pr-2 sm:pr-3 border-r border-line cursor-pointer shrink-0"
         >
-          <div className="w-2 h-2 rounded-full bg-accent shrink-0" />
-          <span className="font-semibold text-xs tracking-tight text-fg hidden sm:inline">
+          <div className="w-2.5 h-2.5 rounded-full bg-accent shrink-0" />
+          <span className="font-semibold text-sm tracking-tight text-fg sr-only sm:not-sr-only">
             Intelligent-AML
-          </span>
-          <span className="px-1.5 py-0.5 rounded text-xs font-mono text-muted bg-surface border border-line">
-            v3.5
           </span>
         </Link>
 
-        {/* Active BFF Engine Mode Pill */}
+        {/* Active Execution Mode Pill */}
         <span
-          className={`hidden xl:inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono border ${
+          className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border shrink-0 ${
             engineMode === 'fastapi-live'
               ? 'bg-tier3-emerald-bg text-tier-3 border-tier3-emerald-border'
               : 'bg-surface text-accent-2 border-line'
           }`}
-          title="Active Backend Execution Mode (X-AML-Engine-Mode)"
+          title="Connection mode"
         >
-          {engineMode === 'fastapi-live' ? 'FASTAPI LIVE' : 'SERVERLESS DEMO'}
+          {engineMode === 'fastapi-live' ? 'Live Server' : 'Demo Mode'}
         </span>
 
         {/* Global Stream Control Pill */}
-        <div className="flex items-center gap-1 bg-surface p-0.5 rounded-lg border border-line">
+        <div className="flex items-center gap-0.5 bg-surface p-0.5 rounded-lg border border-line shrink-0">
           <button
             type="button"
             onClick={toggleStreamRunning}
-            className={`px-2 py-1 rounded text-xs font-mono font-medium cursor-pointer transition-colors flex items-center gap-1 shrink-0 ${
+            className={`px-2 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors flex items-center gap-1 shrink-0 ${
               isStreamRunning
                 ? 'bg-tier3-emerald-bg text-tier-3'
                 : 'bg-tier2-amber-bg text-tier-2'
             }`}
-            title={isStreamRunning ? 'Pause Ingestion Stream' : 'Resume Ingestion Stream'}
+            title={isStreamRunning ? 'Pause Live Feed' : 'Resume Live Feed'}
           >
-            <Zap className="w-3 h-3 shrink-0" strokeWidth={1.5} />
-            <span>{isStreamRunning ? 'LIVE' : 'PAUSED'}</span>
+            <Zap className="w-3 h-3 shrink-0" strokeWidth={1.75} />
+            <span>{isStreamRunning ? 'Live' : 'Paused'}</span>
           </button>
 
           {isStreamRunning && (
-            <div className="hidden lg:flex items-center text-xs font-mono pr-1 text-muted">
+            <div className="hidden lg:flex items-center text-xs pr-0.5 text-muted">
               {([1, 2, 5] as const).map((speed) => (
                 <button
                   key={speed}
@@ -150,21 +147,30 @@ export const CommandHeader: React.FC = () => {
       <button
         type="button"
         onClick={() => setCommandPaletteOpen(true)}
-        className="flex-1 max-w-xs px-3 py-1.5 rounded-lg bg-surface hover:bg-panel-raised border border-line text-xs text-muted items-center justify-between gap-2 cursor-pointer transition-colors hidden md:flex"
+        aria-label="Search alerts or accounts"
+        className="hidden md:inline-flex lg:hidden p-2 rounded-lg bg-surface hover:bg-panel-raised border border-line text-muted hover:text-fg cursor-pointer transition-colors shrink-0"
+        title="Search alerts or accounts (⌘K)"
+      >
+        <Search className="w-3.5 h-3.5" strokeWidth={1.75} />
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setCommandPaletteOpen(true)}
+        className="flex-1 max-w-xs px-3 py-1.5 rounded-lg bg-surface hover:bg-panel-raised border border-line text-xs text-muted items-center justify-between gap-2 cursor-pointer transition-colors hidden lg:flex min-w-0"
       >
         <div className="flex items-center gap-2 truncate">
-          <Search className="w-3.5 h-3.5 text-muted shrink-0" strokeWidth={1.5} />
-          <span className="font-mono text-xs truncate">Search alerts, BICs...</span>
+          <Search className="w-3.5 h-3.5 text-muted shrink-0" strokeWidth={1.75} />
+          <span className="text-xs truncate">Search alerts or accounts...</span>
         </div>
         <kbd className="px-1.5 py-0.5 rounded text-xs font-mono bg-panel border border-line text-muted shrink-0">
           ⌘K
         </kbd>
       </button>
 
-      {/* Right: Jurisdiction, Connectors, Shortcuts, Currency, i18n, PII, Bell, Theme & Persona */}
-      <div className="flex items-center gap-1.5 shrink-0">
-        {/* Dynamic Jurisdiction Switcher (nuqs URL-synced) */}
-        <div className="hidden sm:flex items-center p-0.5 bg-surface rounded-lg border border-line text-xs font-mono">
+      {/* Right: Jurisdiction, Connectors, Currency, i18n, Privacy, Bell, Theme & Persona */}
+      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div className="hidden sm:flex items-center p-0.5 bg-surface rounded-lg border border-line text-xs">
           {(['BD_BFIU', 'US_FINCEN', 'EU_AMLA'] as JurisdictionCode[]).map((jCode) => {
             const jur = JURISDICTIONS[jCode];
             const isSelected = activeJurisdiction === jCode;
@@ -174,12 +180,12 @@ export const CommandHeader: React.FC = () => {
                 key={jCode}
                 type="button"
                 onClick={() => updateJurisdiction(jCode)}
-                className={`min-h-[26px] px-2 rounded transition-colors cursor-pointer inline-flex items-center justify-center ${
+                className={`min-h-[26px] px-2 rounded-md transition-colors cursor-pointer inline-flex items-center justify-center ${
                   isSelected
                     ? 'bg-panel font-semibold text-accent border border-accent/30'
                     : 'text-muted hover:text-fg'
                 }`}
-                title={`${jur.name} (${jur.statutoryAct})`}
+                title={jur.name}
               >
                 {jur.shortCode}
               </button>
@@ -187,122 +193,112 @@ export const CommandHeader: React.FC = () => {
           })}
         </div>
 
-        {/* Currency Switcher */}
         <button
           type="button"
           onClick={toggleDisplayCurrency}
-          className="hidden lg:flex px-2 py-1 rounded-lg text-xs font-mono font-semibold bg-surface hover:bg-panel-raised text-accent border border-line transition-colors cursor-pointer items-center gap-1 tabular-aml"
-          title="Toggle BDT / USD display currency"
+          className="hidden lg:flex px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface hover:bg-panel-raised text-accent border border-line transition-colors cursor-pointer items-center gap-1 tabular-aml"
+          title="Switch currency display (BDT / USD)"
         >
           <span>{displayCurrency === 'BDT' ? '৳ BDT' : '$ USD'}</span>
         </button>
 
-        {/* Language Switcher (EN / BN) */}
         <button
           type="button"
           onClick={toggleLanguage}
-          className="px-2 py-1 rounded-lg text-xs font-mono font-semibold bg-surface hover:bg-panel-raised text-fg border border-line transition-colors cursor-pointer flex items-center gap-1"
-          title="Toggle English / Bangla"
+          className="px-2 py-1.5 rounded-lg text-xs font-medium bg-surface hover:bg-panel-raised text-fg border border-line transition-colors cursor-pointer flex items-center gap-1 shrink-0"
+          title="Switch English / Bangla"
         >
-          <Globe className="w-3.5 h-3.5 text-accent-2" strokeWidth={1.5} aria-hidden="true" />
-          <span>{language === 'en' ? 'EN' : 'বাং'}</span>
+          <Globe className="w-3.5 h-3.5 text-accent-2" strokeWidth={1.75} aria-hidden="true" />
+          <span className="hidden sm:inline">{language === 'en' ? 'EN' : 'বাং'}</span>
           <span className="sr-only">Toggle language</span>
         </button>
 
-        {/* Connectors Hub Drawer Trigger */}
         <button
           type="button"
           onClick={() => setConnectorsOpen(true)}
-          aria-label="Open Connectors Hub"
-          title="Open Connectors Hub (Webhooks, Watchlists, Bulk CSV/JSON Import)"
-          className="p-2 rounded-lg bg-surface hover:bg-panel-raised text-muted hover:text-fg border border-line transition-colors cursor-pointer hidden sm:inline-flex"
+          aria-label="Open Integrations"
+          title="Bank Connectors & Data Import"
+          className="p-2 rounded-lg bg-surface hover:bg-panel-raised text-muted hover:text-fg border border-line transition-colors cursor-pointer hidden lg:inline-flex"
         >
-          <PlugZap className="w-3.5 h-3.5 text-accent" strokeWidth={1.5} />
+          <PlugZap className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
         </button>
 
-        {/* Keyboard Shortcuts Sheet Trigger */}
         <button
           type="button"
           onClick={() => setShortcutsOpen(true)}
-          aria-label="Open Keyboard Shortcuts"
+          aria-label="Keyboard Shortcuts"
           title="Keyboard Shortcuts (?)"
-          className="p-2 rounded-lg bg-surface hover:bg-panel-raised text-muted hover:text-fg border border-line transition-colors cursor-pointer hidden lg:inline-flex"
+          className="p-2 rounded-lg bg-surface hover:bg-panel-raised text-muted hover:text-fg border border-line transition-colors cursor-pointer hidden xl:inline-flex"
         >
-          <HelpCircle className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <HelpCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
         </button>
 
-        {/* Audited 60-Second PII Reveal Button */}
         <button
           type="button"
           onClick={() => (piiActive ? remaskPii() : void revealPii())}
-          className={`px-2 py-1 rounded-lg text-xs font-mono font-semibold flex items-center gap-1.5 border transition-colors cursor-pointer tabular-aml ${
+          aria-label={piiActive ? `Visible (${remainingPiiSec}s) — click to hide IDs` : 'Show IDs for 60 seconds'}
+          className={`px-2 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors cursor-pointer tabular-aml shrink-0 ${
             piiActive
               ? 'bg-tier2-amber-bg text-tier-2 border-tier2-amber-border'
               : 'bg-surface text-fg border-line hover:bg-panel-raised'
           }`}
           title={
             piiActive
-              ? `PII unmasked (${remainingPiiSec}s remaining)`
-              : 'Reveal PII globally for 60 seconds (Audited to WORM Ledger)'
+              ? `Full IDs visible (${remainingPiiSec}s remaining)`
+              : 'Show full customer IDs for 60 seconds'
           }
         >
           {piiActive ? (
-            <EyeOff className="w-3.5 h-3.5 text-tier-2" strokeWidth={1.5} aria-hidden="true" />
+            <EyeOff className="w-3.5 h-3.5 text-tier-2" strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <Eye className="w-3.5 h-3.5 text-muted" strokeWidth={1.5} aria-hidden="true" />
+            <Eye className="w-3.5 h-3.5 text-muted" strokeWidth={1.75} aria-hidden="true" />
           )}
           <span className="hidden xl:inline">
-            {piiActive ? `PII (${remainingPiiSec}s)` : 'Reveal PII'}
-          </span>
-          <span className="sr-only">
-            {piiActive ? 'Re-mask PII immediately' : 'Reveal PII for 60 seconds (Audited)'}
+            {piiActive ? `Visible (${remainingPiiSec}s)` : 'Show IDs'}
           </span>
         </button>
 
-        {/* Operational Notification Bell */}
         <button
           type="button"
           onClick={() => setNotificationDrawerOpen(true)}
-          className="relative p-2 rounded-lg bg-surface hover:bg-panel-raised text-muted hover:text-fg border border-line transition-colors cursor-pointer"
+          className="relative p-2 rounded-lg bg-surface hover:bg-panel-raised text-muted hover:text-fg border border-line transition-colors cursor-pointer shrink-0"
         >
-          <Bell className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-          <span className="sr-only">Open Operational Notifications</span>
+          <Bell className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+          <span className="sr-only">Notifications</span>
           {unreadNotifCount > 0 && (
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-tier-1 text-tier-1-fg font-bold text-xs flex items-center justify-center font-mono tabular-aml">
+            <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-tier-1 text-tier-1-fg font-bold text-xs flex items-center justify-center font-mono tabular-aml">
               {unreadNotifCount}
             </span>
           )}
         </button>
 
-        {/* Theme Switcher */}
         <button
           type="button"
           onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-          aria-label="Toggle Night Ledger Dark or Federal Paper Light Theme"
-          className="p-2 rounded-lg bg-surface hover:bg-panel-raised text-muted hover:text-fg border border-line transition-colors cursor-pointer"
-          title="Toggle Dark / Light Theme"
+          aria-label="Toggle Dark / Light Theme"
+          className="p-2 rounded-lg bg-surface hover:bg-panel-raised text-muted hover:text-fg border border-line transition-colors cursor-pointer shrink-0"
+          title="Switch Light / Dark Mode"
         >
           {isClient && theme === 'light' ? (
-            <Moon className="w-3.5 h-3.5 text-fg" strokeWidth={1.5} aria-hidden="true" />
+            <Moon className="w-3.5 h-3.5 text-fg" strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <Sun className="w-3.5 h-3.5 text-tier-2" strokeWidth={1.5} aria-hidden="true" />
+            <Sun className="w-3.5 h-3.5 text-tier-2" strokeWidth={1.75} aria-hidden="true" />
           )}
         </button>
 
-        {/* Officer Persona Switcher */}
         <button
           type="button"
           onClick={() => setRoleModalOpen(true)}
-          className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface hover:bg-panel-raised border border-line cursor-pointer transition-colors text-xs font-mono shrink-0"
+          className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface hover:bg-panel-raised border border-line cursor-pointer transition-colors text-xs shrink-0"
         >
-          <div className="w-5 h-5 rounded-full bg-accent/20 border border-accent/40 text-accent font-bold text-xs flex items-center justify-center shrink-0">
+          <div className="w-6 h-6 rounded-full bg-accent text-accent-fg font-bold text-xs flex items-center justify-center shrink-0">
             {currentBanker.avatar}
           </div>
-          <span className="font-semibold text-fg hidden sm:inline truncate max-w-[100px]">
+          <span className="font-medium text-fg hidden lg:inline truncate max-w-[92px]">
             {currentBanker.role}
           </span>
-          <span className="sr-only">Switch Officer Persona</span>
-          <ChevronDown className="w-3 h-3 text-muted shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <span className="sr-only">Switch Role</span>
+          <ChevronDown className="w-3 h-3 text-muted shrink-0 hidden sm:block" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
     </header>

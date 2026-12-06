@@ -1,7 +1,8 @@
 'use client';
 
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { useAppStore } from '@/store/aml-store';
 import { CommandHeader } from '@/components/shell/CommandHeader';
 import { DemoDisclaimerBanner } from '@/components/shell/DemoDisclaimerBanner';
 import { NavigationRail } from '@/components/shell/NavigationRail';
@@ -15,29 +16,42 @@ import { RoleSwitchModal } from '@/components/auth/RoleSwitchModal';
 
 export function AppShellWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const isStreamRunning = useAppStore((s) => s.isStreamRunning);
+  const streamSpeed = useAppStore((s) => s.streamSpeed);
+  const processSimulatedTick = useAppStore((s) => s.processSimulatedTick);
+
   const isStandalone =
     pathname === '/' ||
     pathname.startsWith('/terms') ||
     pathname.startsWith('/privacy') ||
     pathname.startsWith('/styleguide');
 
+  useEffect(() => {
+    if (isStandalone || !isStreamRunning) return;
+    const intervalMs = streamSpeed >= 5 ? 650 : streamSpeed >= 2 ? 1500 : 3000;
+    const timer = setInterval(() => {
+      processSimulatedTick();
+    }, intervalMs);
+    return () => clearInterval(timer);
+  }, [isStandalone, isStreamRunning, streamSpeed, processSimulatedTick]);
+
   if (isStandalone) {
     return <main className="min-h-screen bg-canvas text-fg">{children}</main>;
   }
 
   return (
-    <>
-      <div className="fixed top-0 left-0 right-0 z-40 bg-panel/95 backdrop-blur-md">
+    <div className="min-h-screen flex flex-col bg-canvas text-fg overflow-x-clip">
+      <div className="sticky top-0 left-0 right-0 z-40 bg-panel/95 border-b border-line">
         <DemoDisclaimerBanner />
-        <Suspense fallback={<div className="h-14 border-b border-line bg-panel" />}>
+        <Suspense fallback={<div className="h-12 bg-panel" />}>
           <CommandHeader />
         </Suspense>
       </div>
 
-      <div className="flex pt-[5.25rem] min-h-[calc(100vh-5.25rem)]">
+      <div className="flex flex-1 min-h-0">
         <NavigationRail />
 
-        <main className="flex-1 min-w-0 bg-canvas text-fg overflow-y-auto pb-16 md:pb-6">
+        <main className="flex-1 min-w-0 bg-canvas text-fg pb-16 md:pb-4">
           <FirstRunTour />
           {children}
         </main>
@@ -49,6 +63,6 @@ export function AppShellWrapper({ children }: { children: React.ReactNode }) {
       <ShortcutsModal />
       <FourEyesApprovalModal />
       <RoleSwitchModal />
-    </>
+    </div>
   );
 }

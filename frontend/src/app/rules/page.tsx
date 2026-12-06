@@ -25,6 +25,8 @@ export default function RuleStudioPage() {
     whitelistedEntities,
     whitelistEntity,
     setFourEyesModalOpen,
+    logAuditAction,
+    addToast,
   } = useAppStore();
 
   const [crcAlphaPct, setCrcAlphaPct] = useState(1.0); // 1.0% -> alpha = 0.01
@@ -71,11 +73,11 @@ export default function RuleStudioPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
+    <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
-        title="Rule Studio (Shadow Mode) & Whitelisting"
-        subtitle="Replay Champion vs. Challenger thresholds across all 2,028 alerts (Illustrative / Synthetic Replay)."
-        badge={<Badge variant="info" dot>Illustrative / Synthetic Replay</Badge>}
+        title="Rules & Trusted List"
+        subtitle="Test new alert rules safely before turning them on for all traffic."
+        badge={<Badge variant="info" dot>Safe Test Mode</Badge>}
         actions={
           <Button
             variant="danger"
@@ -84,54 +86,66 @@ export default function RuleStudioPage() {
             onClick={() =>
               setFourEyesModalOpen(true, {
                 actionType: 'PUBLISH_CHALLENGER_RULE',
-                actionTitle: `Publish Thresholds (α=${(crcAlphaPct / 100).toFixed(3)}, TBML=${tbmlDivergencePct}%)`,
+                actionTitle: `Publish Rule Update (Safety=${crcAlphaPct}%, Trade Limit=${tbmlDivergencePct}%)`,
                 targetId: 'RULE_ENGINE_PROD',
+                onApproved: () => {
+                  void logAuditAction(
+                    'RULE_THRESHOLDS_UPDATED',
+                    `Published updated detection thresholds (Safety Margin=${crcAlphaPct}%, Price Gap=${tbmlDivergencePct}%, Speed=${mfsVelocity}/hr).`,
+                    'RULE_ENGINE_PROD'
+                  );
+                  addToast(
+                    'Detection Rules Updated',
+                    `Active thresholds updated cleanly (Trade Gap ${tbmlDivergencePct}%, Speed ${mfsVelocity}/hr).`,
+                    'success'
+                  );
+                },
               })
             }
           >
-            Publish Rule Changes (4-Eyes)
+            Approve Rule Changes (Dual Sign-Off)
           </Button>
         }
       />
 
       <BentoGrid>
         <KpiTile
-          title="Champion Active Alerts"
+          title="Current Alerts"
           value={replayStats.baseCount.toLocaleString()}
-          helper="Current production baseline"
+          helper="Active rules baseline"
           tone="neutral"
         />
         <KpiTile
-          title="Challenger Projected Alerts"
+          title="Simulated Alerts"
           value={replayStats.challengerTriggered.toLocaleString()}
-          helper="Illustrative synthetic replay"
+          helper="Estimated under new limits"
           tone="accent"
         />
         <KpiTile
-          title="Projected Alert Delta"
+          title="Alert Change"
           value={`${replayStats.delta >= 0 ? '+' : ''}${replayStats.delta.toLocaleString()}`}
-          helper="Across 2,028 multi-rail alerts"
+          helper="Across 2,028 transfers"
           tone={replayStats.delta <= 0 ? 'tier-3' : 'tier-2'}
         />
         <KpiTile
-          title="Analyst Hours Saved"
+          title="Staff Time Saved"
           value={`${replayStats.hoursSaved.toLocaleString()} hrs`}
-          helper="Illustrative (~17m per alert)"
+          helper="Estimated analyst hours"
           tone="tier-3"
         />
       </BentoGrid>
 
       <Tabs defaultValue="shadow">
         <TabsList>
-          <TabsTrigger value="shadow">Shadow Replay Controls</TabsTrigger>
-          <TabsTrigger value="whitelist">Time-Bound Whitelisting ({whitelistedEntities.length})</TabsTrigger>
+          <TabsTrigger value="shadow">Rule Simulator</TabsTrigger>
+          <TabsTrigger value="whitelist">Trusted Accounts ({whitelistedEntities.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="shadow" className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="rounded-xl bg-panel border border-line p-4 space-y-4">
-            <h2 className="text-sm font-semibold text-fg">Threshold Parameters</h2>
+            <h2 className="text-sm font-semibold text-fg">Alert Limits</h2>
             <Slider
-              label="Conformal Error Alpha (%)"
+              label="Safety Margin (%)"
               value={crcAlphaPct}
               onChange={setCrcAlphaPct}
               min={0.5}
@@ -140,7 +154,7 @@ export default function RuleStudioPage() {
               unit="%"
             />
             <Slider
-              label="TBML Customs Divergence Floor (%)"
+              label="Trade Price Gap Limit (%)"
               value={tbmlDivergencePct}
               onChange={setTbmlDivergencePct}
               min={50}
@@ -149,7 +163,7 @@ export default function RuleStudioPage() {
               unit="%"
             />
             <Slider
-              label="MFS Hawkes Velocity Threshold (λ)"
+              label="Transfer Speed Limit"
               value={mfsVelocity}
               onChange={setMfsVelocity}
               min={1}
@@ -160,19 +174,19 @@ export default function RuleStudioPage() {
           </div>
 
           <div className="rounded-xl bg-panel border border-line p-4 space-y-4">
-            <h2 className="text-sm font-semibold text-fg">Rule Module Toggles</h2>
+            <h2 className="text-sm font-semibold text-fg">Active Checks</h2>
             <Switch
               checked={ruleTbmlEnabled}
               onCheckedChange={setRuleTbmlEnabled}
-              label="ASYCUDA HS-Code Unit Price Divergence Rule"
+              label="Check Overpriced Trade Invoices"
             />
             <Switch
               checked={ruleMfsEnabled}
               onCheckedChange={setRuleMfsEnabled}
-              label="Multi-Agent MFS Sub-CTR Structuring Detector"
+              label="Flag Split Cash & Mobile Transfers"
             />
             <p className="text-xs text-muted pt-2 border-t border-line">
-              All threshold changes execute in shadow replay before 4-Eyes production promotion.
+              All changes run in test mode first and require two-person approval before going live.
             </p>
           </div>
         </TabsContent>

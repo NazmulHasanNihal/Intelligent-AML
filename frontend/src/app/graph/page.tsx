@@ -71,9 +71,9 @@ interface SubgraphEdge {
 }
 
 const SCENARIOS = [
-  { id: 'meghna', label: 'Meghna TBML Ring', node: 'BD22-EBLB-4829-1092-8823' },
-  { id: 'mfs', label: 'MFS Cash Smurfing', node: 'MFS-BKASH-0171-8840' },
-  { id: 'offshore', label: 'Cayman Conduit', node: 'KY-CIMA-7719-4402-1102' },
+  { id: 'meghna', label: 'Trade Overpricing', node: 'BD22-EBLB-4829-1092-8823' },
+  { id: 'mfs', label: 'Split Cash Ring', node: 'MFS-BKASH-0171-8840' },
+  { id: 'offshore', label: 'Offshore Transfers', node: 'KY-CIMA-7719-4402-1102' },
 ];
 
 function ForensicGraphStudioInner() {
@@ -213,9 +213,10 @@ function ForensicGraphStudioInner() {
       layout: {
         name: 'cose',
         animate: false,
-        nodeRepulsion: () => 8500,
-        idealEdgeLength: () => 110,
-        padding: 28,
+        nodeRepulsion: () => 24000,
+        nodeOverlap: 32,
+        idealEdgeLength: () => 150,
+        padding: 36,
       },
     });
 
@@ -261,22 +262,22 @@ function ForensicGraphStudioInner() {
             value={renderMode}
             onChange={setRenderMode}
             options={[
-              { value: '2D', label: '2D Planar', icon: GitBranch },
-              { value: '3D', label: '3D WebGL', icon: Box },
-              { value: 'LIST', label: 'Node List', icon: List },
+              { value: '2D', label: '2D Map', icon: GitBranch },
+              { value: '3D', label: '3D View', icon: Box },
+              { value: 'LIST', label: 'List', icon: List },
             ]}
           />
         </div>
 
         <div className="flex items-center gap-1.5">
           <Badge variant="accent" dot>
-            {visibleNodes.length} Nodes · {prunedChaffCount} Chaff Pruned
+            {visibleNodes.length} Accounts · {prunedChaffCount} Routine Hidden
           </Badge>
           <Button
             variant="outline"
             size="sm"
             icon={RotateCcw}
-            onClick={() => cyRef.current?.fit(undefined, 30)}
+            onClick={() => cyRef.current?.fit(undefined, 36)}
           >
             Fit
           </Button>
@@ -291,10 +292,10 @@ function ForensicGraphStudioInner() {
         </div>
       </div>
 
-      {/* Sliders: Edge Trust Gate (g_ij) & Hawkes Temporal Playback (Δt) */}
+      {/* Sliders: Routine Link Filter & Timeline Playback */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg bg-surface border border-line p-3">
         <Slider
-          label="Edge Trust Gate (g_ij)"
+          label="Hide Routine Transfers"
           value={Number((trustGate * 100).toFixed(0))}
           onChange={(v) => setTrustGate(Number((v / 100).toFixed(2)))}
           min={0}
@@ -309,10 +310,10 @@ function ForensicGraphStudioInner() {
             icon={isPlaying ? Pause : Play}
             onClick={() => setIsPlaying(!isPlaying)}
           >
-            {isPlaying ? 'Pause' : 'Play Δt'}
+            {isPlaying ? 'Pause' : 'Play'}
           </Button>
           <Slider
-            label="Hawkes Temporal Playback (Δt)"
+            label="Timeline Playback"
             value={hawkesTime}
             onChange={setHawkesTime}
             min={10}
@@ -323,7 +324,7 @@ function ForensicGraphStudioInner() {
       </div>
 
       {/* Canvas / Accessible Node List */}
-      <div className="h-[400px] w-full rounded-xl border border-line bg-canvas overflow-hidden relative">
+      <div className="h-[420px] sm:h-[460px] w-full rounded-xl border border-line bg-canvas overflow-hidden relative">
         {loading ? (
           <div className="p-4">
             <Skeleton className="h-[360px] w-full" />
@@ -384,24 +385,24 @@ function ForensicGraphStudioInner() {
       </div>
 
       <TabsList className="w-full grid grid-cols-4">
-        <TabsTrigger value="telemetry">Telemetry</TabsTrigger>
-        <TabsTrigger value="resolve">Merge</TabsTrigger>
-        <TabsTrigger value="sanctions">Sanctions</TabsTrigger>
-        <TabsTrigger value="ubo">UBO</TabsTrigger>
+        <TabsTrigger value="telemetry">Details</TabsTrigger>
+        <TabsTrigger value="resolve">Link</TabsTrigger>
+        <TabsTrigger value="sanctions">Watchlists</TabsTrigger>
+        <TabsTrigger value="ubo">Owners</TabsTrigger>
       </TabsList>
 
       <TabsContent value="telemetry" className="space-y-3">
-        <div className="grid grid-cols-2 gap-2 font-mono tabular-aml">
+        <div className="grid grid-cols-2 gap-2 tabular-aml">
           <div className="rounded-lg bg-panel border border-line p-3">
-            <span className="text-muted block">P(Illicit)</span>
-            <span className="text-lg font-semibold text-tier-1">
+            <span className="text-muted block">Risk Score</span>
+            <span className="font-mono text-lg font-semibold text-tier-1">
               {(selectedNode.riskScore * 100).toFixed(1)}%
             </span>
           </div>
           <div className="rounded-lg bg-panel border border-line p-3">
-            <span className="text-muted block">Φ_flow / λ_u</span>
-            <span className="text-sm font-semibold text-fg">
-              {selectedNode.phiFlow} / {selectedNode.lambdaU}
+            <span className="text-muted block">Pass-Through / Speed</span>
+            <span className="font-mono text-sm font-semibold text-fg">
+              {Math.round(selectedNode.phiFlow * 100)}% / {selectedNode.lambdaU}
             </span>
           </div>
         </div>
@@ -424,7 +425,7 @@ function ForensicGraphStudioInner() {
 
       <TabsContent value="resolve" className="space-y-3">
         <p className="text-muted">
-          Consolidate duplicate shadow/conduit accounts into {selectedNode.id} and append WORM cluster hash.
+          Consolidate duplicate or linked accounts into {selectedNode.id} and record the update in the audit log.
         </p>
         <select
           value={mergeTargetId}
@@ -471,10 +472,10 @@ function ForensicGraphStudioInner() {
   );
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-4">
+    <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
-        title="Forensic Cash Flow Studio"
-        subtitle="Multi-hop 2D/3D network analysis with edge-trust chaff pruning and Hawkes temporal playback."
+        title="Money Flow Map"
+        subtitle="Explore connected accounts, transfer chains, and timeline activity."
         actions={
           <div className="flex flex-wrap gap-1.5">
             {SCENARIOS.map((sc) => (

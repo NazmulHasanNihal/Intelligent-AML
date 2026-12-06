@@ -63,12 +63,12 @@ export const PiiText: React.FC<PiiTextProps> = ({ value, type = 'account', class
       setLocalRevealUntil(expires);
       void logAuditAction(
         'UNMASK_PII_REQUESTED',
-        `Officer unmasked sensitive customer PII (${value.substring(0, 4)}***) for 60s under audited custody.`,
+        `Officer viewed masked customer IDs (${value.substring(0, 4)}***) for 60s.`,
         value
       );
       addToast(
-        'PII Access Logged (60s)',
-        'Customer unmasking event appended to WORM audit ledger.',
+        'ID Access Logged (60s)',
+        'Customer ID view recorded in the audit log.',
         'info'
       );
     } else {

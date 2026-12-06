@@ -32,7 +32,22 @@ import {
 import { screenWatchlistCandidate } from '@/lib/screening/watchlistRegistry';
 import { Language, DisplayCurrency, TRANSLATIONS } from '@/lib/i18n/translations';
 import { formatCurrencyAmount } from '@/lib/i18n/formatters';
+import { streamService } from '@/lib/streamGenerator';
 import { indexedDbStorage } from './aml-idb-storage';
+
+export interface LiveTransactionItem {
+  id: string;
+  time: string;
+  entityName: string;
+  counterpartyName: string;
+  amount: number;
+  amountBdt: number;
+  rail: string;
+  tierCode: 1 | 2 | 3;
+  riskScore: number;
+  decisionLabel: string;
+  latencyMs: number;
+}
 
 export interface ToastItem {
   id: string;
@@ -128,7 +143,11 @@ export interface UnifiedBankingState {
   toggleStreamRunning: () => void;
   setStreamSpeed: (speed: number) => void;
   consumerLag: number;
-  liveTransactions: any[];
+  liveTransactions: LiveTransactionItem[];
+  processSimulatedTick: () => void;
+  triggerScenarioSimulation: (
+    scenario: 'overpriced-trade' | 'split-cash' | 'offshore-loop' | 'clean-payroll'
+  ) => void;
 
   // Global PII Masking with Audited 60-Second Reveal
   piiRevealedUntil: number;
@@ -452,8 +471,252 @@ export const useAppStore = create<UnifiedBankingState>()(
           isStreamRunning: !s.isStreamRunning,
         })),
       setStreamSpeed: (speed) => set({ streamSpeed: speed }),
-      consumerLag: 0.82,
-      liveTransactions: [],
+      consumerLag: 0.45,
+      liveTransactions: [
+        {
+          id: 'TX-884921',
+          time: '09:50:12 UTC',
+          entityName: 'Square Fashion & Apparels Ltd',
+          counterpartyName: 'DBS Trade Services (Singapore)',
+          amount: 42800,
+          amountBdt: 5136000,
+          rail: 'SWIFT MT700 (LC)',
+          tierCode: 3,
+          riskScore: 0.04,
+          decisionLabel: 'Tier 3 Clear',
+          latencyMs: 0.42,
+        },
+        {
+          id: 'TX-884920',
+          time: '09:50:08 UTC',
+          entityName: 'Meghna Industrial & Agro Ltd',
+          counterpartyName: 'Gulf Star Commodities FZE',
+          amount: 48500,
+          amountBdt: 5820000,
+          rail: 'SWIFT MT700 (LC)',
+          tierCode: 1,
+          riskScore: 0.984,
+          decisionLabel: 'Tier 1 Hold',
+          latencyMs: 0.58,
+        },
+        {
+          id: 'TX-884919',
+          time: '09:50:03 UTC',
+          entityName: 'PRAN Agro Business Ltd',
+          counterpartyName: 'Bangladesh Bank RTGS Hub',
+          amount: 18500,
+          amountBdt: 2220000,
+          rail: 'RTGS (BD Bank)',
+          tierCode: 3,
+          riskScore: 0.03,
+          decisionLabel: 'Tier 3 Clear',
+          latencyMs: 0.39,
+        },
+      ],
+      processSimulatedTick: () => {
+        const raw = streamService.generateSyntheticTransaction() as Record<string, any>;
+        const tierCode: 1 | 2 | 3 = raw.tierCode === 1 ? 1 : raw.tierCode === 2 ? 2 : 3;
+        const decisionLabel =
+          tierCode === 1 ? 'Tier 1 Hold' : tierCode === 2 ? 'Tier 2 Review' : 'Tier 3 Clear';
+        const amountUsd = Number(raw.amount) || 1250;
+        const amountBdt = Number(raw.amountBdt) || Math.round(amountUsd * 120);
+        const liveItem: LiveTransactionItem = {
+          id: String(raw.id || `TX-${Math.floor(100000 + Math.random() * 900000)}`),
+          time: String(raw.timestamp || new Date().toISOString().substring(11, 19) + ' UTC'),
+          entityName: String(raw.sourceEntity || 'Commercial Client'),
+          counterpartyName: String(raw.targetEntity || 'Settlement Counterparty'),
+          amount: amountUsd,
+          amountBdt,
+          rail: String(raw.rail || 'RTGS'),
+          tierCode,
+          riskScore: Number(raw.riskScore) || 0.04,
+          decisionLabel,
+          latencyMs: Number(raw.latencyMs) || 0.45,
+        };
+
+        set((s) => {
+          const nextLive = [liveItem, ...s.liveTransactions].slice(0, 16);
+          const nextLag = Number((0.36 + Math.random() * 0.32).toFixed(2));
+          if (tierCode === 3) {
+            return {
+              liveTransactions: nextLive,
+              baselineTier3Cleared: s.baselineTier3Cleared + 1,
+              consumerLag: nextLag,
+            };
+          }
+
+          const newAlert: CommercialAlert = {
+            id: `ALT-${Math.floor(995000 + Math.random() * 4999)}`,
+            timestamp: liveItem.time,
+            account: String(raw.sourceAccount || 'BD22-EBLB-4829-1092-8823'),
+            entityName: liveItem.entityName,
+            amount: liveItem.amount,
+            amountBdt: liveItem.amountBdt,
+            rail: liveItem.rail,
+            bic: String(raw.bic || 'EBLBBDDH'),
+            counterparty: String(raw.targetAccount || 'AE-EBIL-4412-8819-3301'),
+            counterpartyName: liveItem.counterpartyName,
+            counterpartyBic: 'EBILAEAD',
+            counterpartyCountry: String(raw.rail || '').includes('SWIFT') ? 'United Arab Emirates' : 'Bangladesh',
+            tier: decisionLabel,
+            tierCode,
+            riskScore: liveItem.riskScore,
+            status: 'PENDING_TRIAGE',
+            assignee: tierCode === 1 ? 'Amina Rahman, CFE' : 'Tanvir Ahmed',
+            typology:
+              tierCode === 1
+                ? 'Suspicious Pass-Through Burst'
+                : 'Borderline Cash Concentration',
+            typologyBadge: tierCode === 1 ? 'Urgent Burst' : 'Cash Review',
+            decisionSet: tierCode === 1 ? 'Urgent Hold' : 'Officer Review',
+            slaMinutesLeft: tierCode === 1 ? 45 : 180,
+            whyFlagged:
+              tierCode === 1
+                ? `Rapid transfer burst on ${liveItem.rail} above expected customer threshold.`
+                : `Unusual transfer speed near daily reporting limit on ${liveItem.rail}.`,
+            flowConservationRatio: tierCode === 1 ? 0.98 : 0.72,
+            velocityBurstScore: tierCode === 1 ? 4.4 : 2.6,
+          };
+
+          return {
+            liveTransactions: nextLive,
+            alerts: [newAlert, ...s.alerts].slice(0, 2060),
+            consumerLag: nextLag,
+          };
+        });
+      },
+      triggerScenarioSimulation: (scenario) => {
+        const nowStr = new Date().toISOString().substring(11, 19) + ' UTC';
+        const presets = {
+          'overpriced-trade': {
+            entityName: 'Meghna Industrial & Agro Processing Ltd',
+            account: 'BD22-EBLB-4829-1092-8823',
+            counterpartyName: 'Gulf Star Commodities FZE (Dubai)',
+            counterparty: 'AE-EBIL-4412-8819-3301',
+            amount: 48500,
+            rail: 'SWIFT MT700 (LC)',
+            tierCode: 1 as const,
+            riskScore: 0.984,
+            typology: 'Overpriced Trade Bill',
+            typologyBadge: 'TBML',
+            whyFlagged: 'Trade bill price for cotton is +333.7% higher than standard customs value.',
+            country: 'United Arab Emirates',
+          },
+          'split-cash': {
+            entityName: 'Delta River Logistics & Freight',
+            account: 'BD04-BRAC-1109-8421-4402',
+            counterpartyName: 'Motijheel Multi-Branch Desk',
+            counterparty: 'BD04-BRAC-8820-1002-7714',
+            amount: 7950,
+            rail: 'BEFTN / Cash Counter',
+            tierCode: 1 as const,
+            riskScore: 0.932,
+            typology: 'Split Cash Deposits',
+            typologyBadge: 'Cash Split',
+            whyFlagged: 'Repeated cash deposits of ৳9,54,000 BDT placed just under the ৳10,00,000 reporting limit.',
+            country: 'Bangladesh',
+          },
+          'offshore-loop': {
+            entityName: 'Pacific Commodities Pte Ltd',
+            account: 'SG-DBS-8819-3301-4491',
+            counterpartyName: 'Apex Cayman Capital HoldCo',
+            counterparty: 'KY-CAYM-7712-9012-3310',
+            amount: 31200,
+            rail: 'SWIFT MT103',
+            tierCode: 2 as const,
+            riskScore: 0.64,
+            typology: 'Offshore Pass-Through Chain',
+            typologyBadge: 'Offshore Loop',
+            whyFlagged: 'Multi-hop offshore transfer passed 96% of incoming funds onward within 25 minutes.',
+            country: 'Cayman Islands',
+          },
+          'clean-payroll': {
+            entityName: 'Walton Hi-Tech Industries PLC',
+            account: 'BD08-SONA-9901-7721-5540',
+            counterpartyName: 'Local Employee Salary Clearing',
+            counterparty: 'BD08-SONA-0001-PAYROLL-01',
+            amount: 14200,
+            rail: 'BEFTN Payroll',
+            tierCode: 3 as const,
+            riskScore: 0.03,
+            typology: 'Normal Staff Payroll',
+            typologyBadge: 'Safe',
+            whyFlagged: 'Routine monthly payroll matching verified company history.',
+            country: 'Bangladesh',
+          },
+        } as const;
+
+        const cfg = presets[scenario];
+        const decisionLabel =
+          cfg.tierCode === 1 ? 'Tier 1 Hold' : cfg.tierCode === 2 ? 'Tier 2 Review' : 'Tier 3 Clear';
+        const txId = `SIM-${Math.floor(100000 + Math.random() * 900000)}`;
+        const amountBdt = Math.round(cfg.amount * 120);
+
+        const liveItem: LiveTransactionItem = {
+          id: txId,
+          time: nowStr,
+          entityName: cfg.entityName,
+          counterpartyName: cfg.counterpartyName,
+          amount: cfg.amount,
+          amountBdt,
+          rail: cfg.rail,
+          tierCode: cfg.tierCode,
+          riskScore: cfg.riskScore,
+          decisionLabel,
+          latencyMs: 0.44,
+        };
+
+        if (cfg.tierCode === 3) {
+          set((s) => ({
+            liveTransactions: [liveItem, ...s.liveTransactions].slice(0, 16),
+            baselineTier3Cleared: s.baselineTier3Cleared + 1,
+          }));
+          get().addToast('Safe Transfer Cleared', `${cfg.entityName} approved automatically.`, 'success');
+          return;
+        }
+
+        const simAlert: CommercialAlert = {
+          id: `ALT-${Math.floor(995000 + Math.random() * 4999)}`,
+          timestamp: nowStr,
+          account: cfg.account,
+          entityName: cfg.entityName,
+          amount: cfg.amount,
+          amountBdt,
+          rail: cfg.rail,
+          bic: 'EBLBBDDH',
+          counterparty: cfg.counterparty,
+          counterpartyName: cfg.counterpartyName,
+          counterpartyBic: 'EBILAEAD',
+          counterpartyCountry: cfg.country,
+          tier: decisionLabel,
+          tierCode: cfg.tierCode,
+          riskScore: cfg.riskScore,
+          status: 'PENDING_TRIAGE',
+          assignee: 'Amina Rahman, CFE',
+          typology: cfg.typology,
+          typologyBadge: cfg.typologyBadge,
+          decisionSet: cfg.tierCode === 1 ? 'Urgent Hold' : 'Officer Review',
+          slaMinutesLeft: cfg.tierCode === 1 ? 42 : 160,
+          whyFlagged: cfg.whyFlagged,
+          flowConservationRatio: 0.97,
+          velocityBurstScore: cfg.tierCode === 1 ? 4.8 : 2.7,
+        };
+
+        set((s) => ({
+          liveTransactions: [liveItem, ...s.liveTransactions].slice(0, 16),
+          alerts: [simAlert, ...s.alerts].slice(0, 2060),
+        }));
+        void get().logAuditAction(
+          'SCENARIO_SIMULATED',
+          `Ran ${cfg.typology} simulation (${simAlert.id}) -> ${decisionLabel}.`,
+          cfg.account
+        );
+        get().addToast(
+          `Simulated: ${cfg.typology}`,
+          `${simAlert.id} flagged as ${decisionLabel} and added to Alert Queue.`,
+          cfg.tierCode === 1 ? 'critical' : 'accent'
+        );
+      },
 
       // Global PII Masking with Audited 60-Second Reveal
       piiRevealedUntil: 0,
@@ -597,7 +860,7 @@ export const useAppStore = create<UnifiedBankingState>()(
 
         get().addToast(
           'Whitelist Rule Published',
-          `${entityName} added to verified clearing allowlist and sealed to WORM chain.`,
+          `${entityName} added to trusted accounts list and recorded in audit log.`,
           'success'
         );
       },
@@ -640,13 +903,13 @@ export const useAppStore = create<UnifiedBankingState>()(
 
         await get().logAuditAction(
           'BATCH_ALERTS_INGESTED',
-          `Ingested ${incoming.length} alert(s) via Connectors Hub bulk importer into live C-STGB queue.`,
+          `Ingested ${incoming.length} alert(s) via Connectors Hub into live risk queue.`,
           incoming[0]?.account || 'BATCH_CONNECTOR'
         );
 
         get().addToast(
           'Bulk Ingestion Complete',
-          `Added ${incoming.length} alert(s) to live queue and appended WORM audit block.`,
+          `Added ${incoming.length} alert(s) to live queue and recorded audit entry.`,
           'success'
         );
       },

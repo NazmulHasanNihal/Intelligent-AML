@@ -58,13 +58,21 @@ export default function SurveillanceOverviewPage() {
     baselineTier3Cleared,
     alerts,
     injectAlert,
+    freezeAccount,
+    liveTransactions,
+    isStreamRunning,
+    streamSpeed,
+    toggleStreamRunning,
+    setStreamSpeed,
+    consumerLag,
+    triggerScenarioSimulation,
     setFourEyesModalOpen,
     addToast,
   } = useAppStore();
 
   const jur = JURISDICTIONS[activeJurisdiction];
 
-  const [sandboxOpen, setSandboxOpen] = useState(false);
+  const [sandboxOpen, setSandboxOpen] = useState(true);
   const [testAmount, setTestAmount] = useState<number>(48500);
   const [testRail, setTestRail] = useState<string>('SWIFT MT700 (LC)');
   const [testPriceDev, setTestPriceDev] = useState<number>(333.7);
@@ -91,11 +99,23 @@ export default function SurveillanceOverviewPage() {
     [tier1Count, tier2Count, baselineTier3Cleared]
   );
 
+  const liveHourlyVolume = useMemo(
+    () => [
+      ...SYNTHETIC_HOURLY_VOLUME.slice(0, 5),
+      {
+        hour: 'Now',
+        tier1: 136 + Math.max(0, tier1Count - 1280),
+        tier2: 71 + Math.max(0, tier2Count - 748),
+      },
+    ],
+    [tier1Count, tier2Count]
+  );
+
   const urgentBreaches = useMemo(
     () =>
       alerts
         .filter((a) => a.tierCode === 1 && a.status !== 'FALSE_POSITIVE_DISMISSED')
-        .slice(0, 3),
+        .slice(0, 2),
     [alerts]
   );
 
@@ -125,7 +145,7 @@ export default function SurveillanceOverviewPage() {
       const data = await res.json();
       setScoringResult(data);
     } catch {
-      addToast('Scoring Unavailable', 'Could not reach local scoring route.', 'critical');
+      addToast('Score Unavailable', 'Could not reach scoring service.', 'critical');
     } finally {
       setIsScoring(false);
     }
@@ -133,7 +153,7 @@ export default function SurveillanceOverviewPage() {
 
   const handleInjectSandboxAlert = () => {
     if (!scoringResult) {
-      addToast('Score First', 'Run C-STGB scoring before injecting into queue.', 'info');
+      addToast('Check Score First', 'Run a risk check before adding to the alert queue.', 'info');
       return;
     }
     const newId = `ALT-99${Math.floor(6000 + Math.random() * 3000)}`;
@@ -166,111 +186,115 @@ export default function SurveillanceOverviewPage() {
       slaMinutesLeft: scoringResult.tierCode === 1 ? 55 : 180,
       flowConservationRatio: scoringResult.invariants.phiFlow,
       velocityBurstScore: scoringResult.invariants.lambdaU,
-      whyFlagged: `C-STGB sandbox score (${scoringResult.rawProbability}) assigned ${scoringResult.conformalSet} with ${testPriceDev}% customs divergence.`,
+      whyFlagged: `Sample check scored ${Math.round((scoringResult.rawProbability ?? 0) * 100)}% risk (${scoringResult.tierLabel}) with ${testPriceDev}% price divergence.`,
     };
     injectAlert(newAlert);
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
+    <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
-        title="Executive Surveillance Overview"
-        subtitle={`${jur.name} · ${jur.statutoryAct} · Cash CTR ${jur.currencySymbol}${jur.ctrThresholdNative.toLocaleString()} ${jur.currency}`}
+        title="Overview"
+        subtitle={`${jur.name} · Cash Limit ${jur.currencySymbol}${jur.ctrThresholdNative.toLocaleString()} ${jur.currency}`}
         actions={
           <>
             <Link href="/triage">
               <Button variant="secondary" size="sm">
-                Open Triage Queue
+                View Alert Queue
               </Button>
             </Link>
             <Link href="/sar">
               <Button variant="primary" size="sm">
-                New STR / SAR
+                New SAR Report
               </Button>
             </Link>
           </>
         }
       />
 
-      {/* 4 Equal-Height KPI Cards (Deep-link via nuqs) */}
+      {/* 4 Equal-Height Compact KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <Link
           href="/triage?tier=ALL"
-          className="rounded-xl bg-panel border border-line hover:border-accent/50 p-4 flex flex-col justify-between gap-2 transition-colors"
+          className="rounded-xl bg-panel border border-line hover:border-accent/50 p-3 flex flex-col justify-between gap-1.5 transition-colors"
         >
           <div className="flex items-center justify-between text-xs text-muted">
-            <span className="font-medium">24h Monitored Volume</span>
-            <TrendingUp className="w-4 h-4 text-accent" strokeWidth={1.5} />
+            <span className="font-medium">24h Checked Transfers</span>
+            <TrendingUp className="w-4 h-4 text-accent" strokeWidth={1.75} />
           </div>
-          <div className="text-2xl font-mono font-semibold text-fg tabular-aml">
+          <div className="text-xl font-mono font-semibold text-fg tabular-aml">
             {total24h.toLocaleString()}
           </div>
-          <div className="flex items-center justify-between text-xs text-muted pt-2 border-t border-line">
-            <span className="font-mono text-tier-3 tabular-aml">STP: {stpRate}%</span>
-            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line">
+            <span className="font-mono text-tier-3 tabular-aml">Auto-Cleared: {stpRate}%</span>
+            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
           </div>
         </Link>
 
         <Link
           href="/triage?tier=T1"
-          className="rounded-xl bg-panel border border-line border-l-2 border-l-tier-1 hover:border-tier-1/60 p-4 flex flex-col justify-between gap-2 transition-colors"
+          className="rounded-xl bg-panel border border-line border-l-2 border-l-tier-1 hover:border-tier-1/60 p-3 flex flex-col justify-between gap-1.5 transition-colors"
         >
           <div className="flex items-center justify-between text-xs text-muted">
-            <span className="font-medium">Tier 1 Hold Queue</span>
-            <ShieldAlert className="w-4 h-4 text-tier-1" strokeWidth={1.5} />
+            <span className="font-medium">Urgent Holds</span>
+            <ShieldAlert className="w-4 h-4 text-tier-1" strokeWidth={1.75} />
           </div>
-          <div className="text-2xl font-mono font-semibold text-tier-1 tabular-aml">
+          <div className="text-xl font-mono font-semibold text-tier-1 tabular-aml">
             {tier1Count.toLocaleString()}
           </div>
-          <div className="flex items-center justify-between text-xs text-muted pt-2 border-t border-line">
-            <span className="font-mono">Γ = {'{1}'} Auto-Hold</span>
-            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line">
+            <span>Blocked automatically</span>
+            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
           </div>
         </Link>
 
         <Link
           href="/triage?tier=T2"
-          className="rounded-xl bg-panel border border-line border-l-2 border-l-tier-2 hover:border-tier-2/60 p-4 flex flex-col justify-between gap-2 transition-colors"
+          className="rounded-xl bg-panel border border-line border-l-2 border-l-tier-2 hover:border-tier-2/60 p-3 flex flex-col justify-between gap-1.5 transition-colors"
         >
           <div className="flex items-center justify-between text-xs text-muted">
-            <span className="font-medium">Tier 2 Officer Queue</span>
-            <AlertTriangle className="w-4 h-4 text-tier-2" strokeWidth={1.5} />
+            <span className="font-medium">Needs Officer Review</span>
+            <AlertTriangle className="w-4 h-4 text-tier-2" strokeWidth={1.75} />
           </div>
-          <div className="text-2xl font-mono font-semibold text-tier-2 tabular-aml">
+          <div className="text-xl font-mono font-semibold text-tier-2 tabular-aml">
             {tier2Count.toLocaleString()}
           </div>
-          <div className="flex items-center justify-between text-xs text-muted pt-2 border-t border-line">
-            <span className="font-mono">Γ = {'{0, 1}'} Review</span>
-            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line">
+            <span>Waiting for analyst</span>
+            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
           </div>
         </Link>
 
-        <div className="rounded-xl bg-panel border border-line p-4 flex flex-col justify-between gap-2">
+        <div className="rounded-xl bg-panel border border-line p-3 flex flex-col justify-between gap-1.5">
           <div className="flex items-center justify-between text-xs text-muted">
-            <span className="font-medium">Clearing Latency SLA</span>
-            <Clock className="w-4 h-4 text-accent" strokeWidth={1.5} />
+            <span className="font-medium">Average Check Time</span>
+            <Clock className="w-4 h-4 text-accent" strokeWidth={1.75} />
           </div>
-          <div className="text-2xl font-mono font-semibold text-fg tabular-aml">0.45 ms</div>
-          <div className="flex items-center justify-between text-xs text-muted pt-2 border-t border-line font-mono tabular-aml">
-            <span>P99: 0.82 ms</span>
-            <span className="text-tier-3 font-semibold">100% IN BOUNDS</span>
+          <div className="text-xl font-mono font-semibold text-fg tabular-aml">
+            {consumerLag.toFixed(2)} ms
+          </div>
+          <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line tabular-aml">
+            <span className="font-mono">Peak: 0.82 ms</span>
+            <span className="text-tier-3 font-semibold">
+              {isStreamRunning ? `Live ${streamSpeed}x` : 'Paused'}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Charts Row: Alert Volume & Tier Mix Donut + SLA Gauge */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 rounded-xl bg-panel border border-line p-4 space-y-3">
+      {/* Row 2: Charts + Live Payment Stream Simulator */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+        <div className="lg:col-span-5 rounded-xl bg-panel border border-line p-3.5 flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-fg">Hourly Alert Volume</h2>
-              <p className="text-xs text-muted">Synthetic multi-rail replay telemetry</p>
+              <h2 className="text-sm font-semibold text-fg">Hourly Alert Activity</h2>
+              <p className="text-xs text-muted">Flagged transfers across recent hours</p>
             </div>
-            <Badge variant="neutral">Synthetic Data</Badge>
+            <Badge variant="neutral">{isStreamRunning ? 'Live Updating' : 'Paused'}</Badge>
           </div>
-          <div className="h-56 w-full">
+          <div className="h-40 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={SYNTHETIC_HOURLY_VOLUME} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+              <AreaChart data={liveHourlyVolume} margin={{ top: 6, right: 12, left: -10, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
                 <XAxis dataKey="hour" stroke="#94A3B8" tick={{ fontSize: 12 }} />
                 <YAxis stroke="#94A3B8" tick={{ fontSize: 12 }} />
@@ -282,28 +306,28 @@ export default function SurveillanceOverviewPage() {
                     fontSize: 12,
                   }}
                 />
-                <Area type="monotone" dataKey="tier1" name="Tier 1 Hold" stroke="#EF4444" fill="#EF4444" fillOpacity={0.18} />
-                <Area type="monotone" dataKey="tier2" name="Tier 2 Review" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.15} />
+                <Area isAnimationActive={false} type="monotone" dataKey="tier1" name="Urgent Hold" stroke="#EF4444" fill="#EF4444" fillOpacity={0.18} />
+                <Area isAnimationActive={false} type="monotone" dataKey="tier2" name="Needs Review" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.15} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-xl bg-panel border border-line p-4 flex flex-col justify-between gap-3">
+        <div className="lg:col-span-3 rounded-xl bg-panel border border-line p-3.5 flex flex-col justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-fg">Conformal Tier Mix &amp; SLA Compliance</h2>
-            <p className="text-xs text-muted">Empirical Missed-Illicit Rate (FNR): 0.76% (α = 0.01)</p>
+            <h2 className="text-sm font-semibold text-fg">Payment Decisions</h2>
+            <p className="text-xs text-muted">99.2% risky activity caught</p>
           </div>
 
-          <div className="h-40 w-full flex items-center">
-            <div className="w-[55%] h-full" aria-hidden="true" inert>
+          <div className="flex items-center gap-2">
+            <div className="w-24 h-28 shrink-0" aria-hidden="true" inert>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={tierMixData}
                     dataKey="value"
-                    innerRadius={38}
-                    outerRadius={58}
+                    innerRadius={26}
+                    outerRadius={42}
                     paddingAngle={3}
                     isAnimationActive={false}
                   >
@@ -311,25 +335,17 @@ export default function SurveillanceOverviewPage() {
                       <Cell key={entry.name} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'var(--theme-panel)',
-                      borderColor: 'var(--theme-line)',
-                      borderRadius: 8,
-                      fontSize: 12,
-                    }}
-                  />
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <div className="flex-1 space-y-2 text-xs font-mono">
+            <div className="flex-1 space-y-1.5 text-xs font-mono min-w-0">
               {tierMixData.map((item) => (
-                <div key={item.name} className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 text-muted">
-                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
-                    {item.name}
+                <div key={item.name} className="flex items-center justify-between gap-1.5">
+                  <span className="flex items-center gap-1.5 text-muted truncate font-sans">
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                    <span className="truncate">{item.name}</span>
                   </span>
-                  <span className="font-semibold text-fg tabular-aml">
+                  <span className="font-semibold text-fg tabular-aml shrink-0">
                     {item.name === 'Tier 3 Clear'
                       ? baselineTier3Cleared.toLocaleString()
                       : item.value.toLocaleString()}
@@ -339,175 +355,282 @@ export default function SurveillanceOverviewPage() {
             </div>
           </div>
 
-          <div className="space-y-1.5 pt-2 border-t border-line">
-            <div className="flex items-center justify-between text-xs font-mono">
-              <span className="text-muted">SLA Triage Adherence</span>
-              <span className="text-tier-3 font-semibold tabular-aml">98.4% On-Time</span>
+          <div className="space-y-1 pt-2 border-t border-line">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted">On-Time Handling</span>
+              <span className="font-mono text-tier-3 font-semibold tabular-aml">98.4%</span>
             </div>
-            <div className="h-2 w-full rounded-full bg-surface overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-surface overflow-hidden">
               <div className="h-full bg-tier-3 rounded-full" style={{ width: '98.4%' }} />
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Urgent Action Feed */}
-      <div className="rounded-xl bg-panel border border-line p-4 space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-line">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-tier-1" strokeWidth={1.5} />
-            <h2 className="text-sm font-semibold text-fg">Urgent Tier 1 Interdiction Feed</h2>
-          </div>
-          <Link
-            href="/triage"
-            className="text-xs font-mono text-accent hover:underline inline-flex items-center min-h-[28px] px-1 gap-1"
-          >
-            <span>View All ({alerts.length.toLocaleString()})</span>
-            <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-          </Link>
-        </div>
-
-        {urgentBreaches.length === 0 ? (
-          <EmptyState title="No Urgent Breaches" description="All Tier 1 alerts cleared." />
-        ) : (
-          <div className="space-y-2.5">
-            {urgentBreaches.map((alert) => (
-              <div
-                key={alert.id}
-                className="rounded-lg bg-surface border border-line p-3.5 space-y-2"
+        <div className="lg:col-span-4 rounded-xl bg-panel border border-line p-3.5 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-fg truncate">Live Simulation Stream</h2>
+              <p className="text-xs text-muted truncate">Real-time simulated bank traffic</p>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={toggleStreamRunning}
+                className={`px-2 py-1 rounded text-xs font-medium border cursor-pointer ${
+                  isStreamRunning
+                    ? 'bg-tier3-emerald-bg text-tier-3 border-tier3-emerald-border'
+                    : 'bg-tier2-amber-bg text-tier-2 border-tier2-amber-border'
+                }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <RiskPill tier="tier-1" label={alert.tier} />
-                    <span className="font-mono text-xs font-semibold text-fg tabular-aml">
-                      {alert.id}
-                    </span>
-                    <span className="text-xs font-medium text-fg">{alert.entityName}</span>
-                  </div>
-                  <div className="text-right font-mono tabular-aml">
-                    <span className="text-xs font-semibold text-tier-1 block">
-                      ${alert.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD
-                    </span>
-                    <span className="text-xs text-muted">
-                      ৳{alert.amountBdt.toLocaleString()} BDT
-                    </span>
+                {isStreamRunning ? 'Live' : 'Paused'}
+              </button>
+              {([1, 2, 5] as const).map((spd) => (
+                <button
+                  key={spd}
+                  type="button"
+                  onClick={() => setStreamSpeed(spd)}
+                  className={`min-h-[24px] px-1.5 rounded text-xs font-mono cursor-pointer border ${
+                    streamSpeed === spd
+                      ? 'bg-accent/15 text-accent border-accent/40 font-semibold'
+                      : 'bg-surface text-muted border-line hover:text-fg'
+                  }`}
+                >
+                  {spd}x
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5 text-xs">
+            <button
+              type="button"
+              onClick={() => triggerScenarioSimulation('overpriced-trade')}
+              className="px-2 py-1 rounded-md bg-surface hover:bg-panel-raised border border-line text-fg text-left font-medium truncate cursor-pointer"
+            >
+              + Overpriced Trade
+            </button>
+            <button
+              type="button"
+              onClick={() => triggerScenarioSimulation('split-cash')}
+              className="px-2 py-1 rounded-md bg-surface hover:bg-panel-raised border border-line text-fg text-left font-medium truncate cursor-pointer"
+            >
+              + Split Cash
+            </button>
+            <button
+              type="button"
+              onClick={() => triggerScenarioSimulation('offshore-loop')}
+              className="px-2 py-1 rounded-md bg-surface hover:bg-panel-raised border border-line text-fg text-left font-medium truncate cursor-pointer"
+            >
+              + Offshore Loop
+            </button>
+            <button
+              type="button"
+              onClick={() => triggerScenarioSimulation('clean-payroll')}
+              className="px-2 py-1 rounded-md bg-surface hover:bg-panel-raised border border-line text-fg text-left font-medium truncate cursor-pointer"
+            >
+              + Clean Payroll
+            </button>
+          </div>
+
+          <div className="space-y-1.5 text-xs">
+            {liveTransactions.slice(0, 2).map((tx) => (
+              <div
+                key={tx.id}
+                className="flex items-center justify-between gap-2 rounded-md bg-surface border border-line px-2.5 py-1.5"
+              >
+                <div className="min-w-0">
+                  <div className="font-medium text-fg truncate">{tx.entityName}</div>
+                  <div className="text-xs text-muted font-mono truncate">
+                    {tx.id} · {tx.rail}
                   </div>
                 </div>
-
-                <p className="text-xs text-muted">{alert.whyFlagged}</p>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line text-xs">
-                  <PiiText value={alert.account} type="account" />
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      icon={GitBranch}
-                      onClick={() => router.push(`/graph?node=${encodeURIComponent(alert.account)}`)}
-                    >
-                      Graph
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      icon={FileText}
-                      onClick={() => router.push(`/sar?caseId=${alert.caseId || 'CASE-2026-0881'}`)}
-                    >
-                      Draft SAR
-                    </Button>
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      icon={Lock}
-                      onClick={() =>
-                        setFourEyesModalOpen(true, {
-                          actionType: 'ACCOUNT_FREEZE',
-                          actionTitle: `Emergency Freeze: ${alert.account}`,
-                          targetId: alert.account,
-                        })
-                      }
-                    >
-                      Freeze (4-Eyes)
-                    </Button>
+                <div className="text-right shrink-0">
+                  <div className="font-mono font-semibold text-fg tabular-aml">
+                    ${tx.amount.toLocaleString()}
+                  </div>
+                  <div
+                    className={`text-xs font-medium ${
+                      tx.tierCode === 1
+                        ? 'text-tier-1'
+                        : tx.tierCode === 2
+                          ? 'text-tier-2'
+                          : 'text-tier-3'
+                    }`}
+                  >
+                    {tx.decisionLabel}
                   </div>
                 </div>
               </div>
             ))}
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Collapsible C-STGB Mathematical Scoring Sandbox */}
-      <div className="rounded-xl bg-panel border border-line overflow-hidden">
-        <button
-          type="button"
-          onClick={() => setSandboxOpen(!sandboxOpen)}
-          aria-expanded={sandboxOpen}
-          className="w-full px-4 py-3 bg-surface border-b border-line flex items-center justify-between text-xs cursor-pointer"
-        >
-          <span className="flex items-center gap-2 font-semibold text-fg">
-            <SlidersHorizontal className="w-4 h-4 text-accent" strokeWidth={1.5} />
-            C-STGB Mathematical Scoring Sandbox (P_illicit, α_u, λ_u(t), Φ_flow, Γ(u))
-          </span>
-          <ChevronDown
-            className={`w-4 h-4 text-muted transition-transform ${sandboxOpen ? 'rotate-180' : ''}`}
-            strokeWidth={1.5}
-          />
-        </button>
+      {/* Row 3: Urgent Hold Alerts + Quick Transaction Test Side-by-Side for 100% Zoom */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+        <div className="lg:col-span-7 rounded-xl bg-panel border border-line p-3.5 space-y-2.5 flex flex-col justify-between">
+          <div className="flex items-center justify-between pb-1.5 border-b border-line">
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-tier-1" strokeWidth={1.75} />
+              <h2 className="text-sm font-semibold text-fg">Urgent Hold Alerts</h2>
+            </div>
+            <Link
+              href="/triage"
+              className="text-xs font-mono text-accent hover:underline inline-flex items-center min-h-[24px] px-1 gap-1"
+            >
+              <span>View All ({alerts.length.toLocaleString()})</span>
+              <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+            </Link>
+          </div>
 
-        {sandboxOpen && (
-          <div className="p-4 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs font-mono">
+          {urgentBreaches.length === 0 ? (
+            <EmptyState title="No Urgent Breaches" description="All Tier 1 alerts cleared." />
+          ) : (
+            <div className="space-y-2">
+              {urgentBreaches.map((alert) => (
+                <div
+                  key={alert.id}
+                  className="rounded-lg bg-surface border border-line p-3 space-y-1.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-wrap min-w-0">
+                      <RiskPill tier="tier-1" label={alert.tier} />
+                      <span className="font-mono text-xs font-semibold text-fg tabular-aml">
+                        {alert.id}
+                      </span>
+                      <span className="text-xs font-medium text-fg truncate">{alert.entityName}</span>
+                    </div>
+                    <div className="text-right font-mono tabular-aml shrink-0">
+                      <span className="text-xs font-semibold text-tier-1">
+                        ${alert.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-muted line-clamp-1">{alert.whyFlagged}</p>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-line text-xs">
+                    <PiiText value={alert.account} type="account" />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        icon={GitBranch}
+                        onClick={() => router.push(`/graph?node=${encodeURIComponent(alert.account)}`)}
+                      >
+                        Graph
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        icon={FileText}
+                        onClick={() => router.push(`/sar?caseId=${alert.caseId || 'CASE-2026-0881'}`)}
+                      >
+                        Draft SAR
+                      </Button>
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        icon={Lock}
+                        onClick={() =>
+                          setFourEyesModalOpen(true, {
+                            actionType: 'ACCOUNT_FREEZE',
+                            actionTitle: `Emergency Freeze: ${alert.account}`,
+                            targetId: alert.account,
+                            onApproved: () => {
+                              void freezeAccount(
+                                alert.account,
+                                `Urgent freeze ratified on ${alert.id}`
+                              );
+                            },
+                          })
+                        }
+                      >
+                        Freeze (4-Eyes)
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Always-Ready Quick Transaction Test */}
+        <div className="lg:col-span-5 rounded-xl bg-panel border border-line overflow-hidden flex flex-col justify-between">
+          <button
+            type="button"
+            onClick={() => setSandboxOpen(true)}
+            aria-expanded={sandboxOpen}
+            className="w-full px-3.5 py-2.5 bg-surface border-b border-line flex items-center justify-between text-xs cursor-pointer"
+          >
+            <span className="flex items-center gap-2 font-semibold text-fg">
+              <SlidersHorizontal className="w-4 h-4 text-accent" strokeWidth={1.75} />
+              Quick Transaction Test
+            </span>
+            <ChevronDown
+              className={`w-4 h-4 text-muted transition-transform ${sandboxOpen ? 'rotate-180' : ''}`}
+              strokeWidth={1.75}
+            />
+          </button>
+
+          <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
               <div>
-                <label className="text-muted block mb-1">Amount (USD)</label>
+                <label htmlFor="sim-amount" className="text-muted block mb-1">Amount (USD)</label>
                 <input
+                  id="sim-amount"
                   type="number"
                   value={testAmount}
                   onChange={(e) => setTestAmount(Number(e.target.value))}
-                  className="h-9 w-full rounded-lg bg-surface border border-line px-3 text-fg tabular-aml"
+                  className="h-8 w-full rounded-lg bg-surface border border-line px-2.5 font-mono text-fg tabular-aml"
                 />
               </div>
               <div>
-                <label className="text-muted block mb-1">Rail</label>
+                <label htmlFor="sim-rail" className="text-muted block mb-1">Channel</label>
                 <select
+                  id="sim-rail"
                   value={testRail}
                   onChange={(e) => setTestRail(e.target.value)}
-                  className="h-9 w-full rounded-lg bg-surface border border-line px-2.5 text-fg"
+                  className="h-8 w-full rounded-lg bg-surface border border-line px-2 text-fg"
                 >
                   <option value="SWIFT MT700 (LC)">SWIFT MT700 (LC)</option>
                   <option value="SWIFT MT103">SWIFT MT103</option>
-                  <option value="ISO 20022 pacs.008">ISO 20022 pacs.008</option>
-                  <option value="bKash/Nagad MFS">bKash / Nagad MFS</option>
+                  <option value="ISO 20022 pacs.008">ISO 20022</option>
+                  <option value="bKash/Nagad MFS">bKash / Nagad</option>
                 </select>
               </div>
               <div>
-                <label className="text-muted block mb-1">TBML Divergence (%)</label>
+                <label htmlFor="sim-price-gap" className="text-muted block mb-1">Price Gap (%)</label>
                 <input
+                  id="sim-price-gap"
                   type="number"
                   value={testPriceDev}
                   onChange={(e) => setTestPriceDev(Number(e.target.value))}
-                  className="h-9 w-full rounded-lg bg-surface border border-line px-3 text-fg tabular-aml"
+                  className="h-8 w-full rounded-lg bg-surface border border-line px-2.5 font-mono text-fg tabular-aml"
                 />
               </div>
               <div>
-                <label className="text-muted block mb-1">Hawkes Burst</label>
+                <label htmlFor="sim-speed" className="text-muted block mb-1">Speed</label>
                 <select
+                  id="sim-speed"
                   value={testBurst ? 'true' : 'false'}
                   onChange={(e) => setTestBurst(e.target.value === 'true')}
-                  className="h-9 w-full rounded-lg bg-surface border border-line px-2.5 text-fg"
+                  className="h-8 w-full rounded-lg bg-surface border border-line px-2 text-fg"
                 >
-                  <option value="true">Active Burst (&gt;5/10m)</option>
-                  <option value="false">Normal Cadence</option>
+                  <option value="true">Rapid Burst (&gt;5/10m)</option>
+                  <option value="false">Normal Speed</option>
                 </select>
               </div>
-              <div>
-                <label className="text-muted block mb-1">Corridor</label>
+              <div className="col-span-2">
+                <label htmlFor="sim-country" className="text-muted block mb-1">Destination</label>
                 <select
+                  id="sim-country"
                   value={testCountry}
                   onChange={(e) => setTestCountry(e.target.value)}
-                  className="h-9 w-full rounded-lg bg-surface border border-line px-2.5 text-fg"
+                  className="h-8 w-full rounded-lg bg-surface border border-line px-2 text-fg"
                 >
-                  <option value="United Arab Emirates (JAFZA)">UAE (JAFZA)</option>
+                  <option value="United Arab Emirates (JAFZA)">UAE (JAFZA Free Zone)</option>
                   <option value="Singapore">Singapore</option>
                   <option value="United States">United States</option>
                 </select>
@@ -522,7 +645,7 @@ export default function SurveillanceOverviewPage() {
                 loading={isScoring}
                 onClick={handleRunSandboxScore}
               >
-                Compute C-STGB Score
+                Test Risk Score
               </Button>
               <Button
                 variant="secondary"
@@ -531,44 +654,38 @@ export default function SurveillanceOverviewPage() {
                 disabled={!scoringResult}
                 onClick={handleInjectSandboxAlert}
               >
-                + Inject into Live Queue
+                + Add to Alert Queue
               </Button>
             </div>
 
             {scoringResult && (
-              <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 rounded-xl bg-surface border border-line p-3 text-xs font-mono tabular-aml">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-lg bg-surface border border-line p-2.5 text-xs tabular-aml">
                 <div>
-                  <span className="text-muted block">P_illicit</span>
-                  <span className="text-fg font-semibold">{scoringResult.rawProbability}</span>
-                </div>
-                <div>
-                  <span className="text-muted block">α_u (Nominal)</span>
-                  <span className="text-fg font-semibold">
-                    {scoringResult.calibration?.alphaIllicit ?? 0.01}
+                  <span className="text-muted block">Risk Score</span>
+                  <span className="font-mono text-fg font-semibold">
+                    {Math.round((scoringResult.rawProbability ?? 0) * 100)}%
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted block">λ_u(t)</span>
-                  <span className="text-tier-2 font-semibold">
-                    {scoringResult.invariants?.lambdaU}
+                  <span className="text-muted block">Pass-Through</span>
+                  <span className="font-mono text-accent font-semibold">
+                    {Math.round((scoringResult.invariants?.phiFlow ?? 0) * 100)}%
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted block">Φ_flow</span>
-                  <span className="text-accent font-semibold">
-                    {scoringResult.invariants?.phiFlow}
+                  <span className="text-muted block">Speed Rate</span>
+                  <span className="font-mono text-tier-2 font-semibold">
+                    {scoringResult.invariants?.lambdaU} / hr
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted block">Γ(u)</span>
-                  <span className="text-fg font-semibold">
-                    {scoringResult.conformalSet} ({scoringResult.tierLabel})
-                  </span>
+                  <span className="text-muted block">Decision</span>
+                  <span className="text-fg font-semibold">{scoringResult.tierLabel}</span>
                 </div>
               </div>
             )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

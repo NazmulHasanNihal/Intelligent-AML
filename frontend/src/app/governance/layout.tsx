@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Model Ops, SR 11-7 & Tamper-Evident Ledger',
-  description: 'Federal Reserve SR 11-7 model risk governance, PSI/KS drift monitoring, 7-day shadow replay, and Ed25519-signed WORM audit chain.',
+  title: 'System Health & Tamper-Checked Audit Log',
+  description: 'Detection safety monitoring, channel speeds, and verifiable audit history.',
   robots: {
     index: true,
     follow: true,

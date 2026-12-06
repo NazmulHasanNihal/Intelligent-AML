@@ -152,7 +152,7 @@ export function ConnectorsDrawer() {
               assignee: 'Unassigned',
               typology: String(row.typology || 'Imported Batch Anomaly'),
               typologyBadge: 'Imported',
-              decisionSet: 'Γ = {1}',
+              decisionSet: 'Urgent Hold',
               slaMinutesLeft: 55,
               whyFlagged: `Imported via Connectors Hub (${item.name}, SHA-256 ${item.sha256.slice(0, 12)})`,
               flowConservationRatio: 0.96,
@@ -191,7 +191,7 @@ export function ConnectorsDrawer() {
             assignee: 'Unassigned',
             typology: 'Bulk CSV Connector Ingest',
             typologyBadge: 'CSV Ingest',
-            decisionSet: amountUsd >= 10000 ? 'Γ = {1}' : 'Γ = {0, 1}',
+            decisionSet: amountUsd >= 10000 ? 'Urgent Hold' : 'Officer Review',
             slaMinutesLeft: 60,
             whyFlagged: `Ingested from ${item.name} (SHA-256 ${item.sha256.slice(0, 12)})`,
             flowConservationRatio: 0.94,
@@ -227,9 +227,9 @@ export function ConnectorsDrawer() {
       assignee: 'Unassigned',
       typology: 'TBML Freight Over-Valuation',
       typologyBadge: 'TBML Batch',
-      decisionSet: 'Γ = {1}',
+      decisionSet: 'Urgent Hold',
       slaMinutesLeft: 42,
-      whyFlagged: 'Ingested via Connectors Hub sample batch payload (+218% freight tariff deviation).',
+      whyFlagged: 'Imported sample payment (+218% freight price gap).',
       flowConservationRatio: 0.989,
       velocityBurstScore: 4.12,
     };
@@ -240,8 +240,8 @@ export function ConnectorsDrawer() {
     <Drawer
       open={isConnectorsOpen}
       onOpenChange={setConnectorsOpen}
-      title="Institutional Connectors Hub"
-      description={`Active Engine Mode: ${engineMode === 'fastapi-live' ? 'FastAPI Live Proxy' : 'Serverless Demo Engine'}`}
+      title="Bank Connectors & Data Import"
+      description={`Mode: ${engineMode === 'fastapi-live' ? 'Live Server' : 'Demo Mode'}`}
     >
       <Tabs defaultValue="webhooks" className="space-y-4">
         <TabsList className="w-full grid grid-cols-3">
@@ -371,7 +371,7 @@ export function ConnectorsDrawer() {
 
         <TabsContent value="import" className="space-y-3">
           <div className="rounded-lg border border-line bg-surface p-3 text-xs text-muted">
-            Ingest CSV (`id,entityName,amount,account,rail`) or JSON alert arrays directly into the reactive C-STGB queue with live SHA-256 custody hashing.
+            Upload a CSV (`id,entityName,amount,account,rail`) or JSON alert file to add transfers directly to the queue.
           </div>
 
           <FileDropzone

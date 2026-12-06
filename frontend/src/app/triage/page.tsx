@@ -161,10 +161,10 @@ export default function AlertTriagePage() {
       },
       {
         accessorKey: 'entityName',
-        header: 'Entity',
+        header: 'Account',
         cell: ({ row }) => (
-          <div className="min-w-[180px]">
-            <div className="font-medium text-fg truncate max-w-[220px]">
+          <div className="min-w-[170px]">
+            <div className="font-medium text-fg truncate max-w-[210px]">
               {row.original.entityName}
             </div>
             <PiiText value={row.original.account} type="account" className="text-xs text-muted" />
@@ -173,23 +173,23 @@ export default function AlertTriagePage() {
       },
       {
         accessorKey: 'tier',
-        header: 'CRC Tier',
+        header: 'Decision',
         cell: ({ row }) => (
           <RiskPill tier={toRiskTier(row.original.tierCode)} label={row.original.tier} />
         ),
       },
       {
         accessorKey: 'riskScore',
-        header: 'P(Illicit)',
+        header: 'Risk Score',
         cell: ({ row }) => (
           <span className="font-mono font-semibold text-fg tabular-aml">
-            {row.original.riskScore.toFixed(3)}
+            {Math.round(row.original.riskScore * 100)}%
           </span>
         ),
       },
       {
         accessorKey: 'amount',
-        header: 'Exposure',
+        header: 'Amount',
         cell: ({ row }) => (
           <div className="font-mono tabular-aml">
             <span className="font-semibold text-fg block">
@@ -203,19 +203,19 @@ export default function AlertTriagePage() {
       },
       {
         accessorKey: 'rail',
-        header: 'Rail',
+        header: 'Channel',
         cell: ({ row }) => (
-          <span className="font-mono text-muted">{row.original.rail}</span>
+          <span className="text-muted">{row.original.rail}</span>
         ),
       },
       {
         accessorKey: 'typologyBadge',
-        header: 'Typology',
+        header: 'Pattern',
         cell: ({ row }) => <Badge variant="neutral">{row.original.typologyBadge}</Badge>,
       },
       {
         accessorKey: 'slaMinutesLeft',
-        header: 'SLA',
+        header: 'Due In',
         cell: ({ row }) => (
           <span
             className={`font-mono font-semibold tabular-aml ${
@@ -243,7 +243,7 @@ export default function AlertTriagePage() {
     () => [
       {
         id: 'tier',
-        label: 'CRC Tier',
+        label: 'Decision',
         accessor: (r) => r.tier,
         options: [
           { value: 'Tier 1 Hold', label: 'Tier 1 Hold' },
@@ -253,7 +253,7 @@ export default function AlertTriagePage() {
       },
       {
         id: 'rail',
-        label: 'Rail',
+        label: 'Channel',
         accessor: (r) => r.rail,
         options: [
           { value: 'SWIFT MT700 (LC)', label: 'SWIFT MT700' },
@@ -265,7 +265,7 @@ export default function AlertTriagePage() {
       },
       {
         id: 'sla',
-        label: 'SLA Urgency',
+        label: 'Urgency',
         accessor: (r) => (r.slaMinutesLeft <= 60 ? '< 60m Urgent' : '>= 60m Standard'),
         options: [
           { value: '< 60m Urgent', label: '< 60m Urgent' },
@@ -291,60 +291,59 @@ export default function AlertTriagePage() {
     <div className="space-y-4 text-xs">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <RiskPill tier={toRiskTier(selectedAlert.tierCode)} label={selectedAlert.tier} />
-        <Badge variant="neutral">{selectedAlert.decisionSet}</Badge>
+        <Badge variant="neutral">{selectedAlert.typologyBadge}</Badge>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 font-mono tabular-aml">
+      <div className="grid grid-cols-2 gap-2.5 tabular-aml">
         <div className="rounded-lg bg-surface border border-line p-3">
-          <span className="text-muted block">P(Illicit)</span>
-          <span className="text-lg font-semibold text-tier-1">
+          <span className="text-muted block">Risk Score</span>
+          <span className="font-mono text-lg font-semibold text-tier-1">
             {(selectedAlert.riskScore * 100).toFixed(1)}%
           </span>
         </div>
         <div className="rounded-lg bg-surface border border-line p-3">
-          <span className="text-muted block">Exposure</span>
-          <span className="text-lg font-semibold text-fg">
+          <span className="text-muted block">Amount</span>
+          <span className="font-mono text-lg font-semibold text-fg">
             ${selectedAlert.amount.toLocaleString()}
           </span>
-          <span className="text-xs text-muted block">
+          <span className="font-mono text-xs text-muted block">
             ৳{selectedAlert.amountBdt.toLocaleString()}
           </span>
         </div>
       </div>
 
       <div className="rounded-lg bg-surface border border-line p-3 space-y-1">
-        <span className="font-semibold text-fg block">Detection Rationale</span>
+        <span className="font-semibold text-fg block">Why This Was Flagged</span>
         <p className="text-muted leading-relaxed">{selectedAlert.whyFlagged}</p>
       </div>
 
-      {/* Parsed SWIFT MT700 / MT103 / ISO 20022 pacs.008 Payload */}
-      <div className="rounded-lg bg-surface border border-line p-3 space-y-2 font-mono">
-        <span className="font-semibold text-fg block font-sans">
-          Parsed Wire Payload ({selectedAlert.wirePayload?.messageType || selectedAlert.rail})
+      <div className="rounded-lg bg-surface border border-line p-3 space-y-2">
+        <span className="font-semibold text-fg block">
+          Transfer Details ({selectedAlert.wirePayload?.messageType || selectedAlert.rail})
         </span>
-        <div className="grid grid-cols-1 gap-1.5 text-xs">
+        <div className="grid grid-cols-1 gap-1.5 text-xs font-mono">
           <div>
-            <span className="text-muted">Ordering Party: </span>
+            <span className="text-muted">Sender: </span>
             <span className="text-fg">
               {selectedAlert.wirePayload?.orderingCustomer || selectedAlert.entityName}
             </span>
           </div>
           <div>
-            <span className="text-muted">Ordering BIC: </span>
+            <span className="text-muted">Sender Bank: </span>
             <span className="text-accent">{selectedAlert.bic}</span>
           </div>
           <div>
-            <span className="text-muted">Beneficiary: </span>
+            <span className="text-muted">Receiver: </span>
             <span className="text-fg">
               {selectedAlert.wirePayload?.beneficiaryCustomer || selectedAlert.counterpartyName}
             </span>
           </div>
           <div>
-            <span className="text-muted">Beneficiary BIC: </span>
+            <span className="text-muted">Receiver Bank: </span>
             <span className="text-accent-2">{selectedAlert.counterpartyBic}</span>
           </div>
           <div>
-            <span className="text-muted">Remittance Info: </span>
+            <span className="text-muted">Payment Note: </span>
             <span className="text-muted">
               {selectedAlert.wirePayload?.remittanceInfo || selectedAlert.typology}
             </span>
@@ -353,7 +352,7 @@ export default function AlertTriagePage() {
       </div>
 
       <div className="space-y-1.5">
-        <span className="font-semibold text-fg block">Disposition Tags</span>
+        <span className="font-semibold text-fg block">Tags</span>
         <MultiSelect
           selected={inspectorTags}
           onChange={setInspectorTags}
@@ -414,10 +413,10 @@ export default function AlertTriagePage() {
   ) : null;
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-4">
+    <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
-        title="Alert Triage Queue"
-        subtitle="Virtualized 2,028-row multi-rail queue · Keys: J/K navigate, Enter inspect, E escalate, F freeze, ? help"
+        title="Alert Queue"
+        subtitle="Filter, inspect, and act on flagged transfers."
         badge={<Badge variant="accent" dot>{visibleAlerts.length.toLocaleString()} Active</Badge>}
         actions={
           <SegmentedControl
@@ -457,6 +456,13 @@ export default function AlertTriagePage() {
               actionType: 'BATCH_ACCOUNT_FREEZE',
               actionTitle: `Batch Freeze (${rows.length} Accounts)`,
               targetId: rows[0]?.account || 'BATCH',
+              onApproved: () => {
+                rows.forEach((r) => {
+                  void useAppStore
+                    .getState()
+                    .freezeAccount(r.account, `Dual-approved batch hold on ${r.id}`);
+                });
+              },
             }),
           onDismissFp: (rows) =>
             batchDismissAlerts(

@@ -292,18 +292,18 @@ export default function RfiHubPage() {
   );
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-4">
+    <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
-        title="Compliance RFI Hub"
-        subtitle="Real-time anti-tipping-off lock and WebCrypto SHA-256 document verification."
-        badge={<Badge variant="accent" dot>MLPA 2012 § 6 Guard Active</Badge>}
+        title="Customer Document Requests"
+        subtitle="Send neutral document requests without revealing internal investigations."
+        badge={<Badge variant="accent" dot>Privacy Guard Active</Badge>}
       />
 
       <ResizableWorkspace
         storageKey="rfi_inbox"
         leftPane={leftPane}
         rightPane={rightPane}
-        rightTitle="RFI Composer & Dropzone"
+        rightTitle="Compose Request & Upload"
       />
     </div>
   );

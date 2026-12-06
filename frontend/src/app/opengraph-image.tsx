@@ -78,7 +78,7 @@ export default async function Image() {
             margin: '0 0 24px 0',
           }}
         >
-          Eliminate 84% of False Positives with Provable Conformal Risk Guarantees
+          Cut false AML alerts by 84% without missing real financial crime
         </h1>
 
         <p
@@ -89,7 +89,7 @@ export default async function Image() {
             margin: '0 0 40px 0',
           }}
         >
-          Tier-1 Air-Gap-Ready Anti-Money Laundering &amp; Conformal Risk Control OS for Central Banks &amp; Enterprise Financial Institutions.
+          Fast, private anti-money laundering monitoring and alert triage for banks and payment networks.
         </p>
 
         <div
@@ -101,13 +101,13 @@ export default async function Image() {
             color: '#34D399',
           }}
         >
-          <span>94.5% Macro F1</span>
+          <span>94.5% Accuracy</span>
           <span>•</span>
-          <span>&lt; 200 µs Micro-Clearing</span>
+          <span>&lt; 1 ms Speed</span>
           <span>•</span>
-          <span>BFIU MLPA 2012 Ready</span>
+          <span>Private Deployment Ready</span>
           <span>•</span>
-          <span>Ed25519 WORM Ledger</span>
+          <span>Tamper-Checked Audit Log</span>
         </div>
       </div>
     ),

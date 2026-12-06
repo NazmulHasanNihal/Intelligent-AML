@@ -25,12 +25,10 @@ export const DemoDisclaimerBanner: React.FC = () => {
     return (
       <aside
         aria-label="Deployment Node Status"
-        className="w-full bg-surface border-b border-line px-3 sm:px-4 py-1 text-center text-xs font-mono text-accent-2 flex items-center justify-center gap-2 select-none z-50"
+        className="w-full bg-surface/80 border-b border-line px-3 py-0.5 text-center text-xs text-accent-2 flex items-center justify-center gap-1.5 select-none truncate"
       >
-        <ShieldCheck className="w-3.5 h-3.5 text-accent shrink-0" strokeWidth={1.5} aria-hidden="true" />
-        <span>
-          DEPLOYMENT: AIR-GAP INTRANET NODE · Zero External Egress
-        </span>
+        <ShieldCheck className="w-3.5 h-3.5 text-accent shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <span className="truncate">Private Bank Mode · Local Demo Data</span>
       </aside>
     );
   }
@@ -38,12 +36,10 @@ export const DemoDisclaimerBanner: React.FC = () => {
   return (
     <aside
       aria-label="Deployment Notice"
-      className="w-full bg-surface border-b border-line px-3 sm:px-4 py-1 text-center text-xs font-mono text-muted flex items-center justify-center gap-2 select-none z-50"
+      className="w-full bg-surface/80 border-b border-line px-3 py-0.5 text-center text-xs text-muted flex items-center justify-center gap-1.5 select-none truncate"
     >
-      <AlertCircle className="w-3.5 h-3.5 text-tier-2 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-      <span>
-        DEPLOYMENT: CLOUD SANDBOX (AIR-GAP READY) · Synthetic institutional telemetry
-      </span>
+      <AlertCircle className="w-3.5 h-3.5 text-tier-2 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <span className="truncate">Live Demo Mode · Sample Banking Data</span>
     </aside>
   );
 };

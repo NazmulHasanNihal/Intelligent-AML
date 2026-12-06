@@ -27,11 +27,11 @@ export default function PrivacyDraftPage() {
           <span>1. Sovereign Air-Gap Data Residency</span>
         </div>
         <p>
-          In on-premises mode, all customer records, SWIFT messages, and WORM audit logs stay confined within the bank&apos;s private network with zero external egress.
+          In private bank mode, all customer records, wire transfers, and tamper-proof audit logs stay inside the bank&apos;s own network.
         </p>
-        <p className="text-fg font-semibold">2. Default PII Masking &amp; 60s Audited Reveal</p>
+        <p className="text-fg font-semibold">2. Masked IDs &amp; 60s Audited View</p>
         <p>
-          Account numbers, NIDs, and TINs remain masked by default. Unmasking is time-limited to 60 seconds and logged to the SHA-256 WORM ledger.
+          Account numbers, NIDs, and TINs are hidden by default. Showing them is limited to 60 seconds and recorded in the audit log.
         </p>
         <p className="text-fg font-semibold">3. Public Sandbox Telemetry</p>
         <p>

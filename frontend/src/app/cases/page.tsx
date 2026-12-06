@@ -145,11 +145,11 @@ export default function CasesPage() {
   );
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
+    <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
-        title="Institutional Case Management"
-        subtitle="URL-synced investigation dockets, 6-step milestone checklists, and SHA-256 evidence custody."
-        badge={<Badge variant="accent" dot>{cases.length} Dockets</Badge>}
+        title="Case Management"
+        subtitle="Track investigation steps, team notes, and uploaded evidence."
+        badge={<Badge variant="accent" dot>{cases.length} Open Cases</Badge>}
         actions={
           <>
             <SegmentedControl

@@ -3,79 +3,79 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
 /* ==========================================================================
-   Night Ledger (Dark Default) & Federal Paper (Light) Semantic Tokens
+   Executive Night Slate (Dark Default) & Crisp Banking Paper (Light)
    ========================================================================== */
 :root,
 [data-theme='dark'],
 .dark {
   color-scheme: dark;
 
-  --theme-canvas: #070A12;
-  --theme-panel: #0F1523;
-  --theme-surface: #131B2B;
-  --theme-panel-raised: #162033;
-  --theme-glass: rgba(19, 27, 43, 0.72);
-  --theme-line: rgba(255, 255, 255, 0.10);
-  --theme-line-subtle: rgba(255, 255, 255, 0.06);
+  --theme-canvas: #080C14;
+  --theme-panel: #101725;
+  --theme-surface: #151E30;
+  --theme-panel-raised: #1B273D;
+  --theme-glass: rgba(16, 23, 37, 0.88);
+  --theme-line: rgba(148, 163, 184, 0.16);
+  --theme-line-subtle: rgba(148, 163, 184, 0.08);
 
-  --theme-fg: #F1F5F9;
-  --theme-fg-secondary: #CBD5E1;
+  --theme-fg: #F8FAFC;
+  --theme-fg-secondary: #E2E8F0;
   --theme-muted: #94A3B8;
   --theme-dim: #64748B;
 
   --theme-accent: #10B981;
-  --theme-accent-fg: #070A12;
+  --theme-accent-fg: #052E16;
   --theme-accent-2: #38BDF8;
   --theme-indigo: #818CF8;
 
   --theme-tier-1: #F87171;
-  --theme-tier-1-fg: #070A12;
-  --theme-tier-1-bg: rgba(239, 68, 68, 0.12);
-  --theme-tier-1-border: rgba(248, 113, 113, 0.40);
+  --theme-tier-1-fg: #450A0A;
+  --theme-tier-1-bg: rgba(239, 68, 68, 0.14);
+  --theme-tier-1-border: rgba(248, 113, 113, 0.36);
 
-  --theme-tier-2: #F59E0B;
-  --theme-tier-2-bg: rgba(245, 158, 11, 0.12);
-  --theme-tier-2-border: rgba(245, 158, 11, 0.35);
+  --theme-tier-2: #FBBF24;
+  --theme-tier-2-bg: rgba(245, 158, 11, 0.14);
+  --theme-tier-2-border: rgba(251, 191, 36, 0.36);
 
-  --theme-tier-3: #10B981;
-  --theme-tier-3-bg: rgba(16, 185, 129, 0.12);
-  --theme-tier-3-border: rgba(16, 185, 129, 0.35);
+  --theme-tier-3: #34D399;
+  --theme-tier-3-bg: rgba(16, 185, 129, 0.14);
+  --theme-tier-3-border: rgba(52, 211, 153, 0.34);
 }
 
 [data-theme='light'],
 .light {
   color-scheme: light;
 
-  --theme-canvas: #F4F7F5;
+  --theme-canvas: #F8FAFC;
   --theme-panel: #FFFFFF;
-  --theme-surface: #EDF2EF;
-  --theme-panel-raised: #E4ECE7;
-  --theme-glass: rgba(255, 255, 255, 0.80);
-  --theme-line: rgba(15, 23, 42, 0.12);
-  --theme-line-subtle: rgba(15, 23, 42, 0.07);
+  --theme-surface: #F1F5F9;
+  --theme-panel-raised: #E2E8F0;
+  --theme-glass: rgba(255, 255, 255, 0.90);
+  --theme-line: rgba(15, 23, 42, 0.11);
+  --theme-line-subtle: rgba(15, 23, 42, 0.06);
 
-  --theme-fg: #0B1220;
+  --theme-fg: #0F172A;
   --theme-fg-secondary: #1E293B;
   --theme-muted: #475569;
   --theme-dim: #64748B;
 
-  --theme-accent: #1B4D3E;
+  --theme-accent: #065F46;
   --theme-accent-fg: #FFFFFF;
   --theme-accent-2: #075985;
-  --theme-indigo: #4F46E5;
+  --theme-indigo: #3730A3;
 
   --theme-tier-1: #B91C1C;
   --theme-tier-1-fg: #FFFFFF;
-  --theme-tier-1-bg: #FEE2E2;
-  --theme-tier-1-border: #F87171;
+  --theme-tier-1-bg: #FEF2F2;
+  --theme-tier-1-border: #FCA5A5;
 
-  --theme-tier-2: #B45309;
-  --theme-tier-2-bg: #FEF3C7;
-  --theme-tier-2-border: #FBBF24;
+  --theme-tier-2: #92400E;
+  --theme-tier-2-bg: #FFFBEB;
+  --theme-tier-2-border: #FCD34D;
 
-  --theme-tier-3: #047857;
-  --theme-tier-3-bg: #DCFCE7;
-  --theme-tier-3-border: #86EFAC;
+  --theme-tier-3: #065F46;
+  --theme-tier-3-bg: #ECFDF5;
+  --theme-tier-3-border: #6EE7B7;
 }
 
 @theme inline {

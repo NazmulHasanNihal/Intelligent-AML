@@ -84,11 +84,11 @@ export default function CustomerDirectoryPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
+    <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
-        title="Customer 360° KYC / EDD Dossier"
-        subtitle="Beneficial ownership, KYC expiry countdowns, and declared vs. actual turnover variance."
-        badge={<Badge variant="accent" dot>{customers.length} Entities</Badge>}
+        title="Customer Profiles"
+        subtitle="Account ownership, KYC expiry dates, and expected vs. actual monthly volume."
+        badge={<Badge variant="accent" dot>{customers.length} Customers</Badge>}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -357,11 +357,11 @@ export default function CustomerDirectoryPage() {
 
                 <TabsContent value="network" className="space-y-3 text-xs">
                   <p className="text-muted">
-                    Inspect multi-hop counterparty topology, edge trust gating, and Hawkes velocity playback for this entity.
+                    View connected accounts, transfer speeds, and linked payment chains for this customer.
                   </p>
                   <Link href={`/graph?node=${encodeURIComponent(selectedCustomer.accountNumber)}`}>
                     <Button variant="primary" size="sm" icon={GitFork}>
-                      Open Entity in Forensic Graph Studio
+                      Open Money Flow Map
                     </Button>
                   </Link>
                 </TabsContent>
@@ -407,7 +407,7 @@ export default function CustomerDirectoryPage() {
       <Dialog open={ratingModalOpen} onOpenChange={setRatingModalOpen}>
         <DialogContent
           title="Adjust Customer Risk Rating"
-          description={`Update risk tier for ${selectedCustomer?.name || 'Entity'} (logged to WORM audit ledger).`}
+          description={`Update risk tier for ${selectedCustomer?.name || 'Entity'} (recorded in audit trail).`}
         >
           <div className="space-y-3 text-xs">
             <select

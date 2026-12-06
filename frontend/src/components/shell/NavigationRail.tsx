@@ -59,8 +59,8 @@ export const NavigationRail: React.FC = () => {
     { href: '/app', label: 'Overview', shortLabel: 'Overview', icon: LayoutDashboard, shortcut: '1' },
     {
       href: '/triage',
-      label: 'Alert Triage',
-      shortLabel: 'Triage',
+      label: 'Alert Queue',
+      shortLabel: 'Alerts',
       icon: ShieldAlert,
       badge: tier1Count,
       badgeTone: 'crimson',
@@ -68,14 +68,14 @@ export const NavigationRail: React.FC = () => {
     },
     {
       href: '/screening',
-      label: 'Sanctions & PEP',
+      label: 'Sanctions & Watchlists',
       shortLabel: 'Screening',
       icon: UserCheck,
       badge: pendingScreening,
       badgeTone: 'crimson',
       shortcut: '3',
     },
-    { href: '/customers', label: 'Customers (KYC)', shortLabel: 'Customers', icon: Building2, shortcut: '4' },
+    { href: '/customers', label: 'Customer Profiles', shortLabel: 'Customers', icon: Building2, shortcut: '4' },
     {
       href: '/cases',
       label: 'Cases',
@@ -85,12 +85,12 @@ export const NavigationRail: React.FC = () => {
       badgeTone: 'amber',
       shortcut: '5',
     },
-    { href: '/graph', label: 'Flow Graph', shortLabel: 'Graph', icon: GitBranch, shortcut: '6' },
-    { href: '/tbml', label: 'Trade Finance', shortLabel: 'TBML', icon: FileSpreadsheet, shortcut: '7' },
-    { href: '/sar', label: 'SAR & CTR', shortLabel: 'SAR/CTR', icon: FileCheck2, shortcut: '8' },
-    { href: '/rfi', label: 'RFI Hub', shortLabel: 'RFI', icon: Mail, shortcut: '9' },
-    { href: '/rules', label: 'Rule Studio', shortLabel: 'Rules', icon: Sliders, shortcut: '0' },
-    { href: '/governance', label: 'Governance', shortLabel: 'Gov', icon: Scale, shortcut: 'G' },
+    { href: '/graph', label: 'Money Flow Map', shortLabel: 'Flow Map', icon: GitBranch, shortcut: '6' },
+    { href: '/tbml', label: 'Trade Finance', shortLabel: 'Trade', icon: FileSpreadsheet, shortcut: '7' },
+    { href: '/sar', label: 'SAR & Cash Reports', shortLabel: 'Reports', icon: FileCheck2, shortcut: '8' },
+    { href: '/rfi', label: 'Customer Requests', shortLabel: 'Requests', icon: Mail, shortcut: '9' },
+    { href: '/rules', label: 'Rules & Trusted List', shortLabel: 'Rules', icon: Sliders, shortcut: '0' },
+    { href: '/governance', label: 'System Health & Log', shortLabel: 'Health', icon: Scale, shortcut: 'G' },
   ];
 
   // Global keyboard shortcuts: 1-9, 0, G, ?
@@ -133,18 +133,18 @@ export const NavigationRail: React.FC = () => {
 
   return (
     <>
-      {/* Desktop Collapsible 240px / 64px Left Rail */}
+      {/* Desktop Collapsible 208px / 64px Left Rail */}
       <aside
         aria-label="Primary AML Module Navigation"
         className={`border-r border-line bg-panel hidden md:flex flex-col justify-between transition-all duration-200 select-none z-20 shrink-0 ${
-          isCollapsed ? 'w-16' : 'w-60'
+          isCollapsed ? 'w-16' : 'w-52'
         }`}
       >
         <div className="overflow-y-auto">
-          <div className="h-10 px-3 flex items-center justify-between border-b border-line">
+          <div className="h-9 px-3 flex items-center justify-between border-b border-line">
             {!isCollapsed && (
-              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-muted">
-                Compliance Desk
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                Menu
               </span>
             )}
             <button
@@ -154,14 +154,14 @@ export const NavigationRail: React.FC = () => {
               className="p-1.5 rounded-md hover:bg-surface text-muted hover:text-fg transition-colors cursor-pointer ml-auto"
             >
               {isCollapsed ? (
-                <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
+                <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
               ) : (
-                <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
+                <ChevronLeft className="w-4 h-4" strokeWidth={1.75} />
               )}
             </button>
           </div>
 
-          <nav className="p-2 space-y-0.5">
+          <nav className="p-1.5 space-y-0.5">
             {NAV_ITEMS.map((item) => {
               const active = isRouteActive(item.href);
               const Icon = item.icon;
@@ -169,8 +169,8 @@ export const NavigationRail: React.FC = () => {
                 <Link
                   key={item.href}
                   href={item.href}
-                  title={`${item.label} (Shortcut: ${item.shortcut})`}
-                  className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-mono font-medium transition-colors group ${
+                  title={item.label}
+                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors group ${
                     active
                       ? 'bg-accent/15 text-accent font-semibold border border-accent/30'
                       : 'text-muted hover:text-fg hover:bg-surface border border-transparent'
@@ -178,14 +178,14 @@ export const NavigationRail: React.FC = () => {
                 >
                   <Icon
                     className={`w-4 h-4 shrink-0 ${active ? 'text-accent' : 'text-muted group-hover:text-fg'}`}
-                    strokeWidth={1.5}
+                    strokeWidth={1.75}
                   />
                   {!isCollapsed && (
                     <div className="flex-1 flex items-center justify-between gap-2 overflow-hidden">
                       <span className="truncate">{item.label}</span>
-                      {item.badge !== undefined && item.badge > 0 ? (
+                      {item.badge !== undefined && item.badge > 0 && (
                         <span
-                          className={`px-1.5 py-0.5 rounded text-xs font-semibold tabular-aml shrink-0 ${
+                          className={`px-1.5 py-0.5 rounded text-xs font-mono font-semibold tabular-aml shrink-0 ${
                             item.badgeTone === 'crimson'
                               ? 'bg-tier1-crimson-bg text-tier-1 border border-tier1-crimson-border'
                               : 'bg-tier2-amber-bg text-tier-2 border border-tier2-amber-border'
@@ -193,8 +193,6 @@ export const NavigationRail: React.FC = () => {
                         >
                           {item.badge.toLocaleString()}
                         </span>
-                      ) : (
-                        <span className="text-xs text-muted opacity-50">{item.shortcut}</span>
                       )}
                     </div>
                   )}
@@ -204,20 +202,20 @@ export const NavigationRail: React.FC = () => {
           </nav>
         </div>
 
-        <div className="p-2 border-t border-line bg-surface/50">
+        <div className="p-1.5 border-t border-line bg-surface/50">
           <button
             type="button"
             onClick={resetWorkspaceData}
-            title="Reset Sandbox Data"
-            className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-mono text-muted hover:text-tier-1 hover:bg-tier1-crimson-bg transition-colors cursor-pointer"
+            title="Reset Demo Data"
+            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-tier-1 hover:bg-tier1-crimson-bg transition-colors cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
-            {!isCollapsed && <span className="truncate">Reset Sandbox Data</span>}
+            <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+            {!isCollapsed && <span className="truncate">Reset Demo Data</span>}
           </button>
         </div>
       </aside>
 
-      {/* Mobile Bottom Quick Bar + Vaul Drawer (< 768px) */}
+      {/* Mobile Bottom Quick Bar + Drawer (< 768px) */}
       <nav
         aria-label="Mobile quick navigation"
         className="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-panel border-t border-line flex items-center justify-around z-30 px-1 select-none"
@@ -233,8 +231,8 @@ export const NavigationRail: React.FC = () => {
                 active ? 'text-accent font-semibold' : 'text-muted'
               }`}
             >
-              <Icon className="w-4 h-4" strokeWidth={1.5} />
-              <span className="text-xs font-mono leading-none mt-1">{item.shortLabel}</span>
+              <Icon className="w-4 h-4" strokeWidth={1.75} />
+              <span className="text-xs font-medium leading-none mt-1">{item.shortLabel}</span>
             </Link>
           );
         })}
@@ -244,16 +242,16 @@ export const NavigationRail: React.FC = () => {
           aria-label="Open all modules menu"
           className="min-h-11 min-w-11 flex flex-col items-center justify-center px-2 rounded-lg text-muted hover:text-fg cursor-pointer"
         >
-          <Menu className="w-4 h-4" strokeWidth={1.5} />
-          <span className="text-xs font-mono leading-none mt-1">All</span>
+          <Menu className="w-4 h-4" strokeWidth={1.75} />
+          <span className="text-xs font-medium leading-none mt-1">All</span>
         </button>
       </nav>
 
       <MobileSheet
         open={isMobileNavOpen}
         onOpenChange={setMobileNavOpen}
-        title="Compliance Modules"
-        description="Jump across all 11 Intelligent-AML workstations"
+        title="All Workspaces"
+        description="Jump to any section"
       >
         <div className="space-y-1.5">
           {NAV_ITEMS.map((item) => {
@@ -264,18 +262,18 @@ export const NavigationRail: React.FC = () => {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileNavOpen(false)}
-                className={`min-h-11 flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border text-xs font-mono transition-colors ${
+                className={`min-h-11 flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border text-xs font-medium transition-colors ${
                   active
                     ? 'bg-accent/15 border-accent/40 text-accent font-semibold'
                     : 'bg-surface border-line text-fg'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                  <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} />
                   <span>{item.label}</span>
                 </span>
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-panel border border-line text-xs tabular-aml">
+                  <span className="px-2 py-0.5 rounded-full bg-panel border border-line text-xs font-mono tabular-aml">
                     {item.badge.toLocaleString()}
                   </span>
                 )}

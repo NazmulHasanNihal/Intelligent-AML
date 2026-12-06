@@ -98,19 +98,19 @@ export function GlobalCommandPalette() {
               No matching compliance commands or records found.
             </Command.Empty>
 
-            <Command.Group heading="Compliance Modules" className="px-2 py-1 text-xs font-mono text-muted uppercase">
+            <Command.Group heading="Pages" className="px-2 py-1 text-xs font-medium text-muted">
               {[
-                { href: '/app', label: '1. Executive Surveillance & SLA Overview', icon: LayoutDashboard, key: '1' },
-                { href: '/triage', label: '2. Alert Triage Queue (2,028 Rows)', icon: ShieldAlert, key: '2' },
-                { href: '/screening', label: '3. Sanctions & PEP Screening', icon: UserCheck, key: '3' },
-                { href: '/customers', label: '4. Customer 360 KYC/EDD Dossier', icon: Building2, key: '4' },
-                { href: '/cases', label: '5. Institutional Cases Docket', icon: Briefcase, key: '5' },
-                { href: '/graph', label: '6. Forensic Cash Flow Studio (2D/3D)', icon: GitBranch, key: '6' },
-                { href: '/tbml', label: '7. Trade Finance TBML Workspace', icon: FileSpreadsheet, key: '7' },
-                { href: '/sar', label: '8. SAR Filings & CTR Aggregator', icon: FileCheck2, key: '8' },
-                { href: '/rfi', label: '9. Compliance RFI Hub', icon: Mail, key: '9' },
-                { href: '/rules', label: '10. Rule Studio & Whitelisting', icon: Sliders, key: '0' },
-                { href: '/governance', label: '11. Model Ops & WORM Audit Ledger', icon: Scale, key: 'G' },
+                { href: '/app', label: 'Overview & Live Activity', icon: LayoutDashboard },
+                { href: '/triage', label: 'Alert Queue', icon: ShieldAlert },
+                { href: '/screening', label: 'Sanctions & Watchlists', icon: UserCheck },
+                { href: '/customers', label: 'Customer Profiles', icon: Building2 },
+                { href: '/cases', label: 'Cases', icon: Briefcase },
+                { href: '/graph', label: 'Money Flow Map', icon: GitBranch },
+                { href: '/tbml', label: 'Trade Finance Checks', icon: FileSpreadsheet },
+                { href: '/sar', label: 'SAR & Cash Reports', icon: FileCheck2 },
+                { href: '/rfi', label: 'Customer Requests', icon: Mail },
+                { href: '/rules', label: 'Rules & Trusted List', icon: Sliders },
+                { href: '/governance', label: 'System Health & Audit Log', icon: Scale },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
@@ -121,7 +121,6 @@ export function GlobalCommandPalette() {
                   >
                     <Icon className="w-4 h-4 text-accent shrink-0" strokeWidth={1.5} />
                     <span className="flex-1 font-medium">{item.label}</span>
-                    <kbd className="font-mono text-xs text-muted">{item.key}</kbd>
                   </Command.Item>
                 );
               })}

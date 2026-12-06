@@ -173,21 +173,23 @@ export default function SanctionsScreeningPage() {
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" icon={HelpCircle}>
-              Why this matched
+              Match Details
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 space-y-2 text-xs">
-            <div className="font-semibold text-fg">Fuzzy Token Attribution</div>
-            <p className="text-muted">{selected.matchAlgorithm}</p>
-            <div className="font-mono space-y-1 tabular-aml">
-              <div>
-                Jaro-Winkler: {selected.algorithmBreakdown?.jaroWinklerScore ?? selected.matchScore}%
+          <PopoverContent align="end" className="w-72 space-y-2 text-xs">
+            <div className="font-semibold text-fg">Why This Name Matched</div>
+            <div className="space-y-1 tabular-aml text-muted">
+              <div className="flex justify-between">
+                <span>Spelling Match:</span>
+                <span className="font-mono text-fg">{selected.algorithmBreakdown?.jaroWinklerScore ?? selected.matchScore}%</span>
               </div>
-              <div>
-                Token-Set: {selected.algorithmBreakdown?.tokenSetScore ?? selected.matchScore}%
+              <div className="flex justify-between">
+                <span>Word Overlap:</span>
+                <span className="font-mono text-fg">{selected.algorithmBreakdown?.tokenSetScore ?? selected.matchScore}%</span>
               </div>
-              <div>
-                Phonetic: {selected.algorithmBreakdown?.phoneticScore ?? 88}%
+              <div className="flex justify-between">
+                <span>Sound Match:</span>
+                <span className="font-mono text-fg">{selected.algorithmBreakdown?.phoneticScore ?? 88}%</span>
               </div>
             </div>
           </PopoverContent>
@@ -264,18 +266,18 @@ export default function SanctionsScreeningPage() {
   );
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-4">
+    <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
-        title="Sanctions & PEP Screening Workbench"
-        subtitle="Live Jaro-Winkler, Token-Set & Phonetic matching across OFAC, UN 1267, EU CFSP, UK HMT, and BFIU PEP."
-        badge={<Badge variant="accent" dot>5 Watchlist Bureaus</Badge>}
+        title="Sanctions & Watchlist Screening"
+        subtitle="Check names against global sanctions and PEP watchlists."
+        badge={<Badge variant="accent" dot>5 Watchlists</Badge>}
       />
 
       <ResizableWorkspace
         storageKey="screening_split"
         leftPane={leftPane}
         rightPane={rightPane}
-        rightTitle="Fuzzy Match Workbench"
+        rightTitle="Match Details"
       />
     </div>
   );

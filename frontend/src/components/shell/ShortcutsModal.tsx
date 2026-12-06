@@ -8,8 +8,8 @@ import { Dialog, DialogContent } from '@/components/ui';
 const SHORTCUTS = [
   { keys: 'Cmd / Ctrl + K', action: 'Open Global Command Palette' },
   { keys: '?', action: 'Toggle Keyboard Shortcuts Sheet' },
-  { keys: '1 – 9, 0', action: 'Jump across Compliance Modules 1–10' },
-  { keys: 'G', action: 'Open Model Governance & WORM Ledger' },
+  { keys: '1 – 9, 0', action: 'Jump across Compliance Pages 1–10' },
+  { keys: 'G', action: 'Open System Health & Audit Log' },
   { keys: 'Esc', action: 'Clear selected table rows or close modal' },
 ];
 

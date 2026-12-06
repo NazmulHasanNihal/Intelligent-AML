@@ -125,6 +125,20 @@ export function DataTable<TData extends { id: string }>({
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
+  const searchableStrings = useMemo(() => {
+    const map = new Map<TData, string>();
+    for (const row of data) {
+      map.set(
+        row,
+        Object.values(row)
+          .filter((v) => typeof v === 'string' || typeof v === 'number')
+          .join(' ')
+          .toLowerCase()
+      );
+    }
+    return map;
+  }, [data]);
+
   const filteredData = useMemo(() => {
     const q = search.trim().toLowerCase();
     return data.filter((row) => {
@@ -136,9 +150,9 @@ export function DataTable<TData extends { id: string }>({
         }
       }
       if (!q) return true;
-      return JSON.stringify(row).toLowerCase().includes(q);
+      return searchableStrings.get(row)?.includes(q) ?? false;
     });
-  }, [data, facets, activeFacets, search]);
+  }, [data, facets, activeFacets, search, searchableStrings]);
 
   const selectionColumn = useMemo<ColumnDef<TData, unknown>>(
     () => ({

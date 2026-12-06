@@ -8,18 +8,18 @@ const TOUR_STORAGE_KEY = 'aml_first_run_tour_v35_dismissed';
 
 const TOUR_STEPS = [
   {
-    title: '1. Conformal 3-Tier Risk Control',
-    body: 'Tier 1 holds high-confidence alerts, Tier 2 routes calibrated uncertain items to analysts, and Tier 3 clears routine transfers with bounded FNR <= alpha = 0.01.',
+    title: 'Three-Level Alert Sorting',
+    body: 'High-risk transfers hold automatically; uncertain ones go to analysts; safe transfers clear instantly.',
     icon: ShieldCheck,
   },
   {
-    title: '2. Audited 60s PII & 4-Eyes Sign-Off',
-    body: 'Customer identifiers stay masked by default. Unmasking or executing high-consequence actions appends a WebCrypto SHA-256 block to the WORM audit ledger.',
+    title: 'Protected Customer Privacy',
+    body: 'Account IDs stay masked by default. Showing IDs or approving a freeze records an audit entry.',
     icon: Eye,
   },
   {
-    title: '3. URL Deep-Links & Hybrid BFF Bridge',
-    body: 'Shareable nuqs query URLs preserve triage filters and active cases. All /api/v1/* endpoints proxy to FastAPI when configured or run deterministically locally.',
+    title: 'Instant Search',
+    body: 'Press Ctrl+K or / anywhere to jump between pages, alerts, or customer accounts.',
     icon: Lock,
   },
 ];
@@ -50,26 +50,19 @@ export function FirstRunTour() {
 
   return (
     <aside
-      aria-label="First-run workstation orientation"
-      className="mx-4 mt-4 rounded-xl border border-accent/35 bg-panel px-4 py-3 text-xs shadow-sm"
+      aria-label="Workspace quick tips"
+      className="mx-3 sm:mx-4 mt-2 rounded-lg border border-accent/30 bg-panel px-3 py-1.5 text-xs"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-accent/15 border border-accent/30 flex items-center justify-center shrink-0">
-            <Icon className="w-4 h-4 text-accent" strokeWidth={1.5} />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-semibold text-fg">{current.title}</span>
-              <span className="font-mono text-xs text-muted tabular-aml">
-                Step {step + 1} / {TOUR_STEPS.length}
-              </span>
-            </div>
-            <p className="text-muted mt-0.5 leading-relaxed">{current.body}</p>
-          </div>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Icon className="w-4 h-4 text-accent shrink-0" strokeWidth={1.75} />
+          <p className="truncate text-fg">
+            <span className="font-semibold">{current.title}:</span>{' '}
+            <span className="text-muted">{current.body}</span>
+          </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {step < TOUR_STEPS.length - 1 ? (
             <Button variant="secondary" size="sm" onClick={() => setStep((s) => s + 1)}>
               Next Tip
@@ -82,10 +75,10 @@ export function FirstRunTour() {
           <button
             type="button"
             onClick={dismiss}
-            aria-label="Dismiss orientation tour"
+            aria-label="Dismiss quick tips"
             className="p-1.5 rounded-md text-muted hover:text-fg hover:bg-surface cursor-pointer"
           >
-            <X className="w-4 h-4" strokeWidth={1.5} />
+            <X className="w-3.5 h-3.5" strokeWidth={1.5} />
           </button>
         </div>
       </div>

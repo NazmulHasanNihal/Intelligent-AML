@@ -11,7 +11,7 @@ const SAMPLE_QUEUE = [
     rail: 'SWIFT MT700',
     amountUsd: '$945,000.00',
     amountBdt: '৳11,34,00,000',
-    setLabel: 'Γ = {1}',
+    setLabel: 'Urgent Hold',
     tier: 'Tier 1 Hold',
     tierStyle: 'text-rose-400 bg-rose-500/10 border-rose-500/30',
     action: 'Settlement Hold',
@@ -23,7 +23,7 @@ const SAMPLE_QUEUE = [
     rail: 'bKash / Nagad Agent',
     amountUsd: '$7,950.00',
     amountBdt: '৳9,54,000',
-    setLabel: 'Γ = {0, 1}',
+    setLabel: 'Officer Review',
     tier: 'Tier 2 Review',
     tierStyle: 'text-amber-400 bg-amber-500/10 border-amber-500/30',
     action: 'Analyst Queue',
@@ -35,7 +35,7 @@ const SAMPLE_QUEUE = [
     rail: 'ISO 20022 RTGS',
     amountUsd: '$218,400.00',
     amountBdt: '৳2,62,08,000',
-    setLabel: 'Γ = {0}',
+    setLabel: 'Auto-Clear',
     tier: 'Tier 3 Clear',
     tierStyle: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
     action: 'Auto-Cleared',
@@ -51,19 +51,19 @@ export const ProductVisualPreview: React.FC = () => {
     MEGHNA: {
       title: 'Meghna Industrial & Agro Ltd (Applicant)',
       bic: 'EBLBBDDH — Eastern Bank PLC',
-      metric: 'Pass-through Φ = 0.992 · Risk 0.942',
-      summary: '94% of LC drawdown funds dispersed offshore within 15 minutes across 3 intermediaries.'
+      metric: 'Pass-Through 99.2% · Risk 94%',
+      summary: '94% of trade funds sent offshore within 15 minutes across 3 intermediaries.'
     },
     CUSTOMS: {
-      title: 'Chittagong Custom House (ASYCUDA #C-1882910)',
+      title: 'Chattogram Customs Record #C-1882910',
       bic: 'HS 5205.12.00 · Combed Cotton Yarn',
-      metric: 'Valuation Delta +333.7% ($9.45 vs $2.18/kg)',
-      summary: 'Declared commercial invoice exceeds 90-day ASYCUDA tariff benchmark by $727,000 USD.'
+      metric: 'Price Overcharge +333.7% ($9.45 vs $2.18/kg)',
+      summary: 'Declared invoice exceeds normal 90-day port customs price by $727,000 USD.'
     },
     GULFSTAR: {
       title: 'Gulf Star Commodities FZE (Beneficiary)',
       bic: 'EBILAEAD — JAFZA Free Zone, Dubai',
-      metric: 'Edge Gate ĝ_ij = 0.91 · 2-Hop Sink',
+      metric: 'Link Strength 91% · 2-Hop Destination',
       summary: 'AIS vessel telemetry shows port diversion to Jebel Ali without Port Klang discharge.'
     }
   }[selectedNode];
@@ -109,9 +109,9 @@ export const ProductVisualPreview: React.FC = () => {
 
       {activeTab === 'TRIAGE' ? (
         <div className="p-4 sm:p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400 pb-2 border-b border-line">
-            <span>24h Sample Feed · Split Conformal Threshold α = 0.01</span>
-            <span className="text-emerald-400">84.2% benign volume cleared automatically</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pb-2 border-b border-line">
+            <span>24h Sample Feed · 99.2% Safe Auto-Clear</span>
+            <span className="text-emerald-400">84.2% routine transfers cleared automatically</span>
           </div>
 
           <div className="divide-y divide-[#1E2734] border border-line rounded-lg overflow-hidden bg-panel">
@@ -119,7 +119,7 @@ export const ProductVisualPreview: React.FC = () => {
               <span className="col-span-2">Alert</span>
               <span className="col-span-4">Entity &amp; Rail</span>
               <span className="col-span-2 text-right">Exposure</span>
-              <span className="col-span-2 text-center">Set</span>
+              <span className="col-span-2 text-center">Decision</span>
               <span className="col-span-2 text-right">Disposition</span>
             </div>
 
@@ -156,8 +156,8 @@ export const ProductVisualPreview: React.FC = () => {
       ) : (
         <div className="p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
-            <span>Case Investigation Subgraph: CASE-2026-0881 (LC-CTG-2026-9921)</span>
-            <span>Click a node to inspect telemetry</span>
+            <span>Money Flow Map: CASE-2026-0881</span>
+            <span>Click a box to inspect details</span>
           </div>
 
           <div className="rounded-lg border border-line bg-panel p-4">
@@ -178,7 +178,7 @@ export const ProductVisualPreview: React.FC = () => {
 
               {/* Edge Labels */}
               <text x="345" y="122" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily="monospace">
-                MT700 Wire · $945,000 USD (ĝ=0.91)
+                MT700 Wire · $945,000 USD
               </text>
               <text x="235" y="60" textAnchor="middle" fill="#fcd34d" fontSize="9" fontFamily="monospace">
                 BoE #C-1882910
@@ -200,7 +200,7 @@ export const ProductVisualPreview: React.FC = () => {
                   Meghna Industrial (BD)
                 </text>
                 <text x="32" y="102" fill="#94a3b8" fontSize="9.5" fontFamily="monospace">
-                  EBLBBDDH · Score 0.942
+                  EBLBBDDH · 94% Risk
                 </text>
               </g>
 
@@ -220,7 +220,7 @@ export const ProductVisualPreview: React.FC = () => {
                   ASYCUDA Customs
                 </text>
                 <text x="307" y="61" fill="#fbbf24" fontSize="9.5" fontFamily="monospace">
-                  +333.7% Over-Inv
+                  +333.7% Overpriced
                 </text>
               </g>
 

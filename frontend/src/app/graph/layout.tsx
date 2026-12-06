@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Forensic Cash Flow & Spatio-Temporal Topology',
-  description: 'Interactive graph visualization of multi-hop money flow, circular layering loops, and rapid mule dispersion.',
+  title: 'Money Flow Map & Connected Accounts',
+  description: 'Interactive map of connected accounts, transfer chains, and suspicious loops.',
   robots: {
     index: false,
     follow: false,

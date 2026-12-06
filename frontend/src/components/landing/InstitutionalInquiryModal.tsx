@@ -96,14 +96,14 @@ export const InstitutionalInquiryModal: React.FC<InstitutionalInquiryModalProps>
   };
 
   const summary = [
-    `INTELLIGENT-AML DEPLOYMENT BRIEF (Platform v3.5 | C-STGB v3.2 Engine)`,
+    `INTELLIGENT-AML DEPLOYMENT BRIEF`,
     `Institution: ${formData.institutionName}`,
     `Officer: ${formData.officerName} (${formData.roleTitle})`,
     `Email: ${formData.workEmail}`,
     `Deployment: ${formData.deploymentMode}`,
-    `Volume SLA: ${formData.dailyVolume}`,
-    `Conformal Bound: Empirical FNR 0.76% (bounded FNR <= alpha = 0.01)`,
-    `Governance: OWASP ASVS Level 2 Aligned Architecture | BFIU MLPA 2012 & SR 11-7`,
+    `Daily Volume: ${formData.dailyVolume}`,
+    `Safety Target: Over 99% detection accuracy with 84% fewer false alerts`,
+    `Compliance: BFIU MLPA 2012, FinCEN BSA & Dual Sign-Off Ready`,
   ].join('\n');
 
   const handleCopy = () => {

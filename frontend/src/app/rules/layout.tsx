@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Rule Studio & Counterfactual Recourse',
-  description: 'Dynamic invariant threshold authoring, sandbox simulation, and actionable customer recourse paths.',
+  title: 'Rules & Customer Requests',
+  description: 'Manage detection limits, test changes before saving, and review clear next steps for customers.',
   robots: {
     index: false,
     follow: false,

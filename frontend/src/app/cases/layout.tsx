@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Institutional Case Management Docket',
-  description: 'WORM-audited multi-stage investigation dossiers with cryptographic evidence preservation complying with FRE 902(11) & BFIU reporting guidelines.',
+  title: 'Investigation Cases',
+  description: 'Complete case files with preserved evidence and dual-approval sign-off for regulatory reporting.',
   robots: {
     index: false,
     follow: false,

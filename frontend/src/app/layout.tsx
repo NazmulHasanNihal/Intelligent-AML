@@ -25,28 +25,28 @@ const notoSansBengali = Noto_Sans_Bengali({
 export const metadata: Metadata = {
   metadataBase: new URL('https://intelligent-aml.vercel.app'),
   title: {
-    default: 'Intelligent-AML | Enterprise AML Compliance & Conformal Risk OS',
+    default: 'Intelligent-AML | Banking Fraud & Compliance Console',
     template: '%s | Intelligent-AML'
   },
-  description: 'Tier-1 Air-Gap-Ready Anti-Money Laundering & Conformal Risk Control Operating System for Central Banks & Enterprise Financial Institutions. 84% noise reduction with provable coverage guarantees.',
-  keywords: ['AML', 'Anti-Money Laundering', 'BFIU', 'goAML', 'Conformal Prediction', 'Graph Neural Networks', 'Financial Crime', 'KYC', 'Sanctions Screening'],
+  description: 'Simple, fast anti-money laundering monitoring and alert triage for banks and payment networks.',
+  keywords: ['AML', 'Anti-Money Laundering', 'Bank Compliance', 'Fraud Monitoring', 'KYC', 'Sanctions Screening'],
   authors: [{ name: 'Intelligent-AML Engineering & Research' }],
   creator: 'Intelligent-AML Platform',
   icons: {
     icon: '/favicon.ico',
   },
   openGraph: {
-    title: 'Intelligent-AML | Enterprise AML Compliance & Conformal Risk OS',
-    description: 'Tier-1 Air-Gap-Ready Anti-Money Laundering & Conformal Risk Control Operating System. 84% noise reduction with finite-sample statistical guarantees.',
+    title: 'Intelligent-AML | Banking Fraud & Compliance Console',
+    description: 'Cut false AML alerts by 84% without missing real financial crime.',
     url: 'https://intelligent-aml.vercel.app',
-    siteName: 'Intelligent-AML Platform',
+    siteName: 'Intelligent-AML',
     locale: 'en_US',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Intelligent-AML | Enterprise AML Compliance & Conformal Risk OS',
-    description: 'Tier-1 Air-Gap-Ready Anti-Money Laundering & Conformal Risk Control Operating System.',
+    title: 'Intelligent-AML | Banking Fraud & Compliance Console',
+    description: 'Cut false AML alerts by 84% without missing real financial crime.',
   },
   robots: {
     index: true,
@@ -65,8 +65,8 @@ export default function RootLayout({
     name: 'Intelligent-AML',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web, Linux (Air-Gapped Kubernetes)',
-    description: 'Tier-1 Anti-Money Laundering & Conformal Risk Control Operating System for Central Banks & Enterprise Financial Institutions. 84% noise reduction with provable coverage guarantees.',
-    softwareVersion: 'Platform v3.5 | C-STGB v3.2 Engine',
+    description: 'Simple, fast anti-money laundering monitoring and alert triage for banks.',
+    softwareVersion: 'v3.5',
     offers: {
       '@type': 'Offer',
       price: '0',

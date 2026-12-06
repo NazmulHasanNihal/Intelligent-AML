@@ -22,7 +22,7 @@ test.describe('Phase 4.2 End-to-End Compliance Workflows & Link Crawl', () => {
     await expect(page.getByText('ALT-994821').first()).toBeVisible();
 
     await page.goto('/governance');
-    await page.getByRole('tab', { name: /WORM Audit Chain/i }).click();
+    await page.getByRole('tab', { name: /Audit Trail/i }).click();
     await expect(page).toHaveURL(/tab=audit/);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('button', { name: /Verify SHA-256 Chain/i })).toBeVisible();
@@ -102,9 +102,9 @@ test.describe('Phase 4.2 End-to-End Compliance Workflows & Link Crawl', () => {
   }) => {
     await page.goto('/sar');
 
-    // Replay Swarm
-    await page.getByRole('button', { name: /Replay Swarm/i }).click();
-    await expect(page.getByText(/2\. Graph Tracer/i)).toBeVisible();
+    // Re-run Steps
+    await page.getByRole('button', { name: /Re-run Steps/i }).click();
+    await expect(page.getByText(/2\. Transfer Tracer/i)).toBeVisible();
 
     // Edit Diff toggle
     await page.getByRole('button', { name: /Show Officer Edit Diff/i }).click();

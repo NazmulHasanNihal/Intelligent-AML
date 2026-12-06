@@ -9,17 +9,17 @@ export type DisplayCurrency = 'BDT' | 'USD';
 export const TRANSLATIONS = {
   en: {
     // Navigation Modules
-    nav_overview: '1. Executive Surveillance',
-    nav_triage: '2. Alert Triage',
-    nav_screening: '3. Sanctions & PEP',
-    nav_customers: '4. Customer 360° KYC',
-    nav_cases: '5. Institutional Cases',
-    nav_graph: '6. Forensic Cash Flow',
-    nav_tbml: '7. Trade Finance TBML',
-    nav_sar: '8. SAR & CTR Workbench',
-    nav_rfi: '9. Compliance RFI Hub',
-    nav_rules: '10. Rule Studio & Recourse',
-    nav_governance: '11. Model Ops & WORM',
+    nav_overview: '1. Overview',
+    nav_triage: '2. Alert Queue',
+    nav_screening: '3. Sanctions & Watchlists',
+    nav_customers: '4. Customer Profiles',
+    nav_cases: '5. Cases',
+    nav_graph: '6. Money Flow Map',
+    nav_tbml: '7. Trade Finance',
+    nav_sar: '8. SAR & Cash Reports',
+    nav_rfi: '9. Customer Requests',
+    nav_rules: '10. Rules & Trusted List',
+    nav_governance: '11. System Health & Log',
 
     // Short Labels
     short_overview: 'Overview',
@@ -58,32 +58,32 @@ export const TRANSLATIONS = {
     structuring_band: 'Structuring Band: ৳800k - ৳999k BDT',
     bb_rate: 'BB Reference Rate: 120.00 BDT/USD',
     maker_checker: 'Maker-Checker Dual Control',
-    audit_worm: 'Tamper-Evident Ed25519 WORM',
+    audit_worm: 'Tamper-Proof Audit Log',
     search_placeholder: 'Search alerts (ALT-994821), accounts (BD22...), cases...',
 
     // Landing Page
-    landing_badge: 'TIER-1 AIR-GAP READY ANTI-MONEY LAUNDERING OS',
-    landing_headline: 'Eliminate 84% of False Positives with Provable Conformal Risk Guarantees.',
-    landing_subheadline: 'Engineered for Central Banks, Commercial Institutions, and MFS Providers. Combining Continuous Spatio-Temporal Graph Boosting (C-STGB) with finite-sample statistical false alarm control under Bangladesh Bank & BFIU regimes.',
-    landing_stat_f1: '94.5% Macro F1 Score',
-    landing_stat_noise: '84.2% Operational Noise Reduction',
-    landing_stat_latency: '< 200 µs Autonomous Clearance',
-    landing_stat_coverage: '99.04% Calibrated Coverage (1 - α)',
-    
-    // Conformal Tiering
-    conformal_title: 'Automated 3-Tier Inductive Conformal Architecture',
-    conformal_desc: 'Unlike black-box neural networks, our system outputs calibrated prediction sets with finite-sample statistical guarantees.',
-    tier1_desc: 'Immediate automated freeze for high-risk topological subgraphs and confirmed watchlist matches.',
-    tier2_desc: 'Statistically calibrated human review queue. Prioritized for senior analysts with Shapley invariant explanations.',
-    tier3_desc: 'Autonomous microsecond clearance for routine, provably benign transactions without human delay.',
+    landing_badge: 'PRIVATE BANK AML OPERATIONS',
+    landing_headline: 'Catch financial crime fast without flooding your team with false alarms.',
+    landing_subheadline: 'Built for commercial banks, mobile money operators, and compliance teams. Review urgent holds quickly, trace connected money flows, and prepare regulator-ready reports.',
+    landing_stat_f1: 'High Accuracy',
+    landing_stat_noise: '84% Fewer False Alarms',
+    landing_stat_latency: 'Fast Payment Checks',
+    landing_stat_coverage: '99% Safe Risk Margin',
+
+    // Tiering
+    conformal_title: 'Simple 3-Level Payment Decisions',
+    conformal_desc: 'Clear decisions help analysts focus on real threats instead of spending hours on routine transactions.',
+    tier1_desc: 'Automatic hold for high-risk transfers and confirmed watchlist hits.',
+    tier2_desc: 'Priority queue for human officers with plain-English risk reasons.',
+    tier3_desc: 'Instant approval for clean, everyday business and salary payments.',
 
     // Security & Compliance
-    security_title: 'Institutional Security & Regulatory Soundness',
-    security_badge: 'OWASP ASVS LEVEL 2 ALIGNED',
-    security_point1: 'Ed25519-Signed Tamper-Evident WORM Ledger',
-    security_point2: 'Mandatory Server-Side Dual Control (Maker-Checker)',
-    security_point3: 'Server-Side PII Masking with Audited 60s Reveal Gate',
-    security_point4: 'UNODC goAML v4.2 XML Schema & BFIU Master Circular 26',
+    security_title: 'Bank-Grade Security & Compliance',
+    security_badge: 'ENTERPRISE SECURITY READY',
+    security_point1: 'Tamper-Proof Signed Audit Log',
+    security_point2: 'Required Two-Person Approval (Maker-Checker)',
+    security_point3: 'Masked Customer IDs with Audited 60s View',
+    security_point4: 'Regulator-Ready STR & Large Cash Reports',
 
     // Pricing
     pricing_title: 'Transparent Institutional Deployment Models',

@@ -39,10 +39,10 @@ const ML_JARGON_REGEX =
   /\b(GNN|GCN|softmax|neural(?:\s+network)?|conformal(?:\s+set)?|Hawkes|SHAP|embedding|lambda_u|C-STGB)\b/gi;
 
 const SWARM_STEPS = [
-  { agent: '1. Ingest Agent', detail: 'Parsed SWIFT MT700 LC-CTG-2026-9921 ($48,500 / ৳5,820,000).' },
-  { agent: '2. Graph Tracer', detail: 'Verified 3-hop JAFZA -> Singapore -> Cayman passthrough loop (Φ = 0.998).' },
-  { agent: '3. Statutory Drafter', detail: 'Grounded narrative to MLPA 2012 § 25 & ASYCUDA +333.7% tariff gap.' },
-  { agent: '4. Compliance Gatekeeper', detail: 'Confirmed zero ML-jargon leakage & anti-tipping-off lock (§ 6).' },
+  { agent: '1. Data Reader', detail: 'Read SWIFT LC-CTG-2026-9921 ($48,500 / ৳5,820,000).' },
+  { agent: '2. Transfer Tracer', detail: 'Verified 3-hop Dubai -> Singapore -> Cayman loop (99.8% pass-through).' },
+  { agent: '3. Report Writer', detail: 'Summarized MLPA 2012 § 25 facts and +333.7% price overcharge.' },
+  { agent: '4. Language Guard', detail: 'Confirmed plain legal wording with no technical jargon.' },
 ];
 
 type TemplateMode = 'BFIU_STR1' | 'FINCEN_111' | 'GOAML_XML';
@@ -268,9 +268,9 @@ function SarWorkbenchInner() {
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
         <div className="flex items-center gap-1.5 font-mono text-muted">
-          <Hash className="w-3.5 h-3.5 text-accent" strokeWidth={1.5} />
+          <Hash className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
           <span className="tabular-aml">
-            4-Leaf Merkle Root: {merkleRoot ? `${merkleRoot.slice(0, 18)}...` : 'Computing...'}
+            Seal Hash: {merkleRoot ? `${merkleRoot.slice(0, 16)}...` : 'Computing...'}
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -308,8 +308,8 @@ function SarWorkbenchInner() {
       <div className="rounded-xl border border-line bg-panel p-3.5 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="font-semibold text-fg flex items-center gap-1.5">
-            <Bot className="w-4 h-4 text-accent" strokeWidth={1.5} />
-            4-Agent Forensic Swarm Trace
+            <Bot className="w-4 h-4 text-accent" strokeWidth={1.75} />
+            Report Drafting Steps
           </span>
           <Button
             variant="outline"
@@ -317,7 +317,7 @@ function SarWorkbenchInner() {
             loading={isStreamingSwarm}
             onClick={handleReplaySwarm}
           >
-            Replay Swarm
+            Re-run Steps
           </Button>
         </div>
         <div className="space-y-1.5">
@@ -334,23 +334,23 @@ function SarWorkbenchInner() {
         files={attachments}
         onFilesAdded={(added) => setAttachments((prev) => [...prev, ...added])}
         onRemoveFile={(id) => setAttachments((prev) => prev.filter((a) => a.id !== id))}
-        label="Grounded Supporting Evidence (Mandatory >= 1)"
+        label="Attach Supporting Evidence (At least 1 file)"
       />
     </div>
   );
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
+    <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
-        title="Autonomous SAR Workbench & CTR Aggregator"
-        subtitle={`Docket ${caseId} · 4-Leaf WebCrypto Merkle Root · ${fourEyesSigned ? '4-Eyes Certified' : 'Awaiting 4-Eyes Sign-Off'}`}
-        badge={<Badge variant={fourEyesSigned ? 'cleared' : 'review'} dot>{fourEyesSigned ? 'Ready for XML Export' : 'Drafting'}</Badge>}
+        title="SAR & Cash Reports"
+        subtitle={`Case ${caseId} · Tamper-checked seal · ${fourEyesSigned ? 'Dual Approved' : 'Needs Dual Sign-Off'}`}
+        badge={<Badge variant={fourEyesSigned ? 'cleared' : 'review'} dot>{fourEyesSigned ? 'Ready to Export' : 'Draft'}</Badge>}
       />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'sar' | 'ctr')}>
         <TabsList>
-          <TabsTrigger value="sar">SAR / STR-1 Studio</TabsTrigger>
-          <TabsTrigger value="ctr">CTR Aggregator ({ctrRecords.length})</TabsTrigger>
+          <TabsTrigger value="sar">SAR Report</TabsTrigger>
+          <TabsTrigger value="ctr">Large Cash Log ({ctrRecords.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="sar" className="space-y-4">

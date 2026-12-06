@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 const allowAudit = process.env.ALLOW_PUBLIC_AUDIT !== 'false';
 
 export const metadata: Metadata = {
-  title: 'Executive Surveillance & SLA Dashboard',
-  description: 'Real-time transaction surveillance, topological anomaly telemetry, and automated SLA triage.',
+  title: 'Overview & Live Payment Monitoring',
+  description: 'Real-time payment monitoring, risk decisions, and team response tracking.',
   robots: allowAudit
     ? {
         index: true,

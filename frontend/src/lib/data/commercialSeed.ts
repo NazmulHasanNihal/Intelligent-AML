@@ -194,11 +194,11 @@ export const INITIAL_ALERTS: CommercialAlert[] = [
     assignee: 'Amina Rahman, CFE (Demo)',
     typology: 'TBML Over-Invoicing (ASYCUDA Divergence)',
     typologyBadge: 'TBML Over-Invoice',
-    decisionSet: 'Γ = {1}',
+    decisionSet: 'Urgent Hold',
     slaMinutesLeft: 38,
     flowConservationRatio: 0.998,
     velocityBurstScore: 4.82,
-    whyFlagged: 'Documentary Credit (SWIFT MT700 LC) unit price for raw cotton exceeds ASYCUDA customs valuation by +333.7% across JAFZA corridor.',
+    whyFlagged: 'Trade bill price for cotton is 333.7% higher than standard customs value on a Dubai free-zone shipment.',
     tbmlData: {
       lcNumber: 'LC-2026-CTG-88912',
       hsCode: 'HS 5201.00 (Raw Cotton / Combed Yarn)',
@@ -239,11 +239,11 @@ export const INITIAL_ALERTS: CommercialAlert[] = [
     assignee: 'Tanvir Ahmed (Demo)',
     typology: 'Smurfing & Multi-Agent Cash Structuring',
     typologyBadge: 'Cash Structuring',
-    decisionSet: 'Γ = {1}',
+    decisionSet: 'Urgent Hold',
     slaMinutesLeft: 74,
     flowConservationRatio: 0.985,
     velocityBurstScore: 5.12,
-    whyFlagged: 'Consecutive cash deposits of ৳954,000 BDT ($7,950 USD) placed at 3 different branches within 45 minutes, structured directly beneath the ৳1,000,000 BDT BFIU statutory CTR limit.',
+    whyFlagged: 'Three cash deposits totaling ৳954,000 ($7,950) placed at different branches under 45 mins, just under the ৳1,000,000 limit.',
     wirePayload: {
       messageType: 'RTGS_BGD',
       orderingCustomer: 'Delta River Logistics & Freight Agency',
@@ -274,7 +274,7 @@ export const INITIAL_ALERTS: CommercialAlert[] = [
     assignee: 'Tanvir Ahmed (Demo)',
     typology: 'Rapid Pass-Through Cross-Border Settlement',
     typologyBadge: 'Pass-Through',
-    decisionSet: 'Γ = {0, 1}',
+    decisionSet: 'Officer Review',
     slaMinutesLeft: 195,
     flowConservationRatio: 0.994,
     velocityBurstScore: 2.18,
@@ -309,7 +309,7 @@ export const INITIAL_ALERTS: CommercialAlert[] = [
     assignee: 'Tanvir Ahmed (Demo)',
     typology: 'Capital Goods Import Verification',
     typologyBadge: 'Capital Import',
-    decisionSet: 'Γ = {0, 1}',
+    decisionSet: 'Officer Review',
     slaMinutesLeft: 180,
     flowConservationRatio: 0.120,
     velocityBurstScore: 0.85,
@@ -375,11 +375,11 @@ export function generateFullAlertQueue(): CommercialAlert[] {
       assignee: i % 2 === 0 ? 'Amina Rahman, CFE (Demo)' : 'Tanvir Ahmed (Demo)',
       typology: typologies[i % typologies.length]!,
       typologyBadge: typologies[i % typologies.length]!.split(' ')[0]!,
-      decisionSet: 'Γ = {1}',
+      decisionSet: 'Urgent Hold',
       slaMinutesLeft: 20 + ((i * 13) % 180),
       flowConservationRatio: Number((0.98 + ((i % 20) * 0.001)).toFixed(3)),
       velocityBurstScore: Number((3.5 + ((i % 25) * 0.1)).toFixed(2)),
-      whyFlagged: 'High-velocity transaction burst exceeding internal correspondent threshold with elevated counterparty free-zone risk.'
+      whyFlagged: 'Fast transfer burst sent through a high-risk free-zone trade route.'
     });
   }
 
@@ -405,11 +405,11 @@ export function generateFullAlertQueue(): CommercialAlert[] {
       assignee: 'Tanvir Ahmed (Demo)',
       typology: typologies[(i + 2) % typologies.length]!,
       typologyBadge: typologies[(i + 2) % typologies.length]!.split(' ')[0]!,
-      decisionSet: 'Γ = {0, 1}',
+      decisionSet: 'Officer Review',
       slaMinutesLeft: 120 + ((i * 17) % 240),
       flowConservationRatio: Number((0.92 + ((i % 30) * 0.002)).toFixed(3)),
       velocityBurstScore: Number((1.8 + ((i % 20) * 0.08)).toFixed(2)),
-      whyFlagged: 'Cross-border wire volume variance requiring secondary KYC validation against declared business turnover.'
+      whyFlagged: 'Cross-border transfer exceeds normal customer business volume and needs quick review.'
     });
   }
 

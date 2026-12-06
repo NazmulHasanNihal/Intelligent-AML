@@ -221,18 +221,18 @@ export default function TradeFinanceTbmlPage() {
   );
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-4">
+    <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
-        title="Trade Finance (TBML) Cross-Check"
-        subtitle="SWIFT MT700 LC vs. Commercial Invoice & ASYCUDA customs tariff verification."
-        badge={<Badge variant="critical" dot>BFIU Circular 24 TBML</Badge>}
+        title="Trade Finance Check"
+        subtitle="Compare trade invoices and shipping bills against market customs prices."
+        badge={<Badge variant="critical" dot>Trade Alert</Badge>}
       />
 
       <ResizableWorkspace
         storageKey="tbml_workspace"
         leftPane={leftPane}
         rightPane={rightPane}
-        rightTitle="ASYCUDA Divergence Report"
+        rightTitle="Price Check Report"
       />
     </div>
   );

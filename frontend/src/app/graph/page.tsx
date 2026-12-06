@@ -167,7 +167,23 @@ function MoneyFlowMapInner() {
   } = useAppStore();
   const { transactions: twinTxs, accounts: twinAccounts, customers: twinCustomers } = useTwinStore();
   const { resolvedTheme } = useTheme();
-  const isLight = resolvedTheme === 'light';
+  const [isDarkDom, setIsDarkDom] = useState(true);
+  useEffect(() => {
+    const sync = () =>
+      setIsDarkDom(
+        typeof document !== 'undefined'
+          ? !document.documentElement.classList.contains('light') &&
+              document.documentElement.getAttribute('data-theme') !== 'light'
+          : resolvedTheme !== 'light'
+      );
+    sync();
+    const obs = new MutationObserver(sync);
+    if (typeof document !== 'undefined') {
+      obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+    }
+    return () => obs.disconnect();
+  }, [resolvedTheme]);
+  const isLight = resolvedTheme === 'light' || !isDarkDom;
   const isReadOnlyAuditor =
     currentBanker.role === 'AUDITOR' || currentBanker.role === 'MODEL_AUDITOR';
 
@@ -490,7 +506,6 @@ function MoneyFlowMapInner() {
     toast.success(`Cleared review on ${activeUnderReviewAlert.account}`);
   };
 
-  const bgCanvasHex = isLight ? '#F8FAFC' : '#0B101B';
   const gridStroke = isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(148, 163, 184, 0.08)';
   const nodeFillDefault = isLight ? '#FFFFFF' : '#111827';
   const nodeLabelColor = isLight ? '#0F172A' : '#F8FAFC';
@@ -635,8 +650,7 @@ function MoneyFlowMapInner() {
         ) : renderMode === '2D' ? (
           <svg
             viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-            className="w-full h-full cursor-grab active:cursor-grabbing"
-            style={{ background: bgCanvasHex }}
+            className="w-full h-full bg-canvas cursor-grab active:cursor-grabbing"
             role="img"
             aria-label="Interactive 2D Money Flow Topology Map"
             onMouseDown={(e) =>
@@ -1206,43 +1220,44 @@ function MoneyFlowMapInner() {
         title="Money Flow Map"
         subtitle="Watch 2D live mule flows across 6 banking scenarios or inspect any account under review."
         actions={
-          <div className="flex flex-wrap items-center gap-1.5">
-            <SegmentedControl
-              ariaLabel="Money flow source"
-              value={graphSource}
-              onChange={(v) => setGraphSource(v)}
-              options={[
-                { value: 'SCENARIO', label: 'Scenario Cascade' },
-                { value: 'TWIN_LEDGER', label: 'Stored Twin Ledger' },
-              ]}
-            />
-            {graphSource === 'TWIN_LEDGER' ? (
-              <select
-                aria-label="Minimum transaction amount filter"
-                value={String(minAmountUsd)}
-                onChange={(e) => setMinAmountUsd(Number(e.target.value))}
-                className="h-8 rounded-lg border border-line bg-panel px-2 text-xs text-fg"
-              >
-                <option value="0">All Amounts</option>
-                <option value="1000">&gt;= $1,000 USD</option>
-                <option value="5000">&gt;= $5,000 USD</option>
-                <option value="10000">&gt;= $10,000 USD</option>
-              </select>
-            ) : (
-              SCENARIOS.map((sc) => (
-                <Button
-                  key={sc.id}
-                  variant={rootNode === sc.node ? 'primary' : 'secondary'}
-                  size="sm"
-                  onClick={() => setRootNode(sc.node)}
-                >
-                  {sc.label}
-                </Button>
-              ))
-            )}
-          </div>
+          <SegmentedControl
+            ariaLabel="Money flow source"
+            value={graphSource}
+            onChange={(v) => setGraphSource(v)}
+            options={[
+              { value: 'SCENARIO', label: 'Scenario Cascade' },
+              { value: 'TWIN_LEDGER', label: 'Stored Twin Ledger' },
+            ]}
+          />
         }
       />
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        {graphSource === 'TWIN_LEDGER' ? (
+          <select
+            aria-label="Minimum transaction amount filter"
+            value={String(minAmountUsd)}
+            onChange={(e) => setMinAmountUsd(Number(e.target.value))}
+            className="h-8 rounded-lg border border-line bg-panel px-2 text-xs text-fg"
+          >
+            <option value="0">All Amounts</option>
+            <option value="1000">&gt;= $1,000 USD</option>
+            <option value="5000">&gt;= $5,000 USD</option>
+            <option value="10000">&gt;= $10,000 USD</option>
+          </select>
+        ) : (
+          SCENARIOS.map((sc) => (
+            <Button
+              key={sc.id}
+              variant={rootNode === sc.node ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setRootNode(sc.node)}
+            >
+              {sc.label}
+            </Button>
+          ))
+        )}
+      </div>
 
       <ResizableWorkspace
         storageKey="graph_studio"

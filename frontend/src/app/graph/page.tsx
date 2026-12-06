@@ -1,14 +1,14 @@
 'use client';
 
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import cytoscape from 'cytoscape';
 import {
   Activity,
-  Box,
+  CheckCircle2,
   Download,
+  Eye,
+  FolderPlus,
   GitBranch,
   GitMerge,
   List,
@@ -18,11 +18,14 @@ import {
   Pause,
   Play,
   RotateCcw,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useAppStore } from '@/store/aml-store';
 import { useTwinStore } from '@/store/twin-store';
 import { formatCurrencyAmount } from '@/lib/i18n/formatters';
-import { ErrorBoundary } from '@/components/common/ErrorBoundary';
+import { formatEnumLabel } from '@/lib/compliance/labels';
 import {
   Badge,
   Button,
@@ -40,15 +43,6 @@ import {
   TabsTrigger,
 } from '@/components/ui';
 
-const ForceGraph3DCanvas = dynamic(() => import('@/components/graph/ForceGraph3DCanvas'), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-full flex items-center justify-center p-6">
-      <Skeleton className="w-full h-72" />
-    </div>
-  ),
-});
-
 interface SubgraphNode {
   id: string;
   label: string;
@@ -61,7 +55,7 @@ interface SubgraphNode {
   phiFlow: number;
   lambdaU: number;
   isCamouflage: boolean;
-  [key: string]: unknown;
+  reviewStatus?: string;
 }
 
 interface SubgraphEdge {
@@ -77,21 +71,46 @@ interface SubgraphEdge {
   isCamouflage: boolean;
 }
 
-interface AnimatedPacket {
-  id: string;
-  x: number;
-  y: number;
-  label: string;
-  isHighRisk: boolean;
-}
-
 const SCENARIOS = [
   { id: 'padma', label: 'Trade Overpricing', node: 'BDM-0104-48291092' },
   { id: 'mfs', label: 'Split Cash Ring', node: 'MFS-BKASH-0171-8840' },
   { id: 'offshore', label: 'Offshore Transfers', node: 'KY-CIMA-7719-4402-1102' },
+  { id: 'loop', label: 'Round-Trip Loop', node: 'LOOP-2026-WASH' },
+  { id: 'dormant', label: 'Dormant Mule Spike', node: 'DORM-2026-MULE' },
+  { id: 'review', label: 'Under-Review Account', node: 'KRN-0302-55128819' },
 ];
 
-const PULSE_WINDOW = 10;
+const PULSE_WINDOW = 14;
+const VIEW_W = 960;
+const VIEW_H = 440;
+
+function quadPoint(
+  t: number,
+  p0: { x: number; y: number },
+  cp: { x: number; y: number },
+  p1: { x: number; y: number }
+) {
+  const mt = 1 - t;
+  return {
+    x: mt * mt * p0.x + 2 * mt * t * cp.x + t * t * p1.x,
+    y: mt * mt * p0.y + 2 * mt * t * cp.y + t * t * p1.y,
+  };
+}
+
+function computeControlPoint(
+  p0: { x: number; y: number },
+  p1: { x: number; y: number },
+  curveFactor = 0.16
+) {
+  const mx = (p0.x + p1.x) / 2;
+  const my = (p0.y + p1.y) / 2;
+  const dx = p1.x - p0.x;
+  const dy = p1.y - p0.y;
+  return {
+    x: mx - dy * curveFactor,
+    y: my + dx * curveFactor,
+  };
+}
 
 function computeStagePosition(
   node: SubgraphNode,
@@ -102,16 +121,16 @@ function computeStagePosition(
     const col = indexInStage % 6;
     const row = Math.floor(indexInStage / 6);
     return {
-      x: 110 + col * 145,
-      y: 355 + row * 72,
+      x: 115 + col * 145,
+      y: 345 + row * 68,
     };
   }
 
   let stageCol = 1;
   if (node.type === 'mule') {
     stageCol = 0;
-  } else if (node.type === 'corporate') {
-    stageCol = 1;
+  } else if (node.type === 'corporate' || node.type === 'under_review') {
+    stageCol = node.jurisdiction === 'DEU' ? 0 : 1;
   } else if (node.id === 'AE-EBIL-4412-8819-3301') {
     stageCol = 2;
   } else if (node.hopDistance === 2) {
@@ -120,27 +139,35 @@ function computeStagePosition(
     stageCol = 4;
   }
 
-  const xByCol = [105, 305, 505, 695, 885];
-  const centerY = 175;
-  const verticalSpread = Math.min(115, 220 / Math.max(1, stageTotal - 1));
+  const xByCol = [115, 315, 515, 705, 865];
+  const centerY = 185;
+  const verticalSpread = Math.min(110, 220 / Math.max(1, stageTotal - 1));
   const yOffset =
     stageTotal <= 1 ? 0 : (indexInStage - (stageTotal - 1) / 2) * verticalSpread;
 
   return {
-    x: xByCol[stageCol] ?? 305,
+    x: xByCol[stageCol] ?? 315,
     y: Math.round(centerY + yOffset),
   };
 }
 
-function ForensicGraphStudioInner() {
+function MoneyFlowMapInner() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initialNode = searchParams?.get('node') || 'BDM-0104-48291092';
 
-  const { setFourEyesModalOpen, mergeEntityCluster, freezeAccount, currentBanker } =
-    useAppStore();
+  const {
+    alerts,
+    setFourEyesModalOpen,
+    mergeEntityCluster,
+    freezeAccount,
+    dismissAlert,
+    escalateToCase,
+    currentBanker,
+  } = useAppStore();
   const { transactions: twinTxs, accounts: twinAccounts, customers: twinCustomers } = useTwinStore();
   const { resolvedTheme } = useTheme();
-  const theme = resolvedTheme || 'dark';
+  const isLight = resolvedTheme === 'light';
   const isReadOnlyAuditor =
     currentBanker.role === 'AUDITOR' || currentBanker.role === 'MODEL_AUDITOR';
 
@@ -148,9 +175,10 @@ function ForensicGraphStudioInner() {
   const [graphSource, setGraphSource] = useState<'SCENARIO' | 'TWIN_LEDGER'>('SCENARIO');
   const [minAmountUsd, setMinAmountUsd] = useState<number>(0);
   const [hops, setHops] = useState<'1' | '2' | '3'>('3');
-  const [renderMode, setRenderMode] = useState<'2D' | '3D' | 'LIST'>('2D');
+  const [renderMode, setRenderMode] = useState<'2D' | 'LIST'>('2D');
   const [trustGate, setTrustGate] = useState<number>(0.25);
   const [hawkesTime, setHawkesTime] = useState<number>(100);
+  const [playSpeed, setPlaySpeed] = useState<'0.5' | '1' | '2'>('1');
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
@@ -158,16 +186,61 @@ function ForensicGraphStudioInner() {
   const [rawEdges, setRawEdges] = useState<SubgraphEdge[]>([]);
   const [selectedNode, setSelectedNode] = useState<SubgraphNode | null>(null);
   const [mergeTargetId, setMergeTargetId] = useState<string>('MTC-0208-99123341');
-  const [packets, setPackets] = useState<AnimatedPacket[]>([]);
+
+  // Smooth zoom & pan state for interactive 2D SVG canvas
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [dragPan, setDragPan] = useState<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
 
   const canvasBoxRef = useRef<HTMLDivElement>(null);
-  const cyHostRef = useRef<HTMLDivElement>(null);
-  const cyRef = useRef<cytoscape.Core | null>(null);
-  const recomputePacketsRef = useRef<() => void>(() => {});
+  const lastFrameRef = useRef<number | null>(null);
 
+  // Build unique Under-Review Accounts list from active alerts so bankers can inspect any flagged/under-review account
+  const underReviewAccounts = useMemo(() => {
+    const seen = new Set<string>();
+    const list: Array<{
+      account: string;
+      entityName: string;
+      alertId: string;
+      tierCode: 1 | 2 | 3;
+      status: string;
+      amountUsd: number;
+      whyFlagged: string;
+    }> = [];
+
+    for (const a of alerts) {
+      if (a.status === 'FALSE_POSITIVE_DISMISSED') continue;
+      if (seen.has(a.account)) continue;
+      seen.add(a.account);
+      list.push({
+        account: a.account,
+        entityName: a.entityName,
+        alertId: a.id,
+        tierCode: a.tierCode,
+        status: a.status,
+        amountUsd: a.amount,
+        whyFlagged: a.whyFlagged,
+      });
+      if (list.length >= 12) break;
+    }
+    return list;
+  }, [alerts]);
+
+  const activeUnderReviewAlert = useMemo(() => {
+    const focusId = selectedNode?.id || rootNode;
+    return (
+      alerts.find(
+        (a) =>
+          (a.account === focusId || a.account === rootNode) &&
+          a.status !== 'FALSE_POSITIVE_DISMISSED'
+      ) || null
+    );
+  }, [alerts, selectedNode, rootNode]);
+
+  // Load subgraph data from scenario API or live Digital Twin Ledger
   useEffect(() => {
     if (graphSource === 'TWIN_LEDGER') {
-      const topTxs = twinTxs.filter((t) => t.convertedAmountUsd >= minAmountUsd).slice(0, 28);
+      const topTxs = twinTxs.filter((t) => t.convertedAmountUsd >= minAmountUsd).slice(0, 24);
       const involvedIds = new Set<string>();
       topTxs.forEach((t) => {
         involvedIds.add(t.sourceAccountId);
@@ -175,17 +248,22 @@ function ForensicGraphStudioInner() {
       });
       const twinNodes: SubgraphNode[] = twinAccounts
         .filter((a) => involvedIds.has(a.id))
-        .slice(0, 24)
+        .slice(0, 18)
         .map((a, idx) => {
           const cust = twinCustomers.find((c) => c.id === a.customerId);
           return {
             id: a.id,
             label: a.type,
-            entityName: cust?.name || a.id,
-            type: a.type === 'WALLET' ? 'mule' : a.type === 'CORRESPONDENT_NOSTRO' ? 'offshore' : 'corporate',
+            entityName: cust?.name.replace(' (Synthetic)', '') || a.id,
+            type:
+              a.type === 'WALLET'
+                ? 'mule'
+                : a.type === 'CORRESPONDENT_NOSTRO'
+                  ? 'offshore'
+                  : 'corporate',
             riskScore: a.riskClassification === 'HIGH' ? 0.88 : a.riskClassification === 'MEDIUM' ? 0.55 : 0.14,
             tier: a.riskClassification === 'HIGH' ? 1 : a.riskClassification === 'MEDIUM' ? 2 : 3,
-            hopDistance: idx === 0 ? 1 : ((idx % 3) + 1),
+            hopDistance: idx === 0 ? 1 : (((idx % 3) + 1) as 1 | 2 | 3),
             jurisdiction: 'BGD',
             phiFlow: 0.92,
             lambdaU: 3.1,
@@ -244,27 +322,43 @@ function ForensicGraphStudioInner() {
     };
   }, [rootNode, hops, graphSource, minAmountUsd, twinTxs, twinAccounts, twinCustomers]);
 
-  // Smooth continuous timeline progression when Play is active
+  // 60fps requestAnimationFrame smooth playback
   useEffect(() => {
-    if (!isPlaying) return;
-    const timer = setInterval(() => {
-      setHawkesTime((prev) => (prev >= 100 ? 0 : Number(Math.min(100, prev + 1.5).toFixed(1))));
-    }, 90);
-    return () => clearInterval(timer);
-  }, [isPlaying]);
+    if (!isPlaying) {
+      lastFrameRef.current = null;
+      return;
+    }
+
+    let rafId = 0;
+    const pctPerSec = playSpeed === '2' ? 16 : playSpeed === '0.5' ? 4.5 : 8.5;
+
+    const frame = (ts: number) => {
+      if (lastFrameRef.current !== null) {
+        const dt = Math.min(0.1, (ts - lastFrameRef.current) / 1000);
+        setHawkesTime((prev) => {
+          const next = prev + dt * pctPerSec;
+          return next >= 100 ? 0 : next;
+        });
+      }
+      lastFrameRef.current = ts;
+      rafId = requestAnimationFrame(frame);
+    };
+
+    rafId = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPlaying, playSpeed]);
 
   const handleTogglePlay = () => {
     if (isPlaying) {
       setIsPlaying(false);
       return;
     }
-    if (hawkesTime >= 98) {
+    if (hawkesTime >= 97) {
       setHawkesTime(0);
     }
     setIsPlaying(true);
   };
 
-  // Structural topology stays locked in place while timeline animates flows on top of it
   const structuralEdges = useMemo(
     () => rawEdges.filter((e) => e.edgeTrustDelta >= trustGate),
     [rawEdges, trustGate]
@@ -281,33 +375,42 @@ function ForensicGraphStudioInner() {
       connected.add(e.source);
       connected.add(e.target);
     });
-    return rawNodes.filter((n) => connected.has(n.id) || n.tier === 1);
+    return rawNodes.filter((n) => connected.has(n.id));
   }, [rawNodes, structuralEdges, rootNode]);
 
-  // Reached & currently active mule/layering transfers at current timeline offset
+  // Deterministic topological node layout locked cleanly in 2D space
+  const nodePositions = useMemo(() => {
+    const stageBuckets = new Map<string, number>();
+    const stageCounts = new Map<string, number>();
+
+    const stageKeyOf = (n: SubgraphNode) => {
+      if (n.isCamouflage) return 'chaff';
+      if (n.type === 'mule' || (n.jurisdiction === 'DEU' && n.tier === 3)) return 'col0';
+      if (n.type === 'corporate' || n.type === 'under_review') return 'col1';
+      if (n.id === 'AE-EBIL-4412-8819-3301') return 'col2';
+      if (n.hopDistance === 2) return 'col3';
+      return 'col4';
+    };
+
+    structuralNodes.forEach((n) => {
+      const k = stageKeyOf(n);
+      stageCounts.set(k, (stageCounts.get(k) || 0) + 1);
+    });
+
+    const map = new Map<string, { x: number; y: number }>();
+    structuralNodes.forEach((n) => {
+      const k = stageKeyOf(n);
+      const idx = stageBuckets.get(k) || 0;
+      stageBuckets.set(k, idx + 1);
+      map.set(n.id, computeStagePosition(n, idx, stageCounts.get(k) || 1));
+    });
+    return map;
+  }, [structuralNodes]);
+
   const visibleEdges = useMemo(
     () => structuralEdges.filter((e) => e.timestampOffset <= hawkesTime),
     [structuralEdges, hawkesTime]
   );
-
-  const visibleNodes = useMemo(() => {
-    const connected = new Set<string>([rootNode]);
-    visibleEdges.forEach((e) => {
-      connected.add(e.source);
-      connected.add(e.target);
-    });
-    return structuralNodes.filter((n) => connected.has(n.id) || n.tier === 1);
-  }, [structuralNodes, visibleEdges, rootNode]);
-
-  const activeInFlightEdges = useMemo(() => {
-    return structuralEdges.filter(
-      (e) =>
-        !e.isCamouflage &&
-        hawkesTime > 0 &&
-        hawkesTime >= e.timestampOffset - PULSE_WINDOW &&
-        hawkesTime <= e.timestampOffset + 6
-    );
-  }, [structuralEdges, hawkesTime]);
 
   const coreTimelineSteps = useMemo(
     () => structuralEdges.filter((e) => !e.isCamouflage),
@@ -319,11 +422,8 @@ function ForensicGraphStudioInner() {
     if (reachedCore.length > 0) {
       return reachedCore[reachedCore.length - 1]!;
     }
-    if (activeInFlightEdges.length > 0) {
-      return activeInFlightEdges[0]!;
-    }
     return coreTimelineSteps[0] || null;
-  }, [coreTimelineSteps, hawkesTime, activeInFlightEdges]);
+  }, [coreTimelineSteps, hawkesTime]);
 
   const cumulativeRoutedUsd = useMemo(
     () => visibleEdges.filter((e) => !e.isCamouflage).reduce((acc, e) => acc + e.amount, 0),
@@ -335,237 +435,42 @@ function ForensicGraphStudioInner() {
     [rawNodes]
   );
 
-  // Sync live moving money-packet positions from Cytoscape node coordinates
-  const recomputePackets = useCallback(() => {
-    const cy = cyRef.current;
-    if (!cy || renderMode !== '2D') {
-      setPackets([]);
-      return;
-    }
+  // Pair parallel/reverse edges cleanly with distinct curvature offsets so Wash Loops never collide
+  const edgeGeometry = useMemo(() => {
+    const pairCounts = new Map<string, number>();
+    return structuralEdges.map((edge, idx) => {
+      const p0 = nodePositions.get(edge.source) || { x: 120, y: 185 };
+      const p1 = nodePositions.get(edge.target) || { x: 520, y: 185 };
+      const pairKey = [edge.source, edge.target].sort().join('::');
+      const seen = pairCounts.get(pairKey) || 0;
+      pairCounts.set(pairKey, seen + 1);
 
-    const nextPackets: AnimatedPacket[] = [];
-    for (const edge of structuralEdges) {
-      if (edge.isCamouflage || hawkesTime <= 0) continue;
-      const startWin = Math.max(0, edge.timestampOffset - PULSE_WINDOW);
-      if (hawkesTime < startWin || hawkesTime > edge.timestampOffset + 4) continue;
+      const dirSign = edge.source < edge.target ? 1 : -1;
+      const baseCurve = seen === 0 ? 0.14 : -0.22 - seen * 0.08;
+      const cp = computeControlPoint(p0, p1, baseCurve * dirSign + (idx % 2 === 0 ? 0.03 : -0.03));
+      const mid = quadPoint(0.5, p0, cp, p1);
+      return { edge, p0, p1, cp, mid };
+    });
+  }, [structuralEdges, nodePositions]);
 
-      const srcPos = cy.getElementById(edge.source).renderedPosition();
-      const dstPos = cy.getElementById(edge.target).renderedPosition();
-      if (!srcPos || !dstPos || (srcPos.x === 0 && srcPos.y === 0 && dstPos.x === 0 && dstPos.y === 0)) {
-        continue;
+  // Active in-flight pulses & ripples for smooth 60fps SVG animation
+  const activeNodeSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const g of edgeGeometry) {
+      if (g.edge.isCamouflage || hawkesTime <= 0) continue;
+      const startWin = Math.max(0, g.edge.timestampOffset - PULSE_WINDOW);
+      if (hawkesTime >= startWin && hawkesTime <= g.edge.timestampOffset + 2) {
+        set.add(g.edge.source);
+        set.add(g.edge.target);
       }
-
-      const span = Math.max(4, edge.timestampOffset - startWin);
-      const t = Math.max(0, Math.min(1, (hawkesTime - startWin) / span));
-      nextPackets.push({
-        id: edge.id,
-        x: srcPos.x + (dstPos.x - srcPos.x) * t,
-        y: srcPos.y + (dstPos.y - srcPos.y) * t,
-        label: `$${(edge.amount / 1000).toFixed(1)}k`,
-        isHighRisk: edge.edgeTrustDelta > 0.8,
-      });
     }
-    setPackets(nextPackets);
-  }, [hawkesTime, renderMode, structuralEdges]);
+    return set;
+  }, [edgeGeometry, hawkesTime]);
 
-  useEffect(() => {
-    recomputePacketsRef.current = recomputePackets;
-  }, [recomputePackets]);
-
-  // Build Cytoscape topology ONCE per structural subgraph change (never rebuilt on timeline ticks!)
-  useEffect(() => {
-    if (renderMode !== '2D' || !cyHostRef.current || structuralNodes.length === 0) return;
-
-    const stageBuckets = new Map<string, number>();
-    const stageCounts = new Map<string, number>();
-    const stageKeyOf = (n: SubgraphNode) => {
-      if (n.isCamouflage) return 'chaff';
-      if (n.type === 'mule') return 'col0';
-      if (n.type === 'corporate') return 'col1';
-      if (n.id === 'AE-EBIL-4412-8819-3301') return 'col2';
-      if (n.hopDistance === 2) return 'col3';
-      return 'col4';
-    };
-
-    structuralNodes.forEach((n) => {
-      const k = stageKeyOf(n);
-      stageCounts.set(k, (stageCounts.get(k) || 0) + 1);
-    });
-
-    const isLight = theme === 'light';
-    const labelColor = isLight ? '#0F172A' : '#F1F5F9';
-    const labelBg = isLight ? '#FFFFFF' : '#070A12';
-    const edgeLabelBg = isLight ? '#F8FAFC' : '#0B111E';
-
-    const elements: cytoscape.ElementDefinition[] = [
-      ...structuralNodes.map((n) => {
-        const k = stageKeyOf(n);
-        const idx = stageBuckets.get(k) || 0;
-        stageBuckets.set(k, idx + 1);
-        const position = computeStagePosition(n, idx, stageCounts.get(k) || 1);
-        return {
-          data: {
-            id: n.id,
-            label: n.entityName.replace(' (Synthetic)', '').slice(0, 20),
-            tier: n.tier,
-            riskScore: n.riskScore,
-            isMule: n.type === 'mule' ? 1 : 0,
-            isCamo: n.isCamouflage ? 1 : 0,
-          },
-          position,
-        };
-      }),
-      ...structuralEdges.map((e) => ({
-        data: {
-          id: e.id,
-          source: e.source,
-          target: e.target,
-          label: `$${e.amount.toLocaleString()} · ${e.rail}`,
-          trust: e.edgeTrustDelta,
-          offset: e.timestampOffset,
-        },
-      })),
-    ];
-
-    const cy = cytoscape({
-      container: cyHostRef.current,
-      elements,
-      style: [
-        {
-          selector: 'node',
-          style: {
-            'background-color': (ele) => {
-              const t = ele.data('tier');
-              return t === 1 ? '#EF4444' : t === 2 ? '#F59E0B' : '#10B981';
-            },
-            label: 'data(label)',
-            color: labelColor,
-            'font-size': 10,
-            'font-weight': 600,
-            'text-valign': 'bottom',
-            'text-margin-y': 6,
-            'text-background-color': labelBg,
-            'text-background-opacity': 0.85,
-            'text-background-padding': '3px',
-            'border-width': 2,
-            'border-color': labelBg,
-            width: (ele: cytoscape.NodeSingular) =>
-              ele.data('tier') === 1 ? 30 : ele.data('tier') === 2 ? 22 : 14,
-            height: (ele: cytoscape.NodeSingular) =>
-              ele.data('tier') === 1 ? 30 : ele.data('tier') === 2 ? 22 : 14,
-          },
-        },
-        {
-          selector: 'node.flow-active',
-          style: {
-            'border-width': 4,
-            'border-color': '#FBBF24',
-            width: 36,
-            height: 36,
-          },
-        },
-        {
-          selector: 'edge',
-          style: {
-            width: 1.5,
-            'line-color': '#64748B',
-            'target-arrow-color': '#64748B',
-            'target-arrow-shape': 'triangle',
-            'curve-style': 'bezier',
-            'line-style': 'dashed',
-            opacity: 0.16,
-            label: '',
-            'font-size': 9,
-            color: labelColor,
-            'text-background-color': edgeLabelBg,
-            'text-background-opacity': 0.88,
-            'text-background-padding': '2px',
-          },
-        },
-        {
-          selector: 'edge.flow-reached',
-          style: {
-            width: 2.2,
-            'line-style': 'solid',
-            'line-color': (ele: cytoscape.EdgeSingular) =>
-              ele.data('trust') > 0.8 ? '#EF4444' : '#3B82F6',
-            'target-arrow-color': (ele: cytoscape.EdgeSingular) =>
-              ele.data('trust') > 0.8 ? '#EF4444' : '#3B82F6',
-            opacity: 0.9,
-            label: 'data(label)',
-          },
-        },
-        {
-          selector: 'edge.flow-live',
-          style: {
-            width: 3.6,
-            'line-style': 'solid',
-            'line-color': '#FBBF24',
-            'target-arrow-color': '#FBBF24',
-            opacity: 1,
-            label: 'data(label)',
-          },
-        },
-      ],
-      layout: {
-        name: 'preset',
-        fit: true,
-        padding: 44,
-      },
-    });
-
-    cy.on('tap', 'node', (evt) => {
-      const id = evt.target.id();
-      const found = structuralNodes.find((n) => n.id === id);
-      if (found) setSelectedNode(found);
-    });
-
-    cy.on('viewport position', () => {
-      recomputePacketsRef.current();
-    });
-
-    cyRef.current = cy;
-    recomputePacketsRef.current();
-    return () => {
-      cy.destroy();
-      cyRef.current = null;
-    };
-  }, [renderMode, structuralNodes, structuralEdges, theme]);
-
-  // Apply timeline edge & node classes in-place cleanly on every playback tick
-  useEffect(() => {
-    const cy = cyRef.current;
-    if (!cy || renderMode !== '2D') return;
-
-    cy.batch(() => {
-      const activeNodeIds = new Set<string>();
-      cy.edges().forEach((edge) => {
-        const offset = Number(edge.data('offset') || 0);
-        const startWin = Math.max(0, offset - PULSE_WINDOW);
-        const isLive = hawkesTime > 0 && hawkesTime >= startWin && hawkesTime <= offset + 4;
-        const isReached = offset <= hawkesTime;
-
-        edge.removeClass('flow-live flow-reached');
-        if (isLive) {
-          edge.addClass('flow-live');
-          activeNodeIds.add(String(edge.data('source')));
-          activeNodeIds.add(String(edge.data('target')));
-        } else if (isReached) {
-          edge.addClass('flow-reached');
-        }
-      });
-
-      cy.nodes().forEach((node) => {
-        if (activeNodeIds.has(node.id())) {
-          node.addClass('flow-active');
-        } else {
-          node.removeClass('flow-active');
-        }
-      });
-    });
-
-    recomputePackets();
-  }, [hawkesTime, renderMode, recomputePackets]);
+  const handleResetView = useCallback(() => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  }, []);
 
   const toggleFullscreen = () => {
     if (!canvasBoxRef.current) return;
@@ -575,6 +480,21 @@ function ForensicGraphStudioInner() {
       document.exitFullscreen?.().then(() => setIsFullscreen(false)).catch(() => {});
     }
   };
+
+  const handleApproveReviewAlert = () => {
+    if (!activeUnderReviewAlert || isReadOnlyAuditor) return;
+    dismissAlert(
+      activeUnderReviewAlert.id,
+      `Reviewed money flow map for ${activeUnderReviewAlert.account}; activity verified benign during officer review.`
+    );
+    toast.success(`Cleared review on ${activeUnderReviewAlert.account}`);
+  };
+
+  const bgCanvasHex = isLight ? '#F8FAFC' : '#0B101B';
+  const gridStroke = isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(148, 163, 184, 0.08)';
+  const nodeFillDefault = isLight ? '#FFFFFF' : '#111827';
+  const nodeLabelColor = isLight ? '#0F172A' : '#F8FAFC';
+  const subLabelColor = isLight ? '#475569' : '#94A3B8';
 
   const leftPane = (
     <div ref={canvasBoxRef} className="space-y-3 bg-panel">
@@ -597,22 +517,30 @@ function ForensicGraphStudioInner() {
             onChange={setRenderMode}
             options={[
               { value: '2D', label: '2D Map', icon: GitBranch },
-              { value: '3D', label: '3D View', icon: Box },
               { value: 'LIST', label: 'List', icon: List },
             ]}
           />
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant="accent" dot>
-            {visibleNodes.length} Accounts · {prunedChaffCount} Routine Hidden
+            {structuralNodes.length} Accounts · {prunedChaffCount} Routine Hidden
           </Badge>
           <Button
             variant="outline"
             size="sm"
-            icon={RotateCcw}
-            onClick={() => cyRef.current?.fit(undefined, 44)}
-          >
+            icon={ZoomIn}
+            aria-label="Zoom In"
+            onClick={() => setZoom((z) => Math.min(2.0, Number((z + 0.15).toFixed(2))))}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            icon={ZoomOut}
+            aria-label="Zoom Out"
+            onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.15).toFixed(2))))}
+          />
+          <Button variant="outline" size="sm" icon={RotateCcw} onClick={handleResetView}>
             Fit
           </Button>
           <Button
@@ -620,11 +548,14 @@ function ForensicGraphStudioInner() {
             size="sm"
             icon={Download}
             onClick={() => {
-              const blob = new Blob([JSON.stringify({ nodes: visibleNodes, edges: visibleEdges }, null, 2)], { type: 'application/json' });
+              const blob = new Blob(
+                [JSON.stringify({ nodes: structuralNodes, edges: structuralEdges }, null, 2)],
+                { type: 'application/json' }
+              );
               const url = URL.createObjectURL(blob);
               const a = document.createElement('a');
               a.href = url;
-              a.download = `money-flow-subgraph-${graphSource.toLowerCase()}.json`;
+              a.download = `money-flow-2d-${graphSource.toLowerCase()}.json`;
               a.click();
               URL.revokeObjectURL(url);
             }}
@@ -642,18 +573,20 @@ function ForensicGraphStudioInner() {
         </div>
       </div>
 
-      {/* Sliders: Routine Link Filter & Live Mule Timeline Playback */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg bg-surface border border-line p-3">
-        <Slider
-          label="Hide Routine Transfers"
-          value={Number((trustGate * 100).toFixed(0))}
-          onChange={(v) => setTrustGate(Number((v / 100).toFixed(2)))}
-          min={0}
-          max={95}
-          unit="%"
-        />
+      {/* Sliders, Play Controls & Speed Selector */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 rounded-lg bg-surface border border-line p-3 items-end">
+        <div className="lg:col-span-4">
+          <Slider
+            label="Hide Routine Transfers"
+            value={Number((trustGate * 100).toFixed(0))}
+            onChange={(v) => setTrustGate(Number((v / 100).toFixed(2)))}
+            min={0}
+            max={95}
+            unit="%"
+          />
+        </div>
 
-        <div className="flex items-end gap-2">
+        <div className="lg:col-span-8 flex flex-wrap items-end gap-2">
           <Button
             variant={isPlaying ? 'primary' : 'secondary'}
             size="sm"
@@ -662,91 +595,352 @@ function ForensicGraphStudioInner() {
           >
             {isPlaying ? 'Pause' : 'Play'}
           </Button>
-          <Slider
-            label="Mule Flow Timeline"
-            value={Math.round(hawkesTime)}
-            onChange={(v) => {
-              setIsPlaying(false);
-              setHawkesTime(v);
-            }}
-            min={0}
-            max={100}
-            unit="%"
+
+          <SegmentedControl
+            ariaLabel="2D animation playback speed"
+            value={playSpeed}
+            onChange={setPlaySpeed}
+            options={[
+              { value: '0.5', label: '0.5x' },
+              { value: '1', label: '1x' },
+              { value: '2', label: '2x' },
+            ]}
           />
+
+          <div className="flex-1 min-w-[160px]">
+            <Slider
+              label="Mule Flow Timeline"
+              value={Math.round(hawkesTime)}
+              onChange={(v) => {
+                setIsPlaying(false);
+                setHawkesTime(v);
+              }}
+              min={0}
+              max={100}
+              unit="%"
+            />
+          </div>
         </div>
       </div>
 
-      {/* Canvas + Synchronized Moving Money Packet Overlay / Accessible Node List */}
-      <div className="h-[380px] sm:h-[420px] w-full rounded-xl border border-line bg-canvas overflow-hidden relative">
+      {/* Interactive 60fps Curved Bezier 2D Canvas */}
+      <div
+        data-testid="money-flow-2d-canvas"
+        className="h-[380px] sm:h-[420px] w-full rounded-xl border border-line bg-canvas overflow-hidden relative select-none"
+      >
         {loading ? (
           <div className="p-4">
             <Skeleton className="h-[340px] w-full" />
           </div>
         ) : renderMode === '2D' ? (
-          <>
-            <div ref={cyHostRef} className="w-full h-full" />
-            {packets.length > 0 && (
-              <svg
-                className="pointer-events-none absolute inset-0 w-full h-full"
-                aria-hidden="true"
+          <svg
+            viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+            className="w-full h-full cursor-grab active:cursor-grabbing"
+            style={{ background: bgCanvasHex }}
+            role="img"
+            aria-label="Interactive 2D Money Flow Topology Map"
+            onMouseDown={(e) =>
+              setDragPan({
+                startX: e.clientX,
+                startY: e.clientY,
+                origX: pan.x,
+                origY: pan.y,
+              })
+            }
+            onMouseMove={(e) => {
+              if (!dragPan) return;
+              setPan({
+                x: dragPan.origX + (e.clientX - dragPan.startX),
+                y: dragPan.origY + (e.clientY - dragPan.startY),
+              });
+            }}
+            onMouseUp={() => setDragPan(null)}
+            onMouseLeave={() => setDragPan(null)}
+          >
+            <defs>
+              <marker
+                id="flow-arrow-red"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="5.5"
+                markerHeight="5.5"
+                orient="auto"
               >
-                {packets.map((pkt) => (
-                  <g key={pkt.id} transform={`translate(${pkt.x}, ${pkt.y})`}>
-                    <circle r="11" fill="#FBBF24" fillOpacity="0.25" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444" />
+              </marker>
+              <marker
+                id="flow-arrow-gold"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto"
+              >
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24" />
+              </marker>
+              <marker
+                id="flow-arrow-blue"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="5.5"
+                markerHeight="5.5"
+                orient="auto"
+              >
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6" />
+              </marker>
+              <marker
+                id="flow-arrow-dim"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="4.5"
+                markerHeight="4.5"
+                orient="auto"
+              >
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B" />
+              </marker>
+            </defs>
+
+            <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
+              {/* Background Tactical Grid */}
+              <g stroke={gridStroke} strokeWidth="1">
+                {Array.from({ length: 17 }).map((_, i) => (
+                  <line key={`v-${i}`} x1={i * 60} y1="0" x2={i * 60} y2={VIEW_H} />
+                ))}
+                {Array.from({ length: 9 }).map((_, i) => (
+                  <line key={`h-${i}`} x1="0" y1={i * 55} x2={VIEW_W} y2={i * 55} />
+                ))}
+              </g>
+
+              {/* Layer 1: Curved Quadratic Bezier Edges */}
+              {edgeGeometry.map(({ edge, p0, p1, cp, mid }) => {
+                const startWin = Math.max(0, edge.timestampOffset - PULSE_WINDOW);
+                const isLive =
+                  !edge.isCamouflage &&
+                  hawkesTime > 0 &&
+                  hawkesTime >= startWin &&
+                  hawkesTime <= edge.timestampOffset + 2;
+                const isReached = edge.timestampOffset <= hawkesTime;
+                const isHigh = edge.edgeTrustDelta > 0.8;
+
+                const pathD = `M ${p0.x} ${p0.y} Q ${cp.x} ${cp.y} ${p1.x} ${p1.y}`;
+                const strokeColor = isLive
+                  ? '#FBBF24'
+                  : isReached
+                    ? isHigh
+                      ? '#EF4444'
+                      : '#3B82F6'
+                    : '#64748B';
+                const markerEnd = isLive
+                  ? 'url(#flow-arrow-gold)'
+                  : isReached
+                    ? isHigh
+                      ? 'url(#flow-arrow-red)'
+                      : 'url(#flow-arrow-blue)'
+                    : 'url(#flow-arrow-dim)';
+
+                return (
+                  <g key={edge.id}>
+                    {isLive && (
+                      <path
+                        d={pathD}
+                        fill="none"
+                        stroke="#FBBF24"
+                        strokeWidth="8"
+                        strokeOpacity="0.22"
+                      />
+                    )}
+                    <path
+                      d={pathD}
+                      fill="none"
+                      stroke={strokeColor}
+                      strokeWidth={isLive ? 3 : isReached ? 2 : 1.3}
+                      strokeOpacity={isLive ? 1 : isReached ? 0.85 : 0.18}
+                      strokeDasharray={isReached ? 'none' : '6 5'}
+                      markerEnd={markerEnd}
+                    />
+                    {isReached && !edge.isCamouflage && (
+                      <g transform={`translate(${mid.x}, ${mid.y})`}>
+                        <rect
+                          x="-29"
+                          y="-10"
+                          width="58"
+                          height="19"
+                          rx="4"
+                          fill={isLight ? '#FFFFFF' : '#0F172A'}
+                          stroke={isLive ? '#FBBF24' : isHigh ? '#EF4444' : '#3B82F6'}
+                          strokeWidth="1"
+                        />
+                        <text
+                          x="0"
+                          y="3"
+                          textAnchor="middle"
+                          fill={isLive ? (isLight ? '#B45309' : '#FDE68A') : nodeLabelColor}
+                          fontSize="10"
+                          fontFamily="monospace"
+                          fontWeight="bold"
+                        >
+                          ${(edge.amount / 1000).toFixed(1)}k
+                        </text>
+                      </g>
+                    )}
+                  </g>
+                );
+              })}
+
+              {/* Layer 2: Smooth 60fps Animated Comet-Tail Packets Riding Curved Arcs */}
+              {edgeGeometry.map(({ edge, p0, p1, cp }) => {
+                if (edge.isCamouflage || hawkesTime <= 0) return null;
+                const startWin = Math.max(0, edge.timestampOffset - PULSE_WINDOW);
+                if (hawkesTime < startWin || hawkesTime > edge.timestampOffset + 2) return null;
+
+                const span = Math.max(4, edge.timestampOffset - startWin);
+                const rawT = Math.max(0, Math.min(1, (hawkesTime - startWin) / span));
+                // Ease in-out cubic curve for smooth realistic banking flow
+                const t = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+
+                const head = quadPoint(t, p0, cp, p1);
+                const trail1 = quadPoint(Math.max(0, t - 0.06), p0, cp, p1);
+                const trail2 = quadPoint(Math.max(0, t - 0.12), p0, cp, p1);
+
+                return (
+                  <g key={`pkt-${edge.id}`} className="pointer-events-none">
+                    <circle cx={trail2.x} cy={trail2.y} r="3.5" fill="#FBBF24" fillOpacity="0.28" />
+                    <circle cx={trail1.x} cy={trail1.y} r="5" fill="#FBBF24" fillOpacity="0.55" />
+                    <circle cx={head.x} cy={head.y} r="14" fill="#FBBF24" fillOpacity="0.24" />
                     <circle
-                      r="5.5"
-                      fill={pkt.isHighRisk ? '#EF4444' : '#F59E0B'}
+                      cx={head.x}
+                      cy={head.y}
+                      r="7"
+                      fill={edge.edgeTrustDelta > 0.8 ? '#EF4444' : '#F59E0B'}
                       stroke="#FFFFFF"
-                      strokeWidth="1.5"
+                      strokeWidth="2"
                     />
-                    <rect
-                      x="-22"
-                      y="-24"
-                      width="44"
-                      height="15"
-                      rx="4"
-                      fill="#0F172A"
-                      stroke="#FBBF24"
-                      strokeWidth="1"
+                  </g>
+                );
+              })}
+
+              {/* Layer 3: Account Nodes with Active Pulse Halos & Role Tags */}
+              {structuralNodes.map((node) => {
+                const pos = nodePositions.get(node.id) || { x: 100, y: 185 };
+                const isSelected = selectedNode?.id === node.id;
+                const isActive = activeNodeSet.has(node.id);
+                const isReview = node.type === 'under_review' || node.tier === 2;
+                const accentHex =
+                  node.tier === 1 ? '#EF4444' : isReview ? '#F59E0B' : '#10B981';
+                const radius = node.tier === 1 ? 22 : isReview ? 20 : 15;
+
+                return (
+                  <g
+                    key={node.id}
+                    transform={`translate(${pos.x}, ${pos.y})`}
+                    onClick={() => setSelectedNode(node)}
+                    className="cursor-pointer"
+                  >
+                    {isActive && (
+                      <circle
+                        r={radius + 11}
+                        fill="none"
+                        stroke="#FBBF24"
+                        strokeWidth="2"
+                        strokeOpacity="0.7"
+                      />
+                    )}
+                    {isSelected && (
+                      <circle
+                        r={radius + 6}
+                        fill="none"
+                        stroke={accentHex}
+                        strokeWidth="2"
+                        strokeDasharray="4 3"
+                      />
+                    )}
+                    <circle
+                      r={radius}
+                      fill={nodeFillDefault}
+                      stroke={accentHex}
+                      strokeWidth={isSelected || isActive ? 3 : 2}
                     />
+                    <circle r={radius - 6} fill={accentHex} fillOpacity="0.88" />
                     <text
                       x="0"
-                      y="-14"
+                      y="3.5"
                       textAnchor="middle"
-                      fill="#FDE68A"
+                      fill="#FFFFFF"
                       fontSize="9"
                       fontFamily="monospace"
                       fontWeight="bold"
+                      pointerEvents="none"
                     >
-                      {pkt.label}
+                      {Math.round(node.riskScore * 100)}%
                     </text>
+
+                    {/* Clean Card-Backed Label Pill Below Node */}
+                    <g transform={`translate(0, ${radius + 15})`}>
+                      <rect
+                        x="-68"
+                        y="-10"
+                        width="136"
+                        height="20"
+                        rx="5"
+                        fill={nodeFillDefault}
+                        fillOpacity="0.94"
+                        stroke={isSelected ? accentHex : isLight ? '#CBD5E1' : '#334155'}
+                        strokeWidth="1"
+                      />
+                      <text
+                        x="0"
+                        y="3.5"
+                        textAnchor="middle"
+                        fill={nodeLabelColor}
+                        fontSize="10"
+                        fontFamily="sans-serif"
+                        fontWeight="600"
+                        pointerEvents="none"
+                      >
+                        {node.entityName.replace(' (Synthetic)', '').slice(0, 21)}
+                      </text>
+                    </g>
+
+                    {node.reviewStatus && (
+                      <text
+                        x="0"
+                        y={radius + 36}
+                        textAnchor="middle"
+                        fill={node.tier === 1 ? '#F87171' : '#FBBF24'}
+                        fontSize="9"
+                        fontFamily="monospace"
+                        fontWeight="bold"
+                        pointerEvents="none"
+                      >
+                        {node.reviewStatus}
+                      </text>
+                    )}
+
+                    {!node.reviewStatus && (
+                      <text
+                        x="0"
+                        y={radius + 36}
+                        textAnchor="middle"
+                        fill={subLabelColor}
+                        fontSize="9"
+                        fontFamily="monospace"
+                        pointerEvents="none"
+                      >
+                        {node.jurisdiction}
+                      </text>
+                    )}
                   </g>
-                ))}
-              </svg>
-            )}
-          </>
-        ) : renderMode === '3D' ? (
-          <ErrorBoundary
-            viewName="3D WebGL Graph"
-            fallback={
-              <EmptyState
-                title="WebGL Context Fallback"
-                description="Switched cleanly to 2D planar topology."
-                actionLabel="Use 2D Planar"
-                onAction={() => setRenderMode('2D')}
-              />
-            }
-          >
-            <ForceGraph3DCanvas
-              nodes={visibleNodes}
-              edges={visibleEdges}
-              onSelectNode={(n) => setSelectedNode(n as unknown as SubgraphNode)}
-              onFallbackTo2D={() => setRenderMode('2D')}
-            />
-          </ErrorBoundary>
+                );
+              })}
+            </g>
+          </svg>
         ) : (
           <div className="h-full overflow-y-auto p-3 space-y-1.5">
-            {visibleNodes.map((n) => (
+            {structuralNodes.map((n) => (
               <button
                 key={n.id}
                 type="button"
@@ -764,7 +958,7 @@ function ForensicGraphStudioInner() {
         )}
       </div>
 
-      {/* Live Mule Transaction Sequence Strip */}
+      {/* Live Mule Cascade & Step Scrubber */}
       <div className="rounded-xl border border-line bg-surface p-3 space-y-2 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 font-semibold text-fg">
@@ -824,7 +1018,8 @@ function ForensicGraphStudioInner() {
                         : 'bg-panel border-line text-muted hover:text-fg'
                   }`}
                 >
-                  #{i + 1} · {step.timeLabel || `${step.timestampOffset}%`} (${(step.amount / 1000).toFixed(1)}k)
+                  #{i + 1} · {step.timeLabel || `${step.timestampOffset}%`} ($
+                  {(step.amount / 1000).toFixed(1)}k)
                 </button>
               );
             })}
@@ -844,6 +1039,32 @@ function ForensicGraphStudioInner() {
           />
         </div>
         <PiiText value={selectedNode.id} type="account" className="mt-1" />
+      </div>
+
+      {/* Banker Quick Selector for Accounts Currently Under Review */}
+      <div className="rounded-lg border border-line bg-surface p-2.5 space-y-1.5">
+        <label className="block space-y-1">
+          <span className="font-semibold text-fg flex items-center gap-1.5">
+            <Eye className="w-3.5 h-3.5 text-tier-2" />
+            <span>Check Account Under Review ({underReviewAccounts.length})</span>
+          </span>
+          <select
+            aria-label="Inspect account under review"
+            value={rootNode}
+            onChange={(e) => {
+              setGraphSource('SCENARIO');
+              setRootNode(e.target.value);
+            }}
+            className="h-8 w-full rounded-lg border border-line bg-panel px-2 text-xs text-fg"
+          >
+            {underReviewAccounts.map((acc) => (
+              <option key={acc.account} value={acc.account}>
+                {acc.entityName.replace(' (Synthetic)', '')} ({acc.account}) ·{' '}
+                {acc.tierCode === 1 ? 'Urgent Hold' : 'Under Review'}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <TabsList className="w-full grid grid-cols-4">
@@ -868,6 +1089,42 @@ function ForensicGraphStudioInner() {
             </span>
           </div>
         </div>
+
+        {activeUnderReviewAlert && (
+          <div className="rounded-lg border border-tier-2/50 bg-panel p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-tier-2">Account Under Review</span>
+              <Badge variant={activeUnderReviewAlert.tierCode === 1 ? 'critical' : 'review'}>
+                {formatEnumLabel(activeUnderReviewAlert.status)}
+              </Badge>
+            </div>
+            <p className="text-fg leading-relaxed">{activeUnderReviewAlert.whyFlagged}</p>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={CheckCircle2}
+                disabled={isReadOnlyAuditor}
+                onClick={handleApproveReviewAlert}
+              >
+                Approve Clear
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                icon={FolderPlus}
+                disabled={isReadOnlyAuditor}
+                onClick={() => {
+                  const created = escalateToCase(activeUnderReviewAlert.id);
+                  router.push(`/cases/${created.id}`);
+                }}
+              >
+                Escalate Case
+              </Button>
+            </div>
+          </div>
+        )}
+
         <Button
           variant="danger"
           size="sm"
@@ -947,7 +1204,7 @@ function ForensicGraphStudioInner() {
     <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
         title="Money Flow Map"
-        subtitle="Explore connected accounts and watch mule transactions build up live across the network."
+        subtitle="Watch 2D live mule flows across 6 banking scenarios or inspect any account under review."
         actions={
           <div className="flex flex-wrap items-center gap-1.5">
             <SegmentedControl
@@ -991,7 +1248,7 @@ function ForensicGraphStudioInner() {
         storageKey="graph_studio"
         leftPane={leftPane}
         rightPane={rightPane}
-        rightTitle="Account Details"
+        rightTitle="Account Review & Details"
       />
     </div>
   );
@@ -1000,7 +1257,7 @@ function ForensicGraphStudioInner() {
 export default function ForensicGraphStudioPage() {
   return (
     <Suspense fallback={<div className="p-6"><Skeleton className="h-96 w-full" /></div>}>
-      <ForensicGraphStudioInner />
+      <MoneyFlowMapInner />
     </Suspense>
   );
 }

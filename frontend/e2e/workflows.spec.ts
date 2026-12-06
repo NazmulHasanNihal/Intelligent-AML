@@ -219,31 +219,33 @@ test.describe('Phase 4.2 End-to-End Compliance Workflows & Link Crawl', () => {
     }
   });
 
-  test('9. Money Flow Map Play replays live mule transactions smoothly on stable graph', async ({
+  test('9. Money Flow Map Play replays 2D mule scenarios smoothly without 3D view & supports Under-Review Account inspection', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/graph');
 
+    // Confirm 3D view is removed and 2D SVG map renders cleanly
+    await expect(page.getByRole('radio', { name: /3D View/i })).toHaveCount(0);
+    await expect(page.getByTestId('money-flow-2d-canvas').locator('svg')).toBeVisible();
     await expect(page.getByText(/Live Mule Cascade & Problem Progression/i)).toBeVisible();
+
     await page.getByRole('button', { name: /#1 · 08:05 UTC/i }).click();
     await expect(page.getByText(/Split Cash \/ BEFTN/i).first()).toBeVisible();
 
     const playBtn = page.getByRole('button', { name: /^Play$/i });
     await playBtn.click();
     await expect(page.getByRole('button', { name: /^Pause$/i })).toBeVisible();
-
-    // Wait briefly for timeline progression & ensure canvas keeps rendered dimensions
-    await page.waitForTimeout(450);
-    await expect(page.locator('canvas').first()).toBeVisible();
-
+    await page.waitForTimeout(350);
     await page.getByRole('button', { name: /^Pause$/i }).click();
-    await expect(page.getByRole('button', { name: /^Play$/i })).toBeVisible();
 
-    // Switching to Split Cash Ring updates mule sequence cleanly
-    await page.getByRole('button', { name: /Split Cash Ring/i }).click();
-    await page.getByRole('button', { name: /#1 · 08:04 UTC/i }).click();
-    await expect(page.getByText(/Split Cash Deposit/i).first()).toBeVisible();
+    // New case scenarios work cleanly (Round-Trip Loop & Under-Review Account)
+    await page.getByRole('button', { name: /Round-Trip Loop/i }).click();
+    await expect(page.getByRole('button', { name: /#5 · 10:44 UTC/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /Under-Review Account/i }).click();
+    await expect(page.getByLabel('Inspect account under review')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Approve Clear/i })).toBeVisible();
   });
 
   test('10. Enterprise Digital Twin routes (/simulation, /core-banking, /transactions, /time-machine, /stress-lab, Case AI Assistant)', async ({

@@ -65,6 +65,8 @@ export default function SurveillanceOverviewPage() {
     toggleStreamRunning,
     setStreamSpeed,
     consumerLag,
+    totalVolumeUsd24h,
+    formatMoney,
     triggerScenarioSimulation,
     setFourEyesModalOpen,
     addToast,
@@ -227,7 +229,7 @@ export default function SurveillanceOverviewPage() {
           </div>
           <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line">
             <span className="font-mono text-tier-3 tabular-aml">Auto-Cleared: {stpRate}%</span>
-            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span className="font-mono tabular-aml">${(totalVolumeUsd24h / 1000000).toFixed(2)}M</span>
           </div>
         </Link>
 
@@ -434,19 +436,31 @@ export default function SurveillanceOverviewPage() {
 
           <div className="space-y-1.5 text-xs">
             {liveTransactions.slice(0, 2).map((tx) => (
-              <div
+              <button
                 key={tx.id}
-                className="flex items-center justify-between gap-2 rounded-md bg-surface border border-line px-2.5 py-1.5"
+                type="button"
+                onClick={() => {
+                  if (tx.tierCode === 3) {
+                    addToast(
+                      `Cleared: ${tx.entityName}`,
+                      `${tx.id} · ${formatMoney(tx.amountBdt)} on ${tx.rail} (${tx.latencyMs}ms)`,
+                      'success'
+                    );
+                  } else {
+                    router.push(`/triage?q=${encodeURIComponent(tx.entityName)}`);
+                  }
+                }}
+                className="w-full text-left flex items-center justify-between gap-2 rounded-md bg-surface hover:bg-panel-raised border border-line px-2.5 py-1.5 transition-colors cursor-pointer"
               >
                 <div className="min-w-0">
                   <div className="font-medium text-fg truncate">{tx.entityName}</div>
                   <div className="text-xs text-muted font-mono truncate">
-                    {tx.id} · {tx.rail}
+                    {tx.id} · {tx.rail} · {tx.latencyMs}ms
                   </div>
                 </div>
                 <div className="text-right shrink-0">
                   <div className="font-mono font-semibold text-fg tabular-aml">
-                    ${tx.amount.toLocaleString()}
+                    {formatMoney(tx.amountBdt)}
                   </div>
                   <div
                     className={`text-xs font-medium ${
@@ -460,7 +474,7 @@ export default function SurveillanceOverviewPage() {
                     {tx.decisionLabel}
                   </div>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -502,7 +516,7 @@ export default function SurveillanceOverviewPage() {
                     </div>
                     <div className="text-right font-mono tabular-aml shrink-0">
                       <span className="text-xs font-semibold text-tier-1">
-                        ${alert.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        {formatMoney(alert.amountBdt)}
                       </span>
                     </div>
                   </div>

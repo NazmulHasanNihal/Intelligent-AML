@@ -80,7 +80,7 @@ function ForensicGraphStudioInner() {
   const searchParams = useSearchParams();
   const initialNode = searchParams?.get('node') || 'BD22-EBLB-4829-1092-8823';
 
-  const { setFourEyesModalOpen, mergeEntityCluster } = useAppStore();
+  const { setFourEyesModalOpen, mergeEntityCluster, freezeAccount } = useAppStore();
 
   const [rootNode, setRootNode] = useState(initialNode);
   const [hops, setHops] = useState<'1' | '2' | '3'>('3');
@@ -155,7 +155,7 @@ function ForensicGraphStudioInner() {
       ...visibleNodes.map((n) => ({
         data: {
           id: n.id,
-          label: n.entityName.slice(0, 20),
+          label: n.entityName.slice(0, 18),
           tier: n.tier,
           riskScore: n.riskScore,
         },
@@ -213,10 +213,10 @@ function ForensicGraphStudioInner() {
       layout: {
         name: 'cose',
         animate: false,
-        nodeRepulsion: () => 24000,
-        nodeOverlap: 32,
-        idealEdgeLength: () => 150,
-        padding: 36,
+        nodeRepulsion: () => 38000,
+        nodeOverlap: 48,
+        idealEdgeLength: () => 170,
+        padding: 40,
       },
     });
 
@@ -416,6 +416,12 @@ function ForensicGraphStudioInner() {
               actionType: 'GRAPH_NODE_FREEZE',
               actionTitle: `Freeze Connected Hub: ${selectedNode.id}`,
               targetId: selectedNode.id,
+              onApproved: () => {
+                void freezeAccount(
+                  selectedNode.id,
+                  `Connected flow hub frozen via dual approval (${selectedNode.entityName}).`
+                );
+              },
             })
           }
         >
@@ -428,6 +434,7 @@ function ForensicGraphStudioInner() {
           Consolidate duplicate or linked accounts into {selectedNode.id} and record the update in the audit log.
         </p>
         <select
+          aria-label="Target account to link"
           value={mergeTargetId}
           onChange={(e) => setMergeTargetId(e.target.value)}
           className="h-9 w-full rounded-lg bg-panel border border-line px-2.5 text-fg font-mono"

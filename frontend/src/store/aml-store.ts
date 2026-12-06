@@ -143,6 +143,7 @@ export interface UnifiedBankingState {
   toggleStreamRunning: () => void;
   setStreamSpeed: (speed: number) => void;
   consumerLag: number;
+  totalVolumeUsd24h: number;
   liveTransactions: LiveTransactionItem[];
   processSimulatedTick: () => void;
   triggerScenarioSimulation: (
@@ -472,6 +473,7 @@ export const useAppStore = create<UnifiedBankingState>()(
         })),
       setStreamSpeed: (speed) => set({ streamSpeed: speed }),
       consumerLag: 0.45,
+      totalVolumeUsd24h: 18429400,
       liveTransactions: [
         {
           id: 'TX-884921',
@@ -518,8 +520,16 @@ export const useAppStore = create<UnifiedBankingState>()(
         const tierCode: 1 | 2 | 3 = raw.tierCode === 1 ? 1 : raw.tierCode === 2 ? 2 : 3;
         const decisionLabel =
           tierCode === 1 ? 'Tier 1 Hold' : tierCode === 2 ? 'Tier 2 Review' : 'Tier 3 Clear';
-        const amountUsd = Number(raw.amount) || 1250;
-        const amountBdt = Number(raw.amountBdt) || Math.round(amountUsd * 120);
+        const currency = String(raw.currency || 'USD');
+        const rawAmount = Number(raw.amount) || 1250;
+        const amountBdt =
+          currency === 'BDT'
+            ? Math.round(rawAmount)
+            : Number(raw.amountBdt) || Math.round(rawAmount * 120);
+        const amountUsd = Number((amountBdt / 120).toFixed(2));
+        const sourceAcc = String(raw.sourceAccount || 'BD22-EBLB-4829-1092-8823');
+        const railStr = String(raw.rail || 'RTGS (BD Bank)');
+
         const liveItem: LiveTransactionItem = {
           id: String(raw.id || `TX-${Math.floor(100000 + Math.random() * 900000)}`),
           time: String(raw.timestamp || new Date().toISOString().substring(11, 19) + ' UTC'),
@@ -527,7 +537,7 @@ export const useAppStore = create<UnifiedBankingState>()(
           counterpartyName: String(raw.targetEntity || 'Settlement Counterparty'),
           amount: amountUsd,
           amountBdt,
-          rail: String(raw.rail || 'RTGS'),
+          rail: railStr,
           tierCode,
           riskScore: Number(raw.riskScore) || 0.04,
           decisionLabel,
@@ -537,18 +547,65 @@ export const useAppStore = create<UnifiedBankingState>()(
         set((s) => {
           const nextLive = [liveItem, ...s.liveTransactions].slice(0, 16);
           const nextLag = Number((0.36 + Math.random() * 0.32).toFixed(2));
+          const nextVol = Number((s.totalVolumeUsd24h + amountUsd).toFixed(2));
+
+          // Update customer turnover if this account is tracked
+          const updatedCustomers = s.customers.map((c) => {
+            if (c.accountNumber !== sourceAcc && c.name !== liveItem.entityName) return c;
+            const nextActual = Math.round(c.actualMonthlyTurnoverUsd + amountUsd);
+            return {
+              ...c,
+              actualMonthlyTurnoverUsd: nextActual,
+              turnoverVarianceMultiplier: Number(
+                (nextActual / Math.max(1, c.declaredMonthlyTurnoverUsd)).toFixed(2)
+              ),
+            };
+          });
+
+          // Auto-record Large Cash / CTR entry on local rails >= 800k BDT
+          let nextCtrs = s.ctrRecords;
+          const isLocalRail =
+            railStr.includes('RTGS') ||
+            railStr.includes('BEFTN') ||
+            railStr.includes('MFS') ||
+            railStr.includes('Cash');
+          if (isLocalRail && amountBdt >= 800000) {
+            const ctrEntry: CashThresholdReport = {
+              id: `CTR-2026-${Math.floor(4000 + Math.random() * 5999)}`,
+              timestamp: liveItem.time,
+              accountNumber: sourceAcc,
+              entityName: liveItem.entityName,
+              branch: railStr.includes('MFS') ? 'MFS Clearing Hub' : 'Motijheel Main Branch',
+              amountNative: amountBdt,
+              amountUsd,
+              currency: 'BDT',
+              rail: railStr.includes('MFS')
+                ? 'MFS_AGENT_AGGREGATE'
+                : railStr.includes('RTGS')
+                  ? 'RTGS_CASH_SETTLEMENT'
+                  : 'CASH_OVER_THE_COUNTER',
+              isStructuringSuspect: amountBdt >= 800000 && amountBdt < 1000000,
+              thresholdPercentage: Math.round((amountBdt / 1000000) * 100),
+              status: amountBdt >= 1000000 ? 'PENDING_SUBMISSION' : 'BATCHED_FOR_XML',
+            };
+            nextCtrs = [ctrEntry, ...s.ctrRecords].slice(0, 40);
+          }
+
           if (tierCode === 3) {
             return {
               liveTransactions: nextLive,
               baselineTier3Cleared: s.baselineTier3Cleared + 1,
+              totalVolumeUsd24h: nextVol,
               consumerLag: nextLag,
+              customers: updatedCustomers,
+              ctrRecords: nextCtrs,
             };
           }
 
           const newAlert: CommercialAlert = {
             id: `ALT-${Math.floor(995000 + Math.random() * 4999)}`,
             timestamp: liveItem.time,
-            account: String(raw.sourceAccount || 'BD22-EBLB-4829-1092-8823'),
+            account: sourceAcc,
             entityName: liveItem.entityName,
             amount: liveItem.amount,
             amountBdt: liveItem.amountBdt,
@@ -557,7 +614,7 @@ export const useAppStore = create<UnifiedBankingState>()(
             counterparty: String(raw.targetAccount || 'AE-EBIL-4412-8819-3301'),
             counterpartyName: liveItem.counterpartyName,
             counterpartyBic: 'EBILAEAD',
-            counterpartyCountry: String(raw.rail || '').includes('SWIFT') ? 'United Arab Emirates' : 'Bangladesh',
+            counterpartyCountry: railStr.includes('SWIFT') ? 'United Arab Emirates' : 'Bangladesh',
             tier: decisionLabel,
             tierCode,
             riskScore: liveItem.riskScore,
@@ -578,10 +635,28 @@ export const useAppStore = create<UnifiedBankingState>()(
             velocityBurstScore: tierCode === 1 ? 4.4 : 2.6,
           };
 
+          let nextNotifs = s.notifications;
+          if (tierCode === 1) {
+            const notif: NotificationItem = {
+              id: `NOTIF-${Date.now()}`,
+              timestamp: 'Just now',
+              title: `Urgent Hold: ${liveItem.entityName}`,
+              description: `${newAlert.id} held $${amountUsd.toLocaleString()} on ${liveItem.rail}.`,
+              type: 'SLA_WARNING',
+              read: false,
+              linkedHref: `/triage?q=${encodeURIComponent(newAlert.id)}`,
+            };
+            nextNotifs = [notif, ...s.notifications].slice(0, 12);
+          }
+
           return {
             liveTransactions: nextLive,
             alerts: [newAlert, ...s.alerts].slice(0, 2060),
+            totalVolumeUsd24h: nextVol,
             consumerLag: nextLag,
+            customers: updatedCustomers,
+            ctrRecords: nextCtrs,
+            notifications: nextNotifs,
           };
         });
       },
@@ -670,6 +745,7 @@ export const useAppStore = create<UnifiedBankingState>()(
           set((s) => ({
             liveTransactions: [liveItem, ...s.liveTransactions].slice(0, 16),
             baselineTier3Cleared: s.baselineTier3Cleared + 1,
+            totalVolumeUsd24h: Number((s.totalVolumeUsd24h + cfg.amount).toFixed(2)),
           }));
           get().addToast('Safe Transfer Cleared', `${cfg.entityName} approved automatically.`, 'success');
           return;
@@ -702,10 +778,46 @@ export const useAppStore = create<UnifiedBankingState>()(
           velocityBurstScore: cfg.tierCode === 1 ? 4.8 : 2.7,
         };
 
-        set((s) => ({
-          liveTransactions: [liveItem, ...s.liveTransactions].slice(0, 16),
-          alerts: [simAlert, ...s.alerts].slice(0, 2060),
-        }));
+        set((s) => {
+          const nextCtr =
+            scenario === 'split-cash'
+              ? [
+                  {
+                    id: `CTR-2026-${Math.floor(4000 + Math.random() * 5999)}`,
+                    timestamp: nowStr,
+                    accountNumber: cfg.account,
+                    entityName: cfg.entityName,
+                    branch: 'Motijheel & Gulshan Multi-Branch',
+                    amountNative: amountBdt,
+                    amountUsd: cfg.amount,
+                    currency: 'BDT',
+                    rail: 'CASH_OVER_THE_COUNTER' as const,
+                    isStructuringSuspect: true,
+                    thresholdPercentage: Math.round((amountBdt / 1000000) * 100),
+                    status: 'PENDING_SUBMISSION' as const,
+                  },
+                  ...s.ctrRecords,
+                ].slice(0, 40)
+              : s.ctrRecords;
+
+          const nextNotif: NotificationItem = {
+            id: `NOTIF-${Date.now()}`,
+            timestamp: 'Just now',
+            title: `${decisionLabel}: ${cfg.typology}`,
+            description: `${simAlert.id} flagged ${cfg.entityName} ($${cfg.amount.toLocaleString()}).`,
+            type: cfg.tierCode === 1 ? 'SLA_WARNING' : 'FOUR_EYES_REQUEST',
+            read: false,
+            linkedHref: `/triage?q=${encodeURIComponent(simAlert.id)}`,
+          };
+
+          return {
+            liveTransactions: [liveItem, ...s.liveTransactions].slice(0, 16),
+            alerts: [simAlert, ...s.alerts].slice(0, 2060),
+            totalVolumeUsd24h: Number((s.totalVolumeUsd24h + cfg.amount).toFixed(2)),
+            ctrRecords: nextCtr,
+            notifications: [nextNotif, ...s.notifications].slice(0, 12),
+          };
+        });
         void get().logAuditAction(
           'SCENARIO_SIMULATED',
           `Ran ${cfg.typology} simulation (${simAlert.id}) -> ${decisionLabel}.`,
@@ -1442,10 +1554,11 @@ export const useAppStore = create<UnifiedBankingState>()(
           whitelistedEntities: [],
           mergedClusters: [],
           piiRevealedUntil: 0,
+          totalVolumeUsd24h: 18429400,
         });
         get().addToast(
           'Workspace Reset',
-          'All alerts, cases, screening queues, and WORM ledger reset to certified pristine state.',
+          'All alerts, cases, screening queues, and audit logs restored to default demo state.',
           'success'
         );
       },

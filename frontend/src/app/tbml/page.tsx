@@ -47,6 +47,7 @@ export default function TradeFinanceTbmlPage() {
   const [packetIdx, setPacketIdx] = useState<'0' | '1'>('0');
   const [files, setFiles] = useState<IngestedEvidenceFile[]>([]);
   const [pinned, setPinned] = useState(false);
+  const [heldPackets, setHeldPackets] = useState<Record<string, boolean>>({});
 
   const packet = TBML_PACKETS[Number(packetIdx)] ?? TBML_PACKETS[0]!;
   const divergencePct =
@@ -206,15 +207,27 @@ export default function TradeFinanceTbmlPage() {
           variant="danger"
           size="sm"
           icon={Lock}
+          disabled={Boolean(heldPackets[packet.id])}
           onClick={() =>
             setFourEyesModalOpen(true, {
               actionType: 'TBML_LC_HOLD',
               actionTitle: `Hold Documentary Credit: ${packet.id}`,
               targetId: packet.id,
+              onApproved: () => {
+                setHeldPackets((prev) => ({ ...prev, [packet.id]: true }));
+                void addAuditEntry(
+                  'TBML_LC_FROZEN',
+                  `Dual sign-off approved trade finance hold on ${packet.id} (${packet.applicant}).`,
+                  packet.id
+                );
+                toast.success('Letter of Credit Held', {
+                  description: `${packet.id} settlement frozen cleanly.`,
+                });
+              },
             })
           }
         >
-          Hold LC (4-Eyes)
+          {heldPackets[packet.id] ? 'LC Held (Dual Sign-Off)' : 'Hold LC (4-Eyes)'}
         </Button>
       </div>
     </div>

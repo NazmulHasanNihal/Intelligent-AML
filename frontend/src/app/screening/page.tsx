@@ -31,6 +31,7 @@ export default function SanctionsScreeningPage() {
     screeningRecords,
     dispositionScreening,
     addScreeningSearch,
+    freezeAccount,
     setFourEyesModalOpen,
     logAuditAction,
   } = useAppStore();
@@ -88,14 +89,28 @@ export default function SanctionsScreeningPage() {
     <div className="space-y-4">
       <form onSubmit={handleAdHocScreen} className="rounded-xl bg-surface border border-line p-3 space-y-2.5">
         <span className="text-xs font-semibold text-fg block">Ad-Hoc Multi-Bureau Screening</span>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
           <div className="sm:col-span-2">
             <Input
+              aria-label="Entity or person name"
               placeholder="Screen entity or PEP name (e.g. Gulf Star Commodities)..."
               value={adHocName}
               onChange={(e) => setAdHocName(e.target.value)}
             />
           </div>
+          <select
+            aria-label="Country or jurisdiction"
+            value={adHocCountry}
+            onChange={(e) => setAdHocCountry(e.target.value)}
+            className="h-9 rounded-lg bg-panel border border-line px-2.5 text-xs text-fg"
+          >
+            <option value="United Arab Emirates">UAE / Dubai</option>
+            <option value="Bangladesh">Bangladesh</option>
+            <option value="Singapore">Singapore</option>
+            <option value="Cayman Islands">Cayman Islands</option>
+            <option value="United Kingdom">United Kingdom</option>
+            <option value="Global">Global Lists</option>
+          </select>
           <Button type="submit" variant="primary" size="md" icon={Search} loading={isSearching}>
             Screen Name
           </Button>
@@ -245,6 +260,12 @@ export default function SanctionsScreeningPage() {
               actionType: 'SANCTIONS_INTERDICTION',
               actionTitle: `True Match Freeze: ${selected.screenedName}`,
               targetId: selected.screenedAccount,
+              onApproved: () => {
+                void freezeAccount(
+                  selected.screenedAccount,
+                  `Watchlist match confirmed on ${selected.id} (${selected.matchedEntity})`
+                );
+              },
             });
           }}
         >

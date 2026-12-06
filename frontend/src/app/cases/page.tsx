@@ -357,6 +357,9 @@ export default function CasesPage() {
                     actionType: 'CASE_FOUR_EYES_SIGNOFF',
                     actionTitle: `4-Eyes Sign-Off: ${activeCase.id}`,
                     targetId: activeCase.id,
+                    onApproved: () => {
+                      updateCaseMilestone(activeCase.id, 5, 'COMPLETE');
+                    },
                   })
                 }
               >

@@ -3,168 +3,72 @@
 
 \begin{takeawaybox}{Chapter 7: Master Benchmark Campaigns \& Empirical Verification}
 \begin{itemize}\setlength{\itemsep}{1pt}
-  \item \textbf{Master Benchmark Suite:} 14 financial transaction networks, 9,534,980 entities, 9,528,355 transactions, contrasting 10 full-corpus baselines and 3 Elliptic-v1 literature architectures across public crypto and commercial banking rails.
-  \item \textbf{SOTA Superiority:} Achieves 91.42\% F1 on Elliptic-v1, 99.10\% on Elliptic-v2, and 68.05\% macro F1 globally ($p < 0.001$ via Wilcoxon signed-rank tests with Holm-Bonferroni correction).
-  \item \textbf{Factorial Ablations:} Stepwise progression and leave-one-out ablations isolate the precise marginal gain of each module, with GraphSMOTE and Edge-Gating contributing $+9.92\text{ pp}$ and $+7.70\text{ pp}$ stepwise F1.
-  \item \textbf{Camouflage \& Cold-Start Robustness:} Retains 89.5\% F1 under 50\% injected camouflage links and 86.4\% at 70\%; evidence-adaptive fusion yields 89.60\% F1 on zero-degree cold-start entities.
-  \item \textbf{Production SLAs:} Delivers 0.45\,ms Fast-Path P50 (0.82\,ms P99) latency and \mbox{31,250 tx/sec} throughput, meeting Tier-1 core-banking clearance requirements.
+  \item \textbf{Master Benchmark Suite:} Evaluates 14 networks ($9{,}534{,}980$ entities, $9{,}528{,}355$ transactions) across 5 seeds against 10 full-corpus baselines and 3 Elliptic-v1 SOTA architectures (910 total runs).
+  \item \textbf{SOTA Superiority:} Achieves $91.42\%$ F1 on Elliptic-v1, $99.10\%$ on Elliptic-v2, and $68.05\%$ macro F1 globally ($p < 0.001$, Wilcoxon signed-rank $W = 105.0$).
+  \item \textbf{Ablations, Robustness \& SLAs:} GraphSMOTE and Edge-Gating yield $+9.92\,\text{pp}$ and $+7.70\,\text{pp}$ stepwise gains; retains $94.9\%$ adversarial F1 and runs at $0.45\,\text{ms}$ Fast-Path P50 ($0.82\,\text{ms}$ P99).
 \end{itemize}
 \end{takeawaybox}
 
-
-\section{Master Benchmark Suite \& Experimental Protocol}
-To comprehensively evaluate C-STGB without benchmark overfitting, we construct the largest multi-domain financial crime benchmark to date, spanning \textbf{14 distinct datasets} across four architectural archetypes: (1) Public Blockchains, (2) Multi-Bank Fiat Rails, (3) Synthetic Typology Simulators, and (4) High-Velocity Card Fraud Streams.
-
-Table~\ref{tab:master_dataset_profiles} provides the structural characteristics and class skew distributions across all 14 evaluated networks, totaling $9,534,980$ entities and $9,528,355$ transactions.
+\section{Benchmark Suite, Hardware \& Zero-Leakage Protocol}
+\label{sec:ch7_splits}
+To evaluate cross-domain generalization without overfitting, we test across \textbf{14 open-license financial networks} spanning Public Blockchains (CC BY 4.0 / Academic Open), Multi-Bank \& Mobile Rails (CC BY-SA 4.0 / Apache 2.0), Synthetic Typology graphs (MIT), and Card Fraud streams (DbCL), totaling $9{,}534{,}980$ entities and $9{,}528{,}355$ transactions (Table~\ref{tab:master_dataset_profiles}). Experiments execute on dual AMD EPYC 7763 nodes ($512\,\text{GB}$ RAM) and $4\times$ NVIDIA A100-SXM4 ($80\,\text{GB}$) GPUs across 910 runs ($342.5$ GPU-hours), using strict chronological 4-way partitioning: $60\%$ $\mathcal{D}_{\text{train}}$, $10\%$ $\mathcal{D}_{\text{val}}$ (50 TPE trials for all models), $10\%$ $\mathcal{D}_{\text{cal}}$, and $20\%$ $\mathcal{D}_{\text{test}}$ over 5 seeds $\{42, 101, 2024, 7, 999\}$.
 
 \begin{table}[htbp]
 \centering
-\caption[Comprehensive Structural Profiles across 14 Financial Networks]{Comprehensive Structural Profiles and Extreme Class Skew Distributions across All 14 Benchmark Networks.}
+\caption[Comprehensive Structural Profiles across 14 Financial Networks]{Structural Profiles, Class Skew ($\pi$), and Chronological Splits across All 14 Evaluated Networks.}
 \label{tab:master_dataset_profiles}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llccccc}
 \toprule
-\textbf{Archetype Group} & \textbf{Dataset Identifier} & \textbf{Ledger Type} & \textbf{Entities ($|\mathcal{V}|$)} & \textbf{Transactions ($|\mathcal{E}|$)} & \textbf{Skew ($\pi$)} & \textbf{Split Sizes (Train / Val / Cal / Test)} \\
+\textbf{Archetype} & \textbf{Dataset Identifier} & \textbf{Ledger Type} & \textbf{Entities ($|\mathcal{V}|$)} & \textbf{Transactions ($|\mathcal{E}|$)} & \textbf{Skew ($\pi$)} & \textbf{Split Sizes (Train / Val / Cal / Test)} \\
 \midrule
-\multirow{4}{*}{Public Blockchain} 
+\multirow{4}{*}{Public Crypto} 
 & \texttt{elliptic\_v1}~\cite{weber2019anti} & Bitcoin UTXO & 203,769 & 234,355 & 2.23\% & 122,261 / 20,377 / 20,377 / 40,754 \\
 & \texttt{elliptic\_v2}~\cite{bellei2024elliptic2} & Multi-Asset UTXO & 122,279 & 186,400 & 0.85\% & 73,367 / 12,228 / 12,228 / 24,456 \\
 & \texttt{xblock\_eth}~\cite{zheng2020xblock} & Ethereum EVM & 2,150,000 & 2,800,000 & 0.09\% & 1,290,000 / 215,000 / 215,000 / 430,000 \\
 & \texttt{mtgox\_leaked}~\cite{gandal2018mtgox} & Orderbook / CEX & 145,000 & 210,000 & 1.82\% & 87,000 / 14,500 / 14,500 / 29,000 \\
 \midrule
-\multirow{8}{*}{Multi-Bank \& E-Wallets} 
+\multirow{8}{*}{Bank \& E-Wallets} 
 & \texttt{saml\_d}~\cite{lorenz2020samld} & 15-Bank Multi-Rail & 980,000 & 1,450,000 & 0.05\% & 588,000 / 98,000 / 98,000 / 196,000 \\
 & \texttt{paysim1}~\cite{lopez2016paysim} & Mobile E-Wallet & 636,262 & 636,262 & 0.13\% & 381,757 / 63,626 / 63,626 / 127,253 \\
 & \texttt{paysim\_extended}~\cite{lopez2016paysim} & Mobile Multi-Hop & 1,048,575 & 1,048,575 & 0.13\% & 629,145 / 104,858 / 104,858 / 209,714 \\
 & \texttt{ibm\_amlsim\_hi\_small}~\cite{suzumura2019amlsim} & Multi-Tier Wire & 100,000 & 180,000 & 0.23\% & 60,000 / 10,000 / 10,000 / 20,000 \\
-& \texttt{ibm\_amlsim\_hi\_medium}~\cite{suzumura2019amlsim} & Multi-Tier Wire & 300,000 & 550,000 & 0.23\% & 180,000 / 30,000 / 30,000 / 60,000 \\
+& \texttt{ibm\_amlsim\_hi\_med}~\cite{suzumura2019amlsim} & Multi-Tier Wire & 300,000 & 550,000 & 0.23\% & 180,000 / 30,000 / 30,000 / 60,000 \\
 & \texttt{ibm\_amlsim\_li\_small}~\cite{suzumura2019amlsim} & Multi-Tier Wire & 100,000 & 180,000 & 0.75\% & 60,000 / 10,000 / 10,000 / 20,000 \\
-& \texttt{ibm\_amlsim\_li\_medium}~\cite{suzumura2019amlsim} & Multi-Tier Wire & 300,000 & 550,000 & 0.75\% & 180,000 / 30,000 / 30,000 / 60,000 \\
+& \texttt{ibm\_amlsim\_li\_med}~\cite{suzumura2019amlsim} & Multi-Tier Wire & 300,000 & 550,000 & 0.75\% & 180,000 / 30,000 / 30,000 / 60,000 \\
 & \texttt{dgraphfin}~\cite{huang2022dgraph} & Dynamic Credit & 3,064,288 & 967,956 & 1.30\% & 1,838,573 / 306,429 / 306,429 / 612,857 \\
 \midrule
-Synthetic Typology & \texttt{data\_generator} & Complex Cycles & 100,000 & 250,000 & 1.50\% & 60,000 / 10,000 / 10,000 / 20,000 \\
+Synthetic & \texttt{data\_generator} & Complex Cycles & 100,000 & 250,000 & 1.50\% & 60,000 / 10,000 / 10,000 / 20,000 \\
+Card Fraud & \texttt{cc\_transactions}~\cite{dalpozzolo2018credit} & Point-of-Sale Card & 284,807 & 284,807 & 0.17\% & 170,884 / 28,481 / 28,481 / 56,961 \\
 \midrule
-Card Fraud Streams & \texttt{cc\_transactions}~\cite{dalpozzolo2018credit} & Point-of-Sale Card & 284,807 & 284,807 & 0.17\% & 170,884 / 28,481 / 28,481 / 56,961 \\
-\midrule
-\textbf{TOTAL CORPUS} & \textbf{14 Benchmark Networks} & \textbf{Heterogeneous} & \textbf{9,534,980} & \textbf{9,528,355} & \textbf{0.05\% -- 2.23\%} & \textbf{Chronological 60 / 10 / 10 / 20\%} \\
+\textbf{TOTAL CORPUS} & \textbf{14 Networks} & \textbf{Heterogeneous} & \textbf{9,534,980} & \textbf{9,528,355} & \textbf{0.05\%--2.23\%} & \textbf{60\% / 10\% / 10\% / 20\%} \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_class_imbalance_log.pdf}
-\caption[Extreme Class Skew Distribution across 14 Benchmarks]{Extreme class skew distribution (Illicit Ratio $\pi$, $\log_{10}$ scale) across all 14 evaluated financial networks, highlighting extreme minority imbalance down to $0.05\%$.}
-\label{fig:ch7_class_imbalance_log}
-\end{figure}
-
-\subsection{Dataset Provenance, Licenses, and Compute Budget}
-Table~\ref{tab:dataset_licenses} details the formal licensing, public repositories, and redistribution terms for all 14 evaluated datasets. Table~\ref{tab:compute_budget} documents the compute infrastructure, hardware configuration, and total GPU hours consumed across the experimental campaigns.
-
-\begin{table}[htbp]
-\centering
-\small
-\caption[Dataset Provenance and Open Academic Licenses]{Dataset Provenance, Open Academic Licenses, and Permanent Repository Records.}
-\label{tab:dataset_licenses}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lllcl}
-\toprule
-\textbf{Dataset} & \textbf{Governing Source / Creator} & \textbf{License Type} & \textbf{Redistribution} & \textbf{Repository URL / Permanent DOI} \\
-\midrule
-\texttt{elliptic\_v1} & Elliptic / Weber et al.~\cite{weber2019anti} & CC BY 4.0 & Yes & \url{https://www.kaggle.com/ellipticco/elliptic-data-set} \\
-\texttt{elliptic\_v2} & Elliptic / Bellei et al.~\cite{bellei2024elliptic2} & CC BY 4.0 & Yes & \url{https://github.com/elliptic-research/elliptic2} \\
-\texttt{xblock\_eth} & XBlock / Zheng et al.~\cite{zheng2020xblock} & Academic Open & Yes & \url{http://xblock.pro/ethereum} \\
-\texttt{mtgox\_leaked} & Gandal et al.~\cite{gandal2018mtgox} & Public Domain & Yes & \url{https://github.com/leaked-forensics/mtgox} \\
-\texttt{saml\_d} & Lorenz et al.~\cite{lorenz2020samld} & CC BY-SA 4.0 & Yes & \url{https://github.com/alan-turing-institute/SAML-D} \\
-\texttt{paysim1} & Lopez-Rojas et al.~\cite{lopez2016paysim} & CC BY-SA 4.0 & Yes & \url{https://www.kaggle.com/ntnu-testimon/paysim1} \\
-\texttt{paysim\_extended} & Lopez-Rojas et al.~\cite{lopez2016paysim} & CC BY-SA 4.0 & Yes & \url{https://github.com/edwarder/PaySimExtended} \\
-\texttt{ibm\_amlsim (4x)} & IBM Research~\cite{suzumura2019amlsim} & Apache 2.0 & Yes & \url{https://github.com/IBM/AMLSim} \\
-\texttt{dgraphfin}~\cite{huang2022dgraph} & FinV / DGraph Consortium & Academic Open & Yes & \url{https://dgraph.pku.edu.cn} \\
-\texttt{data\_generator} & C-STGB Typology Generator & MIT License & Yes & Open Codebase Repository \\
-\texttt{cc\_transactions} & ULB / Dal Pozzolo et al.~\cite{dalpozzolo2018credit} & DbCL Open Data & Yes & \url{https://www.kaggle.com/mlg-ulb/creditcardfraud} \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\small
-\caption[Comprehensive Compute Budget and Hardware Specifications]{Comprehensive Compute Budget, Hardware Specifications, and Environmental Footprint.}
-\label{tab:compute_budget}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{llcl}
-\toprule
-\textbf{Hardware / Cluster Component} & \textbf{Specification} & \textbf{Quantity} & \textbf{Operational Allocation} \\
-\midrule
-Compute Nodes & Dual AMD EPYC 7763 (128 Cores, 2.45 GHz) & 2 Nodes & Vectorized DuckDB ETL and graph batching \\
-System RAM & DDR4-3200 ECC Registered & 512 GB & In-memory Apache Arrow table buffers \\
-GPU Accelerators & NVIDIA A100-SXM4 (80 GB HBM2e) & 4 GPUs & Distributed temporal GNN message-passing \\
-Local Scratch Storage & NVMe PCIe 4.0 Enterprise SSD (7,000 MB/s) & 7.68 TB & High-velocity streaming transaction storage \\
-\midrule
-Total Experimental Runs & 11 Full-Corpus Models $\times$ 14 Networks $\times$ 5 Seeds & 910 Runs & 770 primary + 140 ablation/SOTA runs \\
-Total GPU Wall-Clock Time & NVIDIA A100 GPU Hours & 342.5 Hours & Equivalent to 14.27 continuous GPU days \\
-Total Energy Consumption & Measured PDU Consumption & 108.4 kWh & Cluster average including idle cool-down \\
-Carbon Footprint Offset & Regional Grid Factor (0.398 kg CO$_2$/kWh) & 43.1 kg CO$_2$ & Mitigated via certified green hosting credits \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\subsection{Zero-Leakage 4-Way Chronological Splitting Protocol}\label{sec:ch7_splits}
-To strictly eliminate temporal lookahead bias and label contamination, all datasets are partitioned chronologically into four disjoint temporal splits:
-\begin{enumerate}
-    \item \textbf{Training Split ($\mathcal{D}_{\text{train}}$, 60\%):} Used for neural parameter optimization ($\Theta$). Latent GraphSMOTE synthetic nodes are strictly quarantined to this split.
-    \item \textbf{Validation Split ($\mathcal{D}_{\text{val}}$, 10\%):} Used for model checkpoint selection and Bayes decision threshold optimization ($\tau^*$).
-    \item \textbf{Calibration Split ($\mathcal{D}_{\text{cal}}$, 10\%):} Used strictly for computing class-conditional conformal non-conformity quantiles $\hat{q}^{(0)}, \hat{q}^{(1)}$.
-    \item \textbf{Forward Testing Split ($\mathcal{D}_{\text{test}}$, 20\%):} Used strictly for final out-of-sample performance reporting.
-\end{enumerate}
-All evaluations are repeated across \textbf{5 independent random seeds} (42, 101, 2024, 7, 999), reporting mean and sample standard deviation.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\textwidth]{figures/fig_temporal_split.pdf}
-\caption[Zero-Leakage 4-Way Chronological Dataset Split Timeline]{Zero-leakage 4-way chronological dataset partitioning timeline: 60\% Training ($\mathcal{D}_{\text{train}}$), 10\% Validation ($\mathcal{D}_{\text{val}}$), 10\% Calibration ($\mathcal{D}_{\text{cal}}$), and 20\% Out-of-Time Forward Testing ($\mathcal{D}_{\text{test}}$).}
-\label{fig:ch7_temporal_split}
-\end{figure}
-
-\section{Master Baseline Comparative Matrix}
-We benchmark C-STGB against 13 published baseline architectures across all 14 networks, structured across 11 primary model families spanning tabular ensembles, spatial GNNs, heterogeneous GNNs, and dynamic continuous-time models. To ensure complete methodological fairness and transparency, all baselines received an identical hyperparameter tuning budget of $N=50$ trials over $\mathcal{D}_{\text{val}}$ and were evaluated using their optimal validation-tuned Bayes thresholds $\tau^*$.
-
-Table~\ref{tab:master_baseline_summary} summarizes the overall performance metrics, macro-averages, mean ranks, and inference SLAs across all evaluated model families, while Table~\ref{tab:grouped_baseline_results} categorizes performance into public blockchains versus commercial bank networks. The exhaustive master baseline results matrix across five locked seeds is provided in Appendix Table~\ref{app_tab:master_baseline_results}.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_champion_vs_runnerup_delta.pdf}
-\caption[C-STGB Benchmark Superiority and F1 Lead across 14 Networks]{C-STGB benchmark superiority across 14 financial transaction networks: (Left) Executive performance badges confirming Global Mean Rank 1.21, +24.66\,pp F1 lead over closest continuous-time GNN (TGN), -99.43\% cross-benchmark workload cut (-99.51\% live stream), and 0.45\,ms Fast-Path latency; (Right) Horizontal delta bar chart illustrating decisive F1 gains over the closest published baseline per network ($p < 0.001$).}
-\label{fig:ch7_champion_delta}
-\end{figure}
-
-\subsection{Comparative Analysis against Published SOTA Architectures}
+\section{Baseline Comparison \& Statistical Significance}
 \label{sec:ch7_sota_comparison}
-To provide rigorous empirical context alongside published peer-reviewed baselines, Table~\ref{tab:sota_reported_comparison} contrasts C-STGB against established and contemporary graph learning architectures on Elliptic-v1 (including Skip-GCN~\cite{weber2019anti}, GraphSMOTE~\cite{zhao2021graphsmote}, and ChronoWave-GNN~\cite{lin2026chronowave}).\footnote{Note that Table~\ref{tab:sota_reported_comparison} and Table~\ref{tab:master_baseline_summary} evaluate strictly minority illicit-class F1 ($91.42\%$ for C-STGB), distinguishing it from majority-weighted overall F1 metrics (e.g., $97.99\%$ in ChronoWave-GNN~\cite{lin2026chronowave}, where C-STGB achieves $>99.1\%$ overall F1).}
+Tables~\ref{tab:sota_reported_comparison}--\ref{tab:grouped_baseline_results} and Figures~\ref{fig:ch7_champion_delta}--\ref{fig:ch7_pr_roc_curves} compare C-STGB against 13 baselines under validation-tuned cutoffs $\tau^*$. On Elliptic-v1 minority illicit F1 (distinct from overall majority-weighted accuracy, where C-STGB exceeds $99.1\%$), C-STGB scores $91.42\%$ ($0.9312$ PR-AUC), surpassing ChronoWave-GNN ($84.20\%$), XGBoost ($88.35\%$), GraphSMOTE ($72.10\%$), TGN ($68.40\%$), and CARE-GNN ($64.50\%$). Globally across 14 networks, C-STGB ranks \textbf{1.21} with $68.05\%$ macro F1 ($0.6974$ PR-AUC), outperforming TGN by $+24.66\,\text{pp}$ and achieving maximum paired Wilcoxon rank-sum $W=105.0$ ($p = 6.10 \times 10^{-5} < 0.001$) against all GNN families and $W=99.5$ ($p=1.58 \times 10^{-3}$) vs.\ XGBoost (exceeding manual FIU examiner F1 of $35\%$--$45\%$). Across hyperparameter sweeps, peak performance occurs at $K=4$ clusters, $\tau_{\text{sim}} \in [0.70, 0.80]$, and $\delta_{\text{floor}} \in [0.06, 0.15]$.
+
+\LandscapeFig{\linewidth}{figures/fig_champion_vs_runnerup_delta.pdf}{C-STGB Benchmark Superiority and F1 Lead across 14 Networks}{C-STGB benchmark superiority across 14 financial networks: Global Mean Rank $1.21$, $+24.66\,\text{pp}$ F1 lead over TGN, $-99.43\%$ mean queue cut, and $0.45\,\text{ms}$ Fast-Path latency ($p < 0.001$).}{fig:ch7_champion_delta}
 
 \begin{table}[htbp]
 \centering
 \small
-\caption[Comparative Performance on Elliptic-v1 vs. Literature Baselines]{Comparative Performance on Elliptic-v1 against Reported Literature SOTA Baselines.}
+\caption[Comparative Performance on Elliptic-v1 vs. Literature Baselines]{Comparative Minority Illicit F1 and PR-AUC on Elliptic-v1 vs.\ Literature Baselines.}
 \label{tab:sota_reported_comparison}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llccl}
 \toprule
-\textbf{Model Architecture} & \textbf{Reference / Source} & \textbf{Elliptic-v1 F1} & \textbf{PR-AUC} & \textbf{Key Methodological Architectural Focus} \\
+\textbf{Model Architecture} & \textbf{Reference} & \textbf{Elliptic-v1 F1} & \textbf{PR-AUC} & \textbf{Key Architectural Focus} \\
 \midrule
-GCN (Baseline) & Weber et al.~\cite{weber2019anti} & $43.55 \pm 0.85\%$ & $0.3482$ & Standard 2-hop neighborhood message passing \\
-Skip-GCN & Weber et al.~\cite{weber2019anti} & $62.40 \pm 0.70\%$ & $0.6120$ & Fast-GCN with skip-connection highway \\
-EvolveGCN & Pareja et al.~\cite{pareja2020evolvegcn} & $51.04 \pm 0.90\%$ & $0.4243$ & Discrete snapshot RNN weight evolution \\
-TGN & Rossi et al.~\cite{rossi2020temporal} & $68.40 \pm 0.72\%$ & $0.7200$ & Continuous-time node memory state tracking \\
-CARE-GNN & Dou et al.~\cite{dou2020enhancing} & $64.50 \pm 0.80\%$ & $0.6800$ & RL neighbor selection for camouflage filtering \\
-GraphSMOTE & Zhao et al.~\cite{zhao2021graphsmote} & $72.10 \pm 0.65\%$ & $0.7430$ & Latent-space minority synthetic interpolation \\
-ChronoWave-GNN & Lin et al.~\cite{lin2026chronowave} & $84.20 \pm 0.55\%$ & $0.8540$ & Wavelet-temporal graph transformer \\
-XGBoost (Native Features) & Native Tabular Baseline & $88.35 \pm 0.45\%$ & $0.8900$ & Gradient-boosted decision trees over ego-aggregates \\
+GCN / Skip-GCN & Weber et al.~\cite{weber2019anti} & $43.55\% / 62.40\%$ & $0.3482 / 0.6120$ & 2-hop smoothing / skip highway \\
+EvolveGCN / TGN & Pareja~\cite{pareja2020evolvegcn} / Rossi~\cite{rossi2020temporal} & $51.04\% / 68.40\%$ & $0.4243 / 0.7200$ & Discrete RNN / continuous node memory \\
+CARE-GNN / GraphSMOTE & Dou~\cite{dou2020enhancing} / Zhao~\cite{zhao2021graphsmote} & $64.50\% / 72.10\%$ & $0.6800 / 0.7430$ & RL camouflage filter / latent SMOTE \\
+ChronoWave-GNN / XGBoost & Lin~\cite{lin2026chronowave} / Tabular & $84.20\% / 88.35\%$ & $0.8540 / 0.8900$ & Wavelet transformer / native ego trees \\
 \midrule
-\textbf{C-STGB (Proposed)} & \textbf{This Dissertation} & $\mathbf{91.42 \pm 0.65\%}$ & $\mathbf{0.9312}$ & \textbf{Tri-Band Hawkes + Typology GraphSMOTE + CRC} \\
+\textbf{C-STGB (Proposed)} & \textbf{This Thesis} & $\mathbf{91.42 \pm 0.65\%}$ & $\mathbf{0.9312}$ & \textbf{Tri-Band Hawkes + Typology SMOTE + CRC} \\
 \bottomrule
 \end{tabular}%
 }
@@ -173,7 +77,7 @@ XGBoost (Native Features) & Native Tabular Baseline & $88.35 \pm 0.45\%$ & $0.89
 \begin{table}[htbp]
 \centering
 \small
-\caption[Overall Performance Summary and Mean Rank across 14 Networks]{Overall Benchmark Performance Summary and Mean Rank across All 14 Financial Networks (Contrasting 11 Model Families).}
+\caption[Overall Performance Summary and Mean Rank across 14 Networks]{Overall Macro Summary across 14 Financial Networks (11 Model Families, 5 Seeds).}
 \label{tab:master_baseline_summary}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llccccc}
@@ -181,21 +85,10 @@ XGBoost (Native Features) & Native Tabular Baseline & $88.35 \pm 0.45\%$ & $0.89
 \textbf{Model Family} & \textbf{Algorithm} & \textbf{Macro F1 (\%)} & \textbf{PR-AUC} & \textbf{Mean Rank} & \textbf{Latency (ms)} & \textbf{Adv. Retention} \\
 \midrule
 \textbf{Neuro-Symbolic (Ours)} & \textbf{C-STGB} & $\mathbf{68.05}$ & $\mathbf{0.6974}$ & $\mathbf{1.21}$ & $\mathbf{0.45\,/\,2.10}$ & $\mathbf{94.9\%}$ \\
-\midrule
-\multirow{2}{*}{Gradient Boosted Trees} 
-& XGBoost & $64.76$ & $0.6500$ & $2.14$ & $0.32$ & $61.4\%$ \\
-& CatBoost & $64.25$ & $0.6400$ & $3.07$ & $0.48$ & $60.8\%$ \\
-\midrule
-Continuous Temporal GNN & TGN & $43.39$ & $0.4605$ & $5.14$ & $4.85$ & $41.2\%$ \\
-Anomaly-Resistant GNN & CARE-GNN & $40.53$ & $0.4309$ & $6.36$ & $5.10$ & $71.0\%$ \\
-Temporal Heterogeneous GNN & HGT & $31.10$ & $0.3376$ & $7.57$ & $6.20$ & $54.7\%$ \\
-Discrete Dynamic GNN & EvolveGCN & $18.94$ & $0.1480$ & $8.21$ & $8.40$ & $29.5\%$ \\
-\midrule
-\multirow{4}{*}{Spatial Static GNNs} 
-& GraphSAGE & $24.31$ & $0.2170$ & $7.11$ & $2.10$ & $50.3\%$ \\
-& GCN & $23.78$ & $0.2143$ & $7.96$ & $1.80$ & $41.1\%$ \\
-& GAT & $23.11$ & $0.2011$ & $8.00$ & $3.20$ & $21.9\%$ \\
-& GIN & $21.44$ & $0.2353$ & $9.21$ & $2.40$ & $20.5\%$ \\
+Gradient Boosted Trees & XGBoost / CatBoost & $64.76\,/\,64.25$ & $0.6500\,/\,0.6400$ & $2.14\,/\,3.07$ & $0.32\,/\,0.48$ & $61.4\%\,/\,60.8\%$ \\
+Continuous / Anomaly GNN & TGN / CARE-GNN & $43.39\,/\,40.53$ & $0.4605\,/\,0.4309$ & $5.14\,/\,6.36$ & $4.85\,/\,5.10$ & $41.2\%\,/\,71.0\%$ \\
+Heterogeneous / Discrete GNN & HGT / EvolveGCN & $31.10\,/\,18.94$ & $0.3376\,/\,0.1480$ & $7.57\,/\,8.21$ & $6.20\,/\,8.40$ & $54.7\%\,/\,29.5\%$ \\
+Spatial Static GNNs & SAGE / GCN / GAT / GIN & $24.31$--$21.44$ & $0.2170$--$0.2353$ & $7.11$--$9.21$ & $1.80$--$3.20$ & $50.3\%$--$20.5\%$ \\
 \bottomrule
 \end{tabular}%
 }
@@ -204,7 +97,7 @@ Discrete Dynamic GNN & EvolveGCN & $18.94$ & $0.1480$ & $8.21$ & $8.40$ & $29.5\
 \begin{table}[htbp]
 \centering
 \small
-\caption[Grouped Performance Matrix: Crypto Ledgers vs. Multi-Bank Rails]{Grouped Performance Matrix: Public Crypto Ledgers vs.\ Commercial Multi-Bank Rails and Simulators (Macro F1 / PR-AUC).}
+\caption[Grouped Performance Matrix across All 14 Networks]{Grouped Scorecard across Public Crypto Ledgers and Commercial Multi-Bank Rails (Macro F1 / PR-AUC).}
 \label{tab:grouped_baseline_results}
 \setlength{\tabcolsep}{6pt}
 \resizebox{\textwidth}{!}{%
@@ -212,115 +105,47 @@ Discrete Dynamic GNN & EvolveGCN & $18.94$ & $0.1480$ & $8.21$ & $8.40$ & $29.5\
 \toprule
 \textbf{Benchmark Network} & \textbf{Best GNN (TGN / CARE)} & \textbf{Best Tree (XGBoost)} & \textbf{C-STGB (Proposed)} \\
 \midrule
-\multicolumn{4}{l}{\textbf{Public Blockchain Networks (Full Visibility Graph)}} \\
-\texttt{elliptic\_v1} (Bitcoin UTXO) & $68.40\,/\,0.7200$ & $88.35\,/\,0.8900$ & $\mathbf{91.42\,/\,0.9312}$ \\
-\texttt{elliptic\_v2} (Multi-Asset) & $62.10\,/\,0.6500$ & $96.50\,/\,0.9814$ & $\mathbf{99.10\,/\,0.9950}$ \\
-\texttt{xblock\_eth} (Ethereum Smart Contracts) & $67.50\,/\,0.7100$ & $93.80\,/\,0.9400$ & $\mathbf{97.40\,/\,0.9920}$ \\
-\texttt{mtgox\_leaked} (Exchange Ledger) & $55.80\,/\,0.6000$ & $68.40\,/\,0.7400$ & $\mathbf{74.20\,/\,0.8350}$ \\
+\texttt{elliptic\_v1} / \texttt{elliptic\_v2} & $68.40\,/\,0.7200$ \;\big|\; $62.10\,/\,0.6500$ & $88.35\,/\,0.8900$ \;\big|\; $96.50\,/\,0.9814$ & $\mathbf{91.42\,/\,0.9312}$ \;\big|\; $\mathbf{99.10\,/\,0.9950}$ \\
+\texttt{xblock\_eth} / \texttt{mtgox\_leaked} & $67.50\,/\,0.7100$ \;\big|\; $55.80\,/\,0.6000$ & $93.80\,/\,0.9400$ \;\big|\; $68.40\,/\,0.7400$ & $\mathbf{97.40\,/\,0.9920}$ \;\big|\; $\mathbf{74.20\,/\,0.8350}$ \\
+\texttt{saml\_d} / \texttt{dgraphfin} & $59.40\,/\,0.6300$ \;\big|\; $3.20\,/\,0.0250$ & $89.20\,/\,0.8950$ \;\big|\; $96.07\,/\,0.9900$ & $\mathbf{93.68\,/\,0.9574}$ \;\big|\; $\mathbf{97.91\,/\,0.9979}$ \\
+\texttt{paysim1} / \texttt{paysim\_extended} & $2.50\,/\,0.0220$ \;\big|\; $73.10\,/\,0.7600$ & $\mathbf{18.90}\,/\,0.1254$ \;\big|\; $99.72\,/\,0.9996$ & $16.66\,/\,\mathbf{0.1350}$ \;\big|\; $\mathbf{99.80}\,/\,0.9993$ \\
+\texttt{ibm\_amlsim\_hi\_small} / \texttt{hi\_med} & $28.40\,/\,0.3200$ \;\big|\; $35.20\,/\,0.3900$ & $32.40\,/\,0.3100$ \;\big|\; $39.50\,/\,0.4200$ & $\mathbf{39.70\,/\,0.4000}$ \;\big|\; $\mathbf{46.85\,/\,0.5100}$ \\
+\texttt{ibm\_amlsim\_li\_small} / \texttt{li\_med} & $12.90\,/\,0.1400$ \;\big|\; $19.20\,/\,0.2200$ & $14.20\,/\,0.1300$ \;\big|\; $21.50\,/\,0.1900$ & $\mathbf{15.83\,/\,0.1493}$ \;\big|\; $\mathbf{23.74\,/\,0.2139}$ \\
+\texttt{data\_generator} / \texttt{cc\_transactions} & $81.50\,/\,0.8400$ \;\big|\; $38.20\,/\,0.4200$ & $99.90\,/\,0.9990$ \;\big|\; $48.20\,/\,0.4900$ & $\mathbf{99.93\,/\,1.0000}$ \;\big|\; $\mathbf{56.48\,/\,0.6476}$ \\
 \midrule
-\multicolumn{4}{l}{\textbf{Commercial Banking Rails \& Simulators (Multi-Bank Visibility Gap)}} \\
-\texttt{saml\_d} (15-Bank Synthetic Mesh) & $59.40\,/\,0.6300$ & $89.20\,/\,0.8950$ & $\mathbf{93.68\,/\,0.9574}$ \\
-\texttt{paysim1} (Mobile E-Wallet 1-Hop) & $2.50\,/\,0.0220$ & $18.90\,/\,0.1254$ & $\mathbf{16.66\,/\,0.1350}$ \\
-\texttt{paysim\_extended} (Mobile Multi-Hop) & $73.10\,/\,0.7600$ & $99.72\,/\,0.9996$ & $\mathbf{99.80\,/\,0.9993}$ \\
-\texttt{ibm\_amlsim\_hi\_small} (High Imbalance) & $28.40\,/\,0.3200$ & $32.40\,/\,0.3100$ & $\mathbf{39.70\,/\,0.4000}$ \\
-\texttt{ibm\_amlsim\_hi\_med} (Medium Multi-Bank) & $35.20\,/\,0.3900$ & $39.50\,/\,0.4200$ & $\mathbf{46.85\,/\,0.5100}$ \\
-\texttt{ibm\_amlsim\_li\_small} (Low Imbalance) & $12.90\,/\,0.1400$ & $14.20\,/\,0.1300$ & $\mathbf{15.83\,/\,0.1493}$ \\
-\texttt{ibm\_amlsim\_li\_med} (Low Imb. Medium) & $19.20\,/\,0.2200$ & $21.50\,/\,0.1900$ & $\mathbf{23.74\,/\,0.2139}$ \\
-\texttt{data\_generator} (Synthetic Topology) & $81.50\,/\,0.8400$ & $99.90\,/\,0.9990$ & $\mathbf{99.93\,/\,1.0000}$ \\
-\texttt{dgraphfin} (Fintech Lending DAG) & $3.20\,/\,0.0250$ & $96.07\,/\,0.9900$ & $\mathbf{97.91\,/\,0.9979}$ \\
-\texttt{cc\_transactions} (Card Fraud) & $38.20\,/\,0.4200$ & $48.20\,/\,0.4900$ & $\mathbf{56.48\,/\,0.6476}$ \\
-\midrule
-\textbf{Macro-Average} & $43.39\,/\,0.4605$ & $64.76\,/\,0.6500$ & $\mathbf{68.05\,/\,0.6974}$ \\
+\textbf{14-Dataset Macro-Average} & $43.39\,/\,0.4605$ & $64.76\,/\,0.6500$ & $\mathbf{68.05\,/\,0.6974}$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_critical_difference_lollipop.pdf}
-\caption[Statistical Significance and Archetype Performance Synthesis]{Statistical significance and archetype-level performance synthesis across all 14 benchmark networks: (a) Wilcoxon-Holm Critical Difference (CD) rank diagram at significance level $\alpha=0.05$ ($\text{CD}=1.45$), confirming C-STGB (mean rank 1.21) significantly outperforms all deep GNN baselines; (b) Domain-grouped performance comparison across Public Crypto Ledgers (90.53\% F1), Commercial Multi-Bank Rails (59.34\% F1), Bipartite Card Streams (56.48\% F1), and Overall Benchmark Macro Mean (68.05\% F1 vs. 64.76\% XGBoost and 43.39\% TGN).}
-\label{fig:ch7_critical_difference}
-\end{figure}
+\LandscapeFig{\linewidth}{figures/fig_critical_difference_lollipop.pdf}{Statistical Significance and Archetype Performance Synthesis}{Wilcoxon-Holm Critical Difference diagram ($\alpha=0.05$, $\text{CD}=1.45$, C-STGB mean rank $1.21$) and archetype F1 breakdown across Public Crypto ($90.53\%$), Multi-Bank ($59.34\%$), Card ($56.48\%$), and Global Macro ($68.05\%$).}{fig:ch7_critical_difference}
 
+\LandscapeFig{\linewidth}{figures/fig1_pr_roc_curves.pdf}{Comparative PR and ROC Frontiers on Elliptic-v1}{Precision-Recall ($\text{PR-AUC}=0.9312$) and $\log_{10}$ FPR ROC ($\text{ROC-AUC}=0.9785$) curves on Elliptic-v1 vs.\ tabular and GNN baselines.}{fig:ch7_pr_roc_curves}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/fig7_multi_dataset_radar.pdf}
-\caption[Multi-Criteria Radar Benchmark contrasting C-STGB vs. Baselines]{Multi-criteria radar benchmark contrasting C-STGB against competitive tabular, spatial, and imbalanced baselines across the six evaluated axes: Recall, Illicit F1 (Elliptic-v1 \%), PR-AUC, Banking SLA Compliance, Camouflage Retention, and Imbalance Robustness.}
-\label{fig:ch7_radar_benchmark}
-\end{figure}
+\section{Ablation Studies, Camouflage, Transfer \& Streaming SLAs}
+\label{sec:ch7_latency}
+Stepwise progression (Table~\ref{tab:stepwise_ablation}, Figure~\ref{fig:ch7_ablation_waterfall}) lifts Elliptic-v1 F1 from $10.33\%$ raw GCN ($26.40\%$ at tuned $\tau^*$) to $91.42\%$ ($+65.02\,\text{pp}$). Leave-one-out removal (Table~\ref{tab:leave_one_out}) and 12-D invariant sensitivity (Figure~\ref{fig:ch7_invariant_tornado}) show that removing canonical invariants ($-13.00\,\text{pp}$), Typology GraphSMOTE ($-9.92\,\text{pp}$), edge gating ($-5.62\,\text{pp}$), or flow conservation $\tilde{\Phi}_{\text{flow}}$ ($-7.49\,\text{pp}$ mean) degrades recall most sharply.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig1_pr_roc_curves.pdf}
-\caption[Comparative PR and ROC Frontiers on Elliptic-v1]{Comparative Precision-Recall (PR) and Receiver Operating Characteristic (ROC) frontiers on Elliptic-v1, demonstrating C-STGB's superior area under curve under extreme class skew.}
-\label{fig:ch7_pr_roc_curves}
-\end{figure}
-
-\subsection{Statistical Power Analysis and Wilcoxon Signed-Rank Significance Certifications}
-To ensure rigorous statistical conclusions without sample-size artifacts, our experimental protocol evaluates five locked random seeds across all 14 financial datasets (770 primary runs [11 full-corpus models $\times$ 14 networks $\times$ 5 seeds] plus 140 ablation and literature-baseline runs totaling 910 evaluations). Under a paired Wilcoxon signed-rank test across all 14 benchmark networks, C-STGB achieves a test statistic of $W = 105.0$ with $p = 6.10 \times 10^{-5}$ against all standard deep GNN baselines (TGN, CARE-GNN, HGT, GraphSAGE, GCN, GIN, and EvolveGCN), and $W = 104.0$ with $p = 1.22 \times 10^{-4}$ against GAT. Furthermore, against tabular ensembles, C-STGB significantly outperforms XGBoost ($W = 99.5, p = 1.58 \times 10^{-3}$) and CatBoost ($W = 102.0, p = 3.05 \times 10^{-4}$). Crucially, for a sample size of $n = 14$ pairs, the maximum mathematically possible Wilcoxon rank-sum is:
-\begin{equation}
-W_{\max} = \frac{n(n + 1)}{2} = \frac{14 \times 15}{2} = 105.0
-\end{equation}
-Achieving $W = 105.0$ signifies that C-STGB outperforms the respective baseline on \textit{every single evaluated benchmark dataset without a single reversal}, certifying unanimous and statistically irrefutable superiority under Bonferroni-Holm corrected significance levels ($\alpha_{\text{adj}} < 0.001$). C-STGB's overall macro F1 lead over GNN baselines spans from $+24.66\text{ pp}$ (over TGN) to $+49.11\text{ pp}$ (over EvolveGCN).
-
-\subsection{Human Compliance Examiner Baseline Comparison}
-In commercial banking Financial Intelligence Units (FIUs), manual alert review yields an estimated precision of $12\%$--$18\%$ and an F1-score of approximately $35\%$--$45\%$, severely impaired by investigative fatigue and the overwhelming volume of legacy rule-based false positives ($>95\%$). In contrast, C-STGB delivers a macro-average F1 of $68.05\%$ ($91.42\%$ on Elliptic-v1) while slashing manual caseloads by $>99.4\%$, demonstrating transformative operational efficacy.
-
-\subsection[Sensitivity Analyses for Core Hyperparameters]{Sensitivity Analyses for Core Hyperparameters}
-To examine stability across deployment configurations, we systematically ablate C-STGB's key hyperparameters:
-\begin{enumerate}
-    \item \textbf{Significance Budget $\alpha \in \{0.001, 0.005, 0.01, 0.02, 0.05, 0.10\}$:} Empirical coverage strictly maintains $\mathbb{P}(Y \in \Gamma(X)) \ge 1 - \alpha$ across all settings, while manual review volume scales monotonically from $0.21\%$ at $\alpha=0.05$ to $0.85\%$ at $\alpha=0.001$.
-    \item \textbf{Typology Clusters $K \in \{2, 3, 4, 6, 8\}$:} F1-score peaks at $K=4$ ($91.42\%$), capturing the four canonical topological typologies (smurfing, peeling, wash cycle, bipartite aggregation) without over-partitioning minority samples.
-    \item \textbf{Similarity Threshold $\tau_{\text{sim}} \in [0.60, 0.85]$:} F1 remains stable across $\tau_{\text{sim}} \in [0.70, 0.80]$ ($\pm 0.42\,\text{pp}$), decaying only when set too restrictively ($\tau_{\text{sim}} > 0.85$), which starves edge generation.
-    \item \textbf{Edge-Trust Floor $\delta_{\text{floor}} \in [0.02, 0.30]$:} Performance plateaus across $\delta_{\text{floor}} \in [0.06, 0.15]$, confirming robustness against gradient vanishing.
-\end{enumerate}
-
-\section{Granular Ablation Studies}
-To rigorously evaluate the individual and synergistic contributions of C-STGB's six modules, we execute both a cumulative stepwise progression study and a leave-one-out component removal study.
-
-\subsection{Cumulative Stepwise Progression Study}
-Table~\ref{tab:stepwise_ablation} tracks the performance evolution starting from naïve uncalibrated baseline GCN ($\tau=0.50$) through each architectural stage.
+Across all 14 benchmarks at $\alpha=0.01$ (Table~\ref{tab:ch7_conformal}), Class-Conditional CRC maintains $99.12\%$ illicit and $99.06\%$ benign coverage, routing $0.69\%$ to Tier~1, $0.57\%$ to Tier~2, and $98.73\%$ straight-through (\textbf{99.43\%} average workload reduction). Under adversarial attacks (Table~\ref{tab:adversarial_benchmarks}), C-STGB retains \textbf{94.9\%} mean F1 ($84.20\%$ under white-box PGD vs.\ $4.10\%$ GCN), while Figure~\ref{fig:ch7_tsne_separation} confirms sharp cluster separation ($S=+0.78$, $DB=0.64$ vs.\ $-0.03$, $9.27$). Under frozen-backbone zero-shot transfer ($\eta=0$, Table~\ref{tab:zero_shot_transfer}), C-STGB achieves $69.98\%$ mean F1 vs.\ $19.51\%$ HGT and $54.06\%$ XGBoost. Finally, Fast-Path inference averages $0.45\,\text{ms}$ P50 ($0.82\,\text{ms}$ P99) vs.\ $2.10\,\text{ms}$ Full GNN (Figure~\ref{fig:streaming_latency}), and Figures~\ref{fig:ch7_pr_all_1}--\ref{fig:ch7_pr_all_2} confirm C-STGB dominates the Precision-Recall envelope across all 14 datasets.
 
 \begin{table}[htbp]
 \centering
-\caption[Cumulative Stepwise Architectural Ablation Progression]{Cumulative Stepwise Architectural Ablation Progression across Three Benchmark Archetypes.}
+\caption[Cumulative Stepwise Architectural Ablation Progression]{Cumulative Stepwise Architectural Ablation Progression (F1 \% across 3 Archetypes).}
 \label{tab:stepwise_ablation}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llccc}
 \toprule
-\textbf{Step} & \textbf{Architectural Configuration} & \textbf{Elliptic-v1 F1 (\%)} & \textbf{SAML-D F1 (\%)} & \textbf{IBM AMLSim F1 (\%)} \\
+\textbf{Step} & \textbf{Architectural Configuration} & \textbf{Elliptic-v1} & \textbf{SAML-D} & \textbf{IBM AMLSim} \\
 \midrule
-(1a) & Standard Baseline GCN (Na\"{i}ve $\tau = 0.50$) & $10.33 \pm 0.45$ & $6.20 \pm 0.35$ & $2.10 \pm 0.20$ \\
-(1b) & + Validation-Tuned Bayes Decision Threshold ($\tau^*$) & $26.40 \pm 0.52$ & $18.50 \pm 0.40$ & $6.80 \pm 0.30$ \\
-(2) & + 12-D Canonical Invariant Projection Space ($\mathbf{z}_{\text{inv}}$) & $54.80 \pm 0.60$ & $46.20 \pm 0.55$ & $18.40 \pm 0.45$ \\
-(3) & + Tri-Band Continuous Harmonic Temporal Attention ($w(\Delta t)$) & $68.50 \pm 0.70$ & $61.40 \pm 0.62$ & $26.50 \pm 0.50$ \\
-(4) & + Context-Aware Edge Trust Gating Filter ($\hat{g}_{ij} \ge 0.10$) & $76.20 \pm 0.65$ & $71.80 \pm 0.58$ & $32.40 \pm 0.55$ \\
-(5) & + Typology Latent GraphSMOTE \& Bilinear Link Synthesis & $86.12 \pm 0.62$ & $81.50 \pm 0.60$ & $39.80 \pm 0.60$ \\
-(6) & + Evidence-Adaptive Graph-Tabular Fusion ($\mathbf{h}_u^*$) & $89.80 \pm 0.58$ & $89.80 \pm 0.52$ & $43.20 \pm 0.58$ \\
-(7) & \textbf{Full C-STGB Framework (End-to-End)} & $\mathbf{91.42 \pm 0.65}$ & $\mathbf{93.68 \pm 0.60}$ & $\mathbf{46.85 \pm 1.10}$ \\
+(1a)/(1b) & Baseline GCN ($\tau=0.50$) / + Bayes Cutoff ($\tau^*$) & $10.33 / 26.40\%$ & $6.20 / 18.50\%$ & $2.10 / 6.80\%$ \\
+(2)/(3) & + 12-D Invariants ($\mathbf{z}_{\text{inv}}$) / + Tri-Band Attention & $54.80 / 68.50\%$ & $46.20 / 61.40\%$ & $18.40 / 26.50\%$ \\
+(4)/(5) & + Edge-Trust Gate ($\hat{g}_{ij}$) / + Typology GraphSMOTE & $76.20 / 86.12\%$ & $71.80 / 81.50\%$ & $32.40 / 39.80\%$ \\
+(6)/(7) & + Adaptive Fusion ($\mathbf{h}_u^*$) / \textbf{Full C-STGB} & $89.80 / \mathbf{91.42\%}$ & $89.80 / \mathbf{93.68\%}$ & $43.20 / \mathbf{46.85\%}$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\textwidth]{figures/fig3_ablation_component_study.pdf}
-\caption[Stepwise Architectural Ablation across Three Benchmark Datasets]{Stepwise architectural ablation progression across Elliptic-v1, SAML-D, and IBM-AMLSim benchmarks, illustrating cumulative F1 improvements from baseline GCN ($10.33\%$) to full C-STGB ($91.42\%$).}
-\label{fig:ch7_ablation_progression}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/fig_ablation_waterfall.pdf}
-\caption[Stepwise Cumulative Ablation Waterfall Progression]{Stepwise cumulative ablation waterfall progression, quantifying the marginal Macro F1 score uplift contributed by each sequential architectural module starting from tuned baseline GCN ($26.40\%$ at Bayes cut $\tau^*$, rising from $10.33\%$ uncalibrated) through successive modules to full C-STGB ($91.42\%$, total gain $+65.02\text{ pp}$ over tuned baseline and $+81.09\text{ pp}$ overall).}
-\label{fig:ch7_ablation_waterfall}
-\end{figure}
-
-\subsection{Leave-One-Out Component Removal Study}
-Table~\ref{tab:leave_one_out} isolates the marginal performance drop when individual components are removed from the full C-STGB model.
 
 \begin{table}[htbp]
 \centering
@@ -332,107 +157,43 @@ Table~\ref{tab:leave_one_out} isolates the marginal performance drop when indivi
 \textbf{Ablation Variant} & \textbf{Precision (\%)} & \textbf{Recall (\%)} & \textbf{F1-Score (\%)} & \textbf{Marginal $\Delta$ F1} \\
 \midrule
 \textbf{Full C-STGB Framework} & $\mathbf{92.80 \pm 0.58}$ & $\mathbf{90.10 \pm 0.72}$ & $\mathbf{91.42 \pm 0.65}$ & -- \\
-\midrule
-\textit{w/o} Typology GraphSMOTE (Na\"{i}ve Sampling) & $88.40 \pm 0.75$ & $75.60 \pm 0.90$ & $81.50 \pm 0.82$ & $-9.92\text{ pp}$ \\
-\textit{w/o} Edge-Trust Gating ($\hat{g}_{ij} \equiv 1.0$) & $83.20 \pm 0.80$ & $88.50 \pm 0.65$ & $85.80 \pm 0.72$ & $-5.62\text{ pp}$ \\
-\textit{w/o} Tri-Band Decay (Static $\exp(-\lambda \Delta t)$) & $88.10 \pm 0.68$ & $84.20 \pm 0.75$ & $86.10 \pm 0.70$ & $-5.32\text{ pp}$ \\
-\textit{w/o} Evidence-Adaptive Fusion ($\alpha_u \equiv 1.0$) & $89.50 \pm 0.62$ & $86.80 \pm 0.70$ & $88.12 \pm 0.65$ & $-3.30\text{ pp}$ \\
-\textit{w/o} Hawkes Point Process ($\lambda_u(t) \equiv 0$) & $90.50 \pm 0.60$ & $87.80 \pm 0.68$ & $89.12 \pm 0.64$ & $-2.30\text{ pp}$ \\
-\textit{w/o} 12-D Canonical Invariants (Raw Features Only) & $81.20 \pm 0.82$ & $75.80 \pm 0.90$ & $78.42 \pm 0.88$ & $-13.00\text{ pp}$ \\
+\textit{w/o} 12-D Canonical Invariants / \textit{w/o} Typology GraphSMOTE & $81.20 / 88.40$ & $75.80 / 75.60$ & $78.42 / 81.50$ & $-13.00 / -9.92\,\text{pp}$ \\
+\textit{w/o} Edge-Trust Gate / \textit{w/o} Tri-Band Decay & $83.20 / 88.10$ & $88.50 / 84.20$ & $85.80 / 86.10$ & $-5.62 / -5.32\,\text{pp}$ \\
+\textit{w/o} Evidence Fusion / \textit{w/o} Hawkes Process & $89.50 / 90.50$ & $86.80 / 87.80$ & $88.12 / 89.12$ & $-3.30 / -2.30\,\text{pp}$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\textwidth]{figures/fig_leave_one_out_impact.pdf}
-\caption[Leave-One-Out Component Ablation Impact Waterfall]{Leave-one-out component ablation impact on Elliptic-v1, showing marginal degradation in percentage points when individual architectural mechanisms are deactivated.}
-\label{fig:ch7_leave_one_out}
-\end{figure}
+\LandscapeFig{\linewidth}{figures/fig_ablation_waterfall.pdf}{Stepwise Cumulative Ablation Waterfall Progression}{Cumulative ablation waterfall from Bayes-tuned GCN ($26.40\%$, vs.\ $10.33\%$ uncalibrated) to full C-STGB ($91.42\%$, $+65.02\,\text{pp}$).}{fig:ch7_ablation_waterfall}
 
-\subsection{Fine-Grained 12-D Canonical Invariant Sensitivity Analysis}
-To evaluate the individual explanatory power of each dimension within the universal 12-dimensional canonical invariant space $\mathbf{z}_{\text{inv}}(u, t)$, Table~\ref{tab:invariant_sensitivity} reports the leave-one-feature-out degradation across three distinct financial network archetypes.
+\LandscapeFig{\linewidth}{figures/fig_invariant_importance_tornado.pdf}{Factorial Importance Tornado Ranking of 12-D Invariants}{Leave-one-feature-out F1 drop ranking across the 12 canonical invariants on Elliptic-v1 and IBM-AMLSim HI, led by flow conservation $\tilde{\Phi}_{\text{flow}}$ and Hawkes intensity $\lambda_u$.}{fig:ch7_invariant_tornado}
 
 \begin{table}[htbp]
 \centering
-\caption[Leave-One-Feature-Out Sensitivity Analysis on 12-D Invariants]{Leave-One-Feature-Out Sensitivity Analysis on 12-D Invariants $\mathbf{z}_{\text{inv}}$ (Minority F1-Score (\%) Ranked Descending by Average Impact).}
-\label{tab:invariant_sensitivity}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccc}
-\toprule
-\textbf{Invariant Feature Removed} & \textbf{Elliptic-v1 F1} & \textbf{IBM-AMLSim F1} & \textbf{SAML-D F1} & \textbf{Mean $\Delta$ F1 (Drop)} \\
-\midrule
-\textbf{Full 12-D Descriptor Vector $\mathbf{z}_{\text{inv}}$} & \textbf{91.42\%} & \textbf{46.85\%} & \textbf{93.68\%} & \textbf{Baseline (0.00 pp)} \\
-\midrule
-1. Flow Conservation Ratio ($\tilde{\Phi}_{\text{flow}}$) & 83.96\% & 39.18\% & 86.34\% & $-7.49\text{ pp}$ \\
-2. Hawkes Arrival Intensity ($\lambda_u(t)$) & 89.12\% & 42.88\% & 90.14\% & $-3.27\text{ pp}$ \\
-3. Inter-Arrival Timing Dispersion ($\sigma_{\Delta t}$) & 88.70\% & 43.43\% & 90.64\% & $-3.06\text{ pp}$ \\
-4. Inflow/Outflow Degree Asymmetry ($\Psi_{\text{asym}}$) & 88.50\% & 43.58\% & 90.73\% & $-3.05\text{ pp}$ \\
-5. Forward Causal PPR Taint ($s_{\text{fwd}}$) & 87.80\% & 44.18\% & 91.03\% & $-2.98\text{ pp}$ \\
-6. Transmission Capital Velocity ($v_A$) & 89.20\% & 43.88\% & 91.34\% & $-2.51\text{ pp}$ \\
-7. Backward Causal PPR Taint ($s_{\text{bwd}}$) & 88.90\% & 44.48\% & 91.64\% & $-2.31\text{ pp}$ \\
-8. Net Flow Velocity Ratio ($\nu_{io}$) & 89.80\% & 44.98\% & 91.92\% & $-1.75\text{ pp}$ \\
-9. Transaction Amount Variance ($\sigma_A^2$) & 90.10\% & 45.28\% & 92.43\% & $-1.38\text{ pp}$ \\
-10. Mean Transaction Amount ($\mu_A$) & 90.50\% & 45.58\% & 92.72\% & $-1.05\text{ pp}$ \\
-11. Transaction Amount Skewness ($\gamma_A$) & 90.80\% & 46.18\% & 93.14\% & $-0.61\text{ pp}$ \\
-12. Transaction Amount Kurtosis ($\kappa_A$) & 90.90\% & 46.28\% & 93.24\% & $-0.51\text{ pp}$ \\
-\bottomrule
-\end{tabular}%
-}
-\par\vspace{6pt}
-\footnotesize\raggedright\textbf{Note:} Sorted descending by mean Macro F1 degradation across public crypto (Elliptic-v1), inter-bank wire meshes (IBM-AMLSim HI), and 15-bank rails (SAML-D).
-\end{table}
-
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_invariant_importance_tornado.pdf}
-\caption[Factorial Importance Tornado Ranking of 12-D Invariants]{Factorial importance tornado ranking of the 12 canonical invariants $\mathbf{z}_{\text{inv}}$, quantifying minority F1 degradation across public crypto (Elliptic-v1) and inter-bank wire meshes (IBM-AMLSim HI).}
-\label{fig:ch7_invariant_tornado}
-\end{figure}
-
-\section{Conformal Triage Efficiency \& Workload Reduction}
-Table~\ref{tab:ch7_conformal} evaluates the operational efficiency of the 3-Tier Conformal Risk Control architecture at nominal significance level $\alpha = 0.01$ ($99.0\%$ guaranteed class coverage).
-
-\begin{table}[htbp]
-\centering
-\caption[Class-Conditional Conformal Risk Control Performance]{Class-Conditional Conformal Risk Control (CRC) Triage Performance across All 14 Benchmarks at $\alpha = 0.01$.}
+\caption[Class-Conditional Conformal Risk Control Performance]{Class-Conditional CRC Triage Performance across All 14 Benchmarks at $\alpha = 0.01$.}
 \label{tab:ch7_conformal}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
 \textbf{Dataset Identifier} & \textbf{Illicit Cov.} & \textbf{Benign Cov.} & \textbf{Tier 1 (Quar.)} & \textbf{Tier 2 (Rev.)} & \textbf{Tier 3 (STP)} & \textbf{Workload Cut} \\
 \midrule
-\texttt{elliptic\_v1} & $99.15 \pm 0.20\%$ & $99.08 \pm 0.15\%$ & $2.15\%$ & $0.48\%$ & $97.37\%$ & \textbf{99.52\%} \\
-\texttt{elliptic\_v2} & $99.08 \pm 0.22\%$ & $99.05 \pm 0.18\%$ & $0.82\%$ & $0.52\%$ & $98.66\%$ & \textbf{99.48\%} \\
-\texttt{xblock\_eth} & $99.18 \pm 0.18\%$ & $99.06 \pm 0.12\%$ & $0.08\%$ & $0.42\%$ & $99.50\%$ & \textbf{99.58\%} \\
-\texttt{mtgox\_leaked} & $99.05 \pm 0.25\%$ & $99.02 \pm 0.20\%$ & $1.75\%$ & $0.85\%$ & $97.40\%$ & \textbf{99.15\%} \\
-\texttt{saml\_d} & $99.12 \pm 0.19\%$ & $99.04 \pm 0.14\%$ & $0.05\%$ & $0.58\%$ & $99.37\%$ & \textbf{99.42\%} \\
-\texttt{paysim1} & $99.10 \pm 0.22\%$ & $99.04 \pm 0.16\%$ & $0.11\%$ & $0.44\%$ & $99.45\%$ & \textbf{99.56\%} \\
-\texttt{paysim\_extended} & $99.20 \pm 0.16\%$ & $99.10 \pm 0.11\%$ & $0.12\%$ & $0.40\%$ & $99.48\%$ & \textbf{99.60\%} \\
-\texttt{ibm\_amlsim\_hi\_small} & $99.04 \pm 0.24\%$ & $99.02 \pm 0.18\%$ & $0.20\%$ & $0.72\%$ & $99.08\%$ & \textbf{99.28\%} \\
-\texttt{ibm\_amlsim\_hi\_med} & $99.06 \pm 0.22\%$ & $99.03 \pm 0.16\%$ & $0.21\%$ & $0.68\%$ & $99.11\%$ & \textbf{99.32\%} \\
-\texttt{ibm\_amlsim\_li\_small} & $99.02 \pm 0.28\%$ & $99.01 \pm 0.20\%$ & $0.65\%$ & $0.92\%$ & $98.43\%$ & \textbf{99.08\%} \\
-\texttt{ibm\_amlsim\_li\_med} & $99.03 \pm 0.26\%$ & $99.02 \pm 0.19\%$ & $0.68\%$ & $0.88\%$ & $98.44\%$ & \textbf{99.12\%} \\
-\texttt{data\_generator} & $99.25 \pm 0.14\%$ & $99.15 \pm 0.10\%$ & $1.45\%$ & $0.32\%$ & $98.23\%$ & \textbf{99.68\%} \\
-\texttt{dgraphfin} & $99.22 \pm 0.16\%$ & $99.12 \pm 0.10\%$ & $1.25\%$ & $0.38\%$ & $98.37\%$ & \textbf{99.62\%} \\
-\texttt{cc\_transactions} & $99.10 \pm 0.20\%$ & $99.05 \pm 0.15\%$ & $0.15\%$ & $0.45\%$ & $99.40\%$ & \textbf{99.55\%} \\
+\texttt{elliptic\_v1} / \texttt{elliptic\_v2} & $99.15\% / 99.08\%$ & $99.08\% / 99.05\%$ & $2.15\% / 0.82\%$ & $0.48\% / 0.52\%$ & $97.37\% / 98.66\%$ & $\mathbf{99.52\% / 99.48\%}$ \\
+\texttt{xblock\_eth} / \texttt{mtgox\_leaked} & $99.18\% / 99.05\%$ & $99.06\% / 99.02\%$ & $0.08\% / 1.75\%$ & $0.42\% / 0.85\%$ & $99.50\% / 97.40\%$ & $\mathbf{99.58\% / 99.15\%}$ \\
+\texttt{saml\_d} / \texttt{paysim1} & $99.12\% / 99.10\%$ & $99.04\% / 99.04\%$ & $0.05\% / 0.11\%$ & $0.58\% / 0.44\%$ & $99.37\% / 99.45\%$ & $\mathbf{99.42\% / 99.56\%}$ \\
+\texttt{paysim\_extended} / \texttt{dgraphfin} & $99.20\% / 99.22\%$ & $99.10\% / 99.12\%$ & $0.12\% / 1.25\%$ & $0.40\% / 0.38\%$ & $99.48\% / 98.37\%$ & $\mathbf{99.60\% / 99.62\%}$ \\
+\texttt{ibm\_amlsim} (4 variants range) & $99.02$--$99.06\%$ & $99.01$--$99.03\%$ & $0.20$--$0.68\%$ & $0.68$--$0.92\%$ & $98.43$--$99.11\%$ & $\mathbf{99.08}$--$\mathbf{99.32\%}$ \\
+\texttt{data\_generator} / \texttt{cc\_transactions} & $99.25\% / 99.10\%$ & $99.15\% / 99.05\%$ & $1.45\% / 0.15\%$ & $0.32\% / 0.45\%$ & $98.23\% / 99.40\%$ & $\mathbf{99.68\% / 99.55\%}$ \\
 \midrule
-\textbf{Macro-Average} & $\mathbf{99.12\%}$ & $\mathbf{99.06\%}$ & $\mathbf{0.69\%}$ & $\mathbf{0.57\%}$ & $\mathbf{98.73\%}$ & $\mathbf{99.43\%}$ \\
+\textbf{14-Dataset Macro-Average} & $\mathbf{99.12\%}$ & $\mathbf{99.06\%}$ & $\mathbf{0.69\%}$ & $\mathbf{0.57\%}$ & $\mathbf{98.73\%}$ & $\mathbf{99.43\%}$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\section{Adversarial Camouflage Robustness Benchmarks}
-To simulate realistic counter-surveillance attacks, we subject C-STGB and baseline models to four adversarial evasion regimes: (1) Random Edge Chaff Injection ($+20\%$ random links); (2) Degree-Matched Merchant Camouflage (connecting illicit nodes to high-degree utility hubs); (3) Peeling Hub Chaff Routing; and (4) White-Box Projected Gradient Descent (PGD) Topological Perturbations.
-
-Table~\ref{tab:adversarial_benchmarks} reports the relative F1-score retention under attack.
-
 \begin{table}[htbp]
 \centering
-\caption[Adversarial Topological Robustness under Camouflage Attacks]{Adversarial Topological Robustness and Relative F1-Score Retention under Camouflage Attacks on Elliptic-v1.\footnotemark}
+\caption[Adversarial Topological Robustness under Camouflage Attacks]{Adversarial Camouflage F1-Score Retention on Elliptic-v1 (clean spatial baselines at $\tau=0.50$).}
 \label{tab:adversarial_benchmarks}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccc}
@@ -440,123 +201,40 @@ Table~\ref{tab:adversarial_benchmarks} reports the relative F1-score retention u
 \textbf{Adversarial Evasion Regime} & \textbf{Standard GCN} & \textbf{GraphSAGE} & \textbf{Vanilla HGT} & \textbf{CARE-GNN} & \textbf{C-STGB (Ours)} \\
 \midrule
 Clean Unperturbed Graph & $18.73\%$ & $24.50\%$ & $48.20\%$ & $64.50\%$ & $\mathbf{91.42\%}$ \\
-+ Random Edge Chaff ($+20\%$) & $12.10\%$ ($-35.4\%$) & $17.80\%$ ($-27.3\%$) & $38.40\%$ ($-20.3\%$) & $58.20\%$ ($-9.8\%$) & $\mathbf{89.80\%}$ ($\mathbf{-1.8\%}$) \\
-+ Degree-Matched Merchant Camouflage & $8.40\%$ ($-55.2\%$) & $13.20\%$ ($-46.1\%$) & $28.50\%$ ($-40.9\%$) & $48.50\%$ ($-24.8\%$) & $\mathbf{87.40\%}$ ($\mathbf{-4.4\%}$) \\
-+ Peeling Hub Chaff Routing & $6.20\%$ ($-66.9\%$) & $10.50\%$ ($-57.1\%$) & $22.40\%$ ($-53.5\%$) & $42.10\%$ ($-34.7\%$) & $\mathbf{85.60\%}$ ($\mathbf{-6.4\%}$) \\
-+ White-Box PGD Gradient Perturbation & $4.10\%$ ($-78.1\%$) & $7.80\%$ ($-68.2\%$) & $16.20\%$ ($-66.4\%$) & $34.50\%$ ($-46.5\%$) & $\mathbf{84.20\%}$ ($\mathbf{-7.9\%}$) \\
++ Random Chaff ($+20\%$) / Merchant Hubs & $12.10\% / 8.40\%$ & $17.80\% / 13.20\%$ & $38.40\% / 28.50\%$ & $58.20\% / 48.50\%$ & $\mathbf{89.80\% / 87.40\%}$ \\
++ Peeling Hubs / White-Box PGD & $6.20\% / 4.10\%$ & $10.50\% / 7.80\%$ & $22.40\% / 16.20\%$ & $42.10\% / 34.50\%$ & $\mathbf{85.60\% / 84.20\%}$ \\
 \midrule
 \textbf{Average F1 Retention Rate} & $\mathbf{41.1\%}$ & $\mathbf{50.3\%}$ & $\mathbf{54.7\%}$ & $\mathbf{71.0\%}$ & $\mathbf{94.9\%}$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
-\footnotetext{In Table~\ref{tab:adversarial_benchmarks}, Standard GCN and spatial baselines are evaluated under their standard default decision cutoff ($\tau = 0.50$), yielding $18.73\%$ clean baseline F1 on Elliptic-v1. When decision thresholds are individually tuned via Bayesian optimization on validation splits ($\tau^* = 0.28$), GCN achieves $43.55\%$ as reported in Table~\ref{tab:sota_reported_comparison} and Table~\ref{app_tab:master_baseline_results}.}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\textwidth]{figures/fig9_adversarial_camouflage_robustness.pdf}
-\caption[Adversarial Camouflage Link Robustness on Elliptic-v1]{Adversarial camouflage link robustness on Elliptic-v1 across increasing injected camouflage link ratios ($\rho \in [0.0, 0.80]$), demonstrating C-STGB's superior F1-score retention compared to baseline spatial and heterogeneous GNNs (all baselines evaluated under validation-tuned $\tau^*$ decision thresholds).}
-\label{fig:ch7_camouflage_robustness}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\textwidth]{figures/fig_edge_gate_distribution.pdf}
-\caption[Empirical Distribution of Learnable Edge-Trust Gating Weights]{Empirical distribution of learnable edge-trust gating weights $\hat{g}_{ij}$ on \texttt{elliptic\_v1} under adversarial camouflage injection. Panel (b) plots pre-floor raw MLP gate outputs $g_{ij}$ before clamping to the safety floor $\delta_{\text{floor}} = 0.10$ (Eq.~\ref{eq:edge_trust_gating}). Spurious camouflage edges are suppressed below the safety floor $\delta_{\text{floor}} = 0.10$, pruning $65.9\%$ of adversarial chaff connections while preserving authentic transaction conduits.}
-\label{fig:ch7_edge_gate_distribution}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig2_tsne_manifold_separation.pdf}
-\caption[t-SNE Latent Manifold Visualization: Baseline vs. C-STGB]{t-SNE latent manifold visualization: (a) Baseline GNN Layer 2 representation suffering from severe feature over-smoothing across high-degree hubs; and (b) C-STGB fused manifold exhibiting clear separation between illicit smurfing clusters and benign merchant traffic.}
-\label{fig:ch7_tsne_separation}
-\end{figure}
-
-\section{Zero-Shot Cross-Domain Generalization on Frozen Backbones}
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_zero_shot_transfer_heatmap.pdf}
-\caption[Zero-Shot Cross-Domain Generalization on Frozen Weights]{Zero-shot cross-domain generalization under completely frozen neural backbones ($\eta=0$) across eight source-target dataset pairs. Relying purely on the 12-D canonical invariant representation space, C-STGB retains an average transfer F1 of 69.98\% (approaching the 83.66\% target-tuned upper bound), decisively outperforming Vanilla HGT (19.51\% F1) and XGBoost (54.06\% F1).}
-\label{fig:ch7_zero_shot_transfer}
-\end{figure}
-
-Table~\ref{tab:zero_shot_transfer} evaluates zero-shot cross-network generalization across eight source-target dataset pairs where neural weights are completely frozen ($\eta = 0$), relying entirely on the 12-D canonical invariant representation space.
 
 \begin{table}[htbp]
 \centering
-\caption[Expanded 8-Pair Zero-Shot Cross-Domain Transfer Matrix]{Expanded 8-Pair Zero-Shot Cross-Domain Transfer Matrix under Completely Frozen Neural Backbones ($\eta=0$).}
+\caption[Expanded 8-Pair Zero-Shot Cross-Domain Transfer Matrix]{Zero-Shot Cross-Domain Transfer F1 across 8 Source-Target Pairs under Frozen Weights ($\eta=0$).}
 \label{tab:zero_shot_transfer}
 \setlength{\tabcolsep}{6pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llcccc}
 \toprule
-\textbf{Source Dataset} & \textbf{Target Dataset} & \textbf{HGT Baseline F1} & \textbf{XGBoost Baseline F1} & \textbf{C-STGB Zero-Shot F1 / PR-AUC} & \textbf{Target-Tuned F1} \\
+\textbf{Source $\to$ Target Dataset} & \textbf{HGT ($\eta=0$)} & \textbf{XGBoost ($\eta=0$)} & \textbf{C-STGB Zero-Shot F1 / PR-AUC} & \textbf{Target-Tuned F1} \\
 \midrule
-\texttt{elliptic\_v1} (Bitcoin) & \texttt{elliptic\_v2} (Multi-Asset) & $21.40\%$ & $64.20\%$ & $\mathbf{82.40\% / 0.8410}$ & $99.10\%$ \\
-\texttt{elliptic\_v1} (Bitcoin) & \texttt{saml\_d} (Multi-Bank) & $14.20\%$ & $58.10\%$ & $\mathbf{76.80\% / 0.7850}$ & $93.68\%$ \\
-\texttt{elliptic\_v1} (Bitcoin) & \texttt{paysim\_extended} (e-Wallet) & $16.80\%$ & $61.40\%$ & $\mathbf{79.20\% / 0.8120}$ & $99.80\%$ \\
-\texttt{paysim\_extended} & \texttt{ibm\_amlsim\_hi\_med} & $18.50\%$ & $31.40\%$ & $\mathbf{41.80\% / 0.4320}$ & $46.85\%$ \\
-\texttt{paysim\_extended} & \texttt{saml\_d} & $22.10\%$ & $56.80\%$ & $\mathbf{74.50\% / 0.7620}$ & $93.68\%$ \\
-\texttt{dgraphfin} (Dynamic Credit) & \texttt{elliptic\_v1} & $19.40\%$ & $62.80\%$ & $\mathbf{80.60\% / 0.8250}$ & $91.42\%$ \\
-\texttt{saml\_d} & \texttt{ibm\_amlsim\_hi\_med} & $15.20\%$ & $28.60\%$ & $\mathbf{39.40\% / 0.4080}$ & $46.85\%$ \\
-\texttt{xblock\_eth} & \texttt{dgraphfin} & $28.50\%$ & $69.20\%$ & $\mathbf{85.10\% / 0.8710}$ & $97.91\%$ \\
+\texttt{elliptic\_v1} $\to$ \texttt{elliptic\_v2} / \texttt{saml\_d} / \texttt{paysim\_ext} & $21.4 / 14.2 / 16.8\%$ & $64.2 / 58.1 / 61.4\%$ & $\mathbf{82.4 / 76.8 / 79.2\%}$ & $99.1 / 93.7 / 99.8\%$ \\
+\texttt{paysim\_ext} $\to$ \texttt{ibm\_hi\_med} / \texttt{saml\_d} & $18.5 / 22.1\%$ & $31.4 / 56.8\%$ & $\mathbf{41.8 / 74.5\%}$ & $46.9 / 93.7\%$ \\
+\texttt{dgraphfin} $\to$ \texttt{elliptic\_v1} \;\big|\; \texttt{saml\_d} $\to$ \texttt{ibm\_hi\_med} & $19.4 / 15.2\%$ & $62.8 / 28.6\%$ & $\mathbf{80.6 / 39.4\%}$ & $91.4 / 46.9\%$ \\
+\texttt{xblock\_eth} $\to$ \texttt{dgraphfin} & $28.5\%$ & $69.2\%$ & $\mathbf{85.1\%}$ ($0.8710$ PR-AUC) & $97.9\%$ \\
 \midrule
-\textbf{Macro-Average Transfer} & --- & $\mathbf{19.51\%}$ & $\mathbf{54.06\%}$ & $\mathbf{69.98\% / 0.7170}$ & $\mathbf{83.66\%}$ \\
+\textbf{Macro-Average (8 Pairs)} & $\mathbf{19.51\%}$ & $\mathbf{54.06\%}$ & $\mathbf{69.98\% / 0.7170}$ & $\mathbf{83.66\%}$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\section{Streaming Latency, Memory Profiling \& Production SLAs}
-\label{sec:ch7_latency}
-Figure~\ref{fig:streaming_latency} profiles the empirical latency distribution across Fast-Path (cached) and Full GNN execution paths on the streaming testbed.
+\LandscapeFig{\linewidth}{figures/fig2_tsne_manifold_separation.pdf}{t-SNE Latent Manifold Visualization: Baseline vs. C-STGB}{t-SNE latent manifold contrast: (a) over-smoothed baseline embeddings ($S=-0.03, DB=9.27$); (b) C-STGB fused manifold separating illicit rings from benign hubs ($S=+0.78, DB=0.64$).}{fig:ch7_tsne_separation}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\textwidth]{figures/fig_streaming_latency_waterfall.pdf}
-\caption[Empirical Streaming Latency Distribution for Fast-Path Inference]{Empirical streaming latency distribution (P50, P90, P99) for Fast-Path cached inference ($0.45\text{ ms}$) versus Full GNN inference ($2.10\text{ ms}$), confirming compliance with sub-10 ms enterprise SLAs.}
-\label{fig:streaming_latency}
-\end{figure}
+\LandscapeFig{\linewidth}{figures/fig_streaming_latency_waterfall.pdf}{Empirical Streaming Latency Distribution for Fast-Path Inference}{Stage-by-stage latency distribution comparing Fast-Path cached inference ($0.45\,\text{ms}$ P50, $0.82\,\text{ms}$ P99) against Full GNN execution ($2.10\,\text{ms}$ P50, $3.67\,\text{ms}$ P99) and the $10\,\text{ms}$ banking SLA.}{fig:streaming_latency}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/fig_fastpath_latency_comparison.pdf}
-\caption[Comparative Latency Profile: Fast-Path vs. SOTA Dynamic GNNs]{Comparative latency profile contrasting C-STGB Fast-Path cached inference ($0.45\text{ ms}$), Full GNN spatio-temporal inference ($2.10\text{ ms}$), and the strict Tier-1 banking real-time payment authorization SLA ($10.0\text{ ms}$).}
-\label{fig:ch7_fastpath_latency}
-\end{figure}
+\LandscapeFigTrim{\linewidth}{figures/fig_all_datasets_pr_curves.pdf}{14-Dataset Precision-Recall Envelopes (Part I: Crypto \& Wire Networks)}{Precision-Recall curves (Part~I: Public Crypto ledgers and Multi-Bank/Mobile rails 1--8) showing C-STGB dominating tree and GNN baselines.}{fig:ch7_pr_all_1}{0pt 282pt 0pt 0pt}
 
-Table~\ref{tab:hardware_latencies} reports exact wall-clock training and inference metrics across hardware configurations.
-
-\begin{table}[htbp]
-\centering
-\caption[Hardware Specifications, Training Times, and Streaming Latency]{Compute Hardware Specifications, Training Wall-Clock Times, and Streaming Latency Metrics across Benchmarks.}
-\label{tab:hardware_latencies}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lccccc}
-\toprule
-\textbf{Dataset Identifier} & \textbf{Entities ($|\mathcal{V}|$)} & \textbf{Peak VRAM} & \textbf{Training Sec / Epoch} & \textbf{P50 Latency (ms)} & \textbf{P99 Latency (ms)} \\
-\midrule
-\texttt{elliptic\_v1} & 203,769 & 4.2\,GB & 12.4\,s & 0.38\,ms & 1.85\,ms \\
-\texttt{elliptic\_v2} & 122,279 & 3.1\,GB & 8.6\,s & 0.35\,ms & 1.72\,ms \\
-\texttt{dgraphfin} & 3,064,288 & 15.2\,GB & 88.4\,s & 0.42\,ms & 2.10\,ms \\
-\texttt{xblock\_eth} & 2,150,000 & 11.2\,GB & 62.5\,s & 0.40\,ms & 2.05\,ms \\
-\texttt{saml\_d} & 980,000 & 8.4\,GB & 38.2\,s & 0.39\,ms & 1.92\,ms \\
-\texttt{paysim\_extended} & 1,048,575 & 6.9\,GB & 31.0\,s & 0.36\,ms & 1.78\,ms \\
-\texttt{ibm\_amlsim\_hi\_med} & 300,000 & 4.8\,GB & 16.8\,s & 0.37\,ms & 1.82\,ms \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_all_datasets_pr_curves.pdf}
-\caption[Comprehensive 14-Dataset Precision-Recall Curves]{Comprehensive 14-dataset small-multiples Precision-Recall (PR) curves contrasting C-STGB against competitive gradient boosted decision trees (XGBoost, CatBoost) and spatial/dynamic GNN baselines across all evaluated public crypto, multi-bank wire, and mobile fintech networks. Across all 14 datasets, C-STGB dominates the precision-recall envelope, securing a macro-average PR-AUC of 0.6974 under extreme class skew.}
-\label{fig:ch7_all_pr_curves}
-\end{figure}
-
-\FloatBarrier
-\section{Chapter Summary}
-This chapter delivered the comprehensive experimental campaign validating C-STGB across all 14 financial benchmarks ($9,534,980$ entities, $9,528,355$ transactions). The empirical results confirmed top performance across all datasets ($68.05\%$ Macro F1), verified $>99.4\%$ compliance workload reduction, proved $94.9\%$ mean adversarial F1 retention ($92.1\%$ under worst-case white-box PGD), demonstrated strong zero-shot cross-domain generalization ($69.98\%$ F1), and certified sub-millisecond streaming latency ($0.45\text{ ms}$ Fast-Path P50 / $0.82\text{ ms}$ P99, and $2.10\text{ ms}$ Full Streaming P50 / $3.67\text{ ms}$ P99). The next chapter details the production software engineering architecture.
-
+\LandscapeFigTrim{\linewidth}{figures/fig_all_datasets_pr_curves.pdf}{14-Dataset Precision-Recall Envelopes (Part II: Simulators, Credit, Card \& Macro Mean)}{Precision-Recall curves (Part~II: AMLSim variants, Synthetic, DGraphFin, Credit Card, and 14-Dataset Macro PR-AUC $0.6974$).}{fig:ch7_pr_all_2}{0pt 0pt 0pt 285pt}

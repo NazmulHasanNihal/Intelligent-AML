@@ -3,201 +3,56 @@
 
 \begin{takeawaybox}{Chapter 2: Theoretical Foundations \& Literature Taxonomy}
 \begin{itemize}\setlength{\itemsep}{1pt}
-  \item \textbf{Methodological Taxonomy:} Synthesizes an 18-model comparative taxonomy across tabular gradient boosters, spatial GNNs, continuous dynamic GNNs, and adversarial camouflage filters.
-  \item \textbf{Theoretical Expressiveness Bounds:} Analyzes Weisfeiler-Lehman (1-WL) graph expressiveness, Dirichlet energy over-smoothing under commercial merchant hubs, and marked Hawkes self-exciting point processes.
-  \item \textbf{Distribution-Free Uncertainty:} Formalizes split conformal prediction and class-conditional non-conformity quantiles under non-stationary distribution drift.
-  \item \textbf{Architectural Voids Resolved:} Identifies why no single existing framework simultaneously resolves multi-scale temporal decay, topological camouflage, extreme class imbalance, and strict regulatory auditability.
+  \item \textbf{Methodological Taxonomy:} Synthesizes an 18-model comparative taxonomy across tabular boosters, spatial GNNs, dynamic GNNs, and camouflage filters (Table~\ref{tab:lit_matrix}).
+  \item \textbf{Theoretical Expressiveness:} Analyzes 1-WL isomorphism limits, Dirichlet energy over-smoothing under merchant hubs, and marked Hawkes point processes.
+  \item \textbf{Distribution-Free Uncertainty:} Contrasts marginal vs.\ class-conditional split conformal prediction under extreme skew.
 \end{itemize}
 \end{takeawaybox}
 
+\section{Historical Evolution \& Spatial GNN Paradigms}
+Automated AML has progressed from deterministic rule engines (1970s--2000s) and tabular gradient boosters~\cite{chen2016xgboost, ke2017lightgbm, prokhorenkova2018catboost} (2010s) to Graph Neural Networks (2019--present). Table~\ref{tab:lit_matrix} summarizes 18 foundational methods across temporal modeling, camouflage filtering, imbalance handling, cold-start resilience, risk bounds, and explainability.
 
-\section{Introduction and Historical Evolution}
-The automation of Anti-Money Laundering (AML) surveillance has evolved through three distinct algorithmic epochs: (1) deterministic rule-based expert systems (1970s--2000s), (2) tabular machine learning and gradient boosted decision trees (2010s), and (3) geometric deep learning and graph neural networks (2019--present). This chapter systematically reviews the theoretical foundations, architectural mechanisms, and operational limitations of these paradigms, positioning C-STGB within the state-of-the-art literature.
+Foundational spatial GNNs operate on static graph snapshots $\mathcal{G}=(\mathcal{V}, \mathcal{E}, \mathbf{X})$:
+\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{GCN}~\cite{kipf2017semi, weber2019anti} applies symmetric spectral smoothing $\mathbf{H}^{(l+1)} = \sigma(\mathbf{\tilde{D}}^{-\frac{1}{2}} \mathbf{\tilde{A}} \mathbf{\tilde{D}}^{-\frac{1}{2}} \mathbf{H}^{(l)} \mathbf{W}^{(l)})$, making it vulnerable to degree-weighted dilution at high-degree commercial hubs.
+    \item \textbf{GraphSAGE}~\cite{hamilton2017inductive} samples fixed-size neighborhoods $\mathcal{N}_k(u)$, which frequently drops sparse smurfing edges in skewed payment streams.
+    \item \textbf{GAT / GATv2}~\cite{velickovic2018graph, brody2022how} introduces anisotropic attention $\alpha_{uv}^{(\text{v2})} = \text{softmax}_v(\mathbf{a}^T \text{LeakyReLU}(\mathbf{W}[\mathbf{h}_u \,\|\, \mathbf{h}_v]))$, yet omits physical timestamps and continuous transfer amounts.
+    \item \textbf{GIN}~\cite{xu2019powerful} achieves 1-WL multiset injectivity via $\text{MLP}^{(l)}((1+\epsilon^{(l)})\mathbf{h}_u^{(l)} + \sum_v \mathbf{h}_v^{(l)})$, but lacks continuous edge-feature integration.
+\end{itemize}
 
-\section{Taxonomy of Graph Neural Networks in Financial Forensics}
-To systematically analyze the existing literature, we categorize graph neural architectures in financial transaction surveillance along four foundational axes: (1) spatial neighborhood aggregation, (2) dynamic and continuous-time temporal encoding, (3) heterogeneous multi-relation message passing, and (4) topological imbalance and camouflage mitigation. Table~\ref{tab:lit_matrix} synthesizes these dimensions across an 18-model comparative taxonomy.
+\section{Dynamic GNNs, Imbalanced Oversampling \& Camouflage}
+\subsection{Discrete vs.\ Continuous-Time Graph Models}
+Pareja et al.~\cite{pareja2020evolvegcn} evolve GCN weights over discrete snapshots via $\mathbf{W}_t = \text{GRU}(\mathbf{H}_t, \mathbf{W}_{t-1})$, erasing within-window causal ordering. Continuous models such as \textbf{TGN}~\cite{rossi2020temporal} (evolving node memory $\mathbf{s}_u(t)$) and \textbf{TGAT}~\cite{xu2020inductive} (Bochner harmonic encodings $\Phi_{\text{time}}(\Delta t)$) avoid snapshots, yet apply static exponential decay $w(\Delta t) = \exp(-\lambda \Delta t)$ that vanishes across 30--90 day dormant laundering holds.
 
-\subsection{Foundational Spatial Graph Neural Networks}
-Spatial Graph Neural Networks operate on static graph snapshots $\mathcal{G} = (\mathcal{V}, \mathcal{E}, \mathbf{X})$ by recursively aggregating feature vectors across local node neighborhoods.
+\subsection{Imbalanced Oversampling \& Adversarial Camouflage}
+Classical SMOTE~\cite{chawla2002smote} creates isolated synthetic vectors without graph edges. GraphSMOTE~\cite{zhao2021graphsmote} interpolates latent embeddings $\mathbf{h}_u$ with bilinear edge prediction $\hat{\mathbf{A}}_{uw}$, but suffers three flaws at banking scale: (1) \textit{typology blurring} across distinct crime schemes; (2) intractable $O(|\mathcal{V}_{\text{syn}}|\cdot|\mathcal{V}_{\text{train}}|\cdot d)$ link reconstruction; and (3) violation of physical mass conservation ($\sum \text{Inflow} \neq \sum \text{Outflow}$). Meanwhile, camouflage-filtering models such as CARE-GNN~\cite{dou2020enhancing} and Liu et al.~\cite{liu2021overcoming} score $64.50\%$ F1 on Elliptic-v1 (vs.\ ChronoWave-GNN~\cite{lin2026chronowave} $84.20\%$ and C-STGB $91.42\%$). Figures~\ref{fig:ch2_cam_a} and~\ref{fig:ch2_cam_b} contrast camouflage failure against C-STGB edge-trust pruning.
 
-\subsubsection{Graph Convolutional Networks (GCN)}
-Kipf and Welling~\cite{kipf2017semi} formulated the first-order localized spectral approximation of graph convolutions:
-\begin{equation}
-\mathbf{H}^{(l+1)} = \sigma\left( \mathbf{\tilde{D}}^{-\frac{1}{2}} \mathbf{\tilde{A}} \mathbf{\tilde{D}}^{-\frac{1}{2}} \mathbf{H}^{(l)} \mathbf{W}^{(l)} \right)
-\end{equation}
-where $\mathbf{\tilde{A}} = \mathbf{A} + \mathbf{I}_N$ is the adjacency matrix with added self-loops, $\mathbf{\tilde{D}}_{ii} = \sum_j \mathbf{\tilde{A}}_{ij}$ is the diagonal degree matrix, and $\mathbf{W}^{(l)} \in \mathbb{R}^{d_l \times d_{l+1}}$ is a learnable parameter matrix. Weber et al.~\cite{weber2019anti} demonstrated the initial application of GCN to Bitcoin transaction forensics on the Elliptic dataset, revealing that structural message passing outperforms tabular logistic regression. However, GCN assumes undirected, static topologies and uniform edge importance, making it highly vulnerable to degree-weighted feature over-smoothing when high-degree commercial merchant hubs are present.
+\FullPageFigTrim{\textwidth}{figures/fig21_adversarial_camouflage_topology.pdf}{Adversarial Camouflage Attack: Conventional GNN Failure}{Conventional GNN failure under adversarial camouflage: illicit smurfing mules inject spurious low-value transactions into high-degree retail and e-commerce hubs, diluting node representations via Dirichlet over-smoothing ($\text{Recall} < 12\%$).}{fig:ch2_cam_a}{0pt 0pt 535pt 0pt}
 
-\subsubsection{Inductive Representation Learning (GraphSAGE)}
-Hamilton et al.~\cite{hamilton2017inductive} introduced inductive neighborhood sampling and parameter sharing, enabling GNN deployment on massive, evolving graphs:
-\begin{equation}
-\mathbf{h}_{\mathcal{N}(u)}^{(l)} = \text{AGGREGATE}_k\left( \left\{ \mathbf{h}_v^{(l-1)}, \forall v \in \mathcal{N}_k(u) \right\} \right)
-\end{equation}
-\begin{equation}
-\mathbf{h}_u^{(l)} = \sigma\left( \mathbf{W}^{(l)} \cdot \left[ \mathbf{h}_u^{(l-1)} \,\|\, \mathbf{h}_{\mathcal{N}(u)}^{(l)} \right] \right)
-\end{equation}
-where $\mathcal{N}_k(u)$ represents a uniformly sampled subset of size $S_k \le 25$. While GraphSAGE resolves the memory scalability bottleneck for training on static snapshots, uniform random sampling frequently discards critical low-degree smurfing hops in financial transaction streams.
+\FullPageFigTrim{\textwidth}{figures/fig21_adversarial_camouflage_topology.pdf}{C-STGB Defense: Context-Aware Learnable Edge-Trust Gating}{C-STGB edge-trust defense ($\hat{g}_{ij} \ge \delta_{\text{floor}}$): prunes $65.9\%$ of spurious merchant-hub camouflage chaff while keeping legitimate retail edges intact, isolating the smurfing loop at $91.42\%$ F1.}{fig:ch2_cam_b}{535pt 0pt 0pt 0pt}
 
-\subsubsection{Graph Attention Networks (GAT \& GATv2)}
-Veli\v{c}kovi\'{c} et al.~\cite{velickovic2018graph} introduced masked self-attention to compute anisotropic edge coefficients:
-\begin{equation}
-\alpha_{uv} = \frac{\exp\left( \text{LeakyReLU}\left( \mathbf{a}^T [\mathbf{W}\mathbf{h}_u \,\|\, \mathbf{W}\mathbf{h}_v] \right) \right)}{\sum_{k \in \mathcal{N}(u)} \exp\left( \text{LeakyReLU}\left( \mathbf{a}^T [\mathbf{W}\mathbf{h}_u \,\|\, \mathbf{W}\mathbf{h}_k] \right) \right)}
-\end{equation}
-Brody et al.~\cite{brody2022how} proved that standard GAT computes static attention that cannot dynamically adapt to query nodes, proposing GATv2 to achieve universal dynamic expressiveness:
-\begin{equation}
-\alpha_{uv}^{(\text{v2})} = \frac{\exp\left( \mathbf{a}^T \text{LeakyReLU}\left( \mathbf{W}[\mathbf{h}_u \,\|\, \mathbf{h}_v] \right) \right)}{\sum_{k \in \mathcal{N}(u)} \exp\left( \mathbf{a}^T \text{LeakyReLU}\left( \mathbf{W}[\mathbf{h}_u \,\|\, \mathbf{h}_k] \right) \right)}
-\end{equation}
-Although GATv2 allows dynamic attention scoring, it completely omits physical continuous-time timestamps and continuous transaction amounts.
+\section{Theoretical Bounds: Conformal, 1-WL, Dirichlet \& Hawkes}
+\subsection{Class-Conditional Conformal Risk Control}
+Split Conformal Prediction~\cite{vovk2005algorithmic, angelopoulos2021gentle} guarantees marginal coverage $\mathbb{P}(Y \in \Gamma(X)) \ge 1 - \alpha$, but under $\pi < 0.05\%$ skew marginal quantiles satisfy coverage solely on benign entities while producing empty illicit sets. Class-Conditional CRC computes per-class quantiles $\hat{q}^{(0)}, \hat{q}^{(1)}$ ensuring $\mathbb{P}(Y \in \Gamma(X) \mid Y = y) \ge 1 - \alpha$ for both classes.
 
-\subsubsection{Graph Isomorphism Network (GIN)}
-Xu et al.~\cite{xu2019powerful} proved that standard neighborhood aggregation functions (mean, max) are strictly less expressive than the 1-dimensional Weisfeiler-Lehman (1-WL) graph isomorphism test. GIN achieves maximum 1-WL discriminative power via multiset injective aggregation:
-\begin{equation}
-\mathbf{h}_u^{(l+1)} = \text{MLP}^{(l)}\left( \left(1 + \epsilon^{(l)}\right) \mathbf{h}_u^{(l)} + \sum_{v \in \mathcal{N}(u)} \mathbf{h}_v^{(l)} \right)
-\end{equation}
-where $\epsilon$ is a learnable or fixed scalar parameter. While GIN excels at discriminating sub-tree structural graph isomorphism, financial transaction forensics requires continuous edge feature embeddings, which GIN fails to integrate natively.
-
-\section{Dynamic, Temporal, and Continuous-Time Graph Neural Networks}
-Financial transactions are intrinsically continuous-time sequential events where the exact physical timestamp $t$ and inter-arrival duration $\Delta t = t_2 - t_1$ dictate forensic causality.
-
-\subsection{Discrete-Time Snapshot GNNs (EvolveGCN)}
-Pareja et al.~\cite{pareja2020evolvegcn} proposed EvolveGCN, which segments continuous transaction streams into discrete temporal snapshots $\mathcal{G}_1, \mathcal{G}_2, \dots, \mathcal{G}_T$ and uses a Recurrent Neural Network (LSTM or GRU) to evolve GNN parameter weights $\mathbf{W}_t$ over time:
-\begin{equation}
-\mathbf{W}_t = \text{GRU}\left( \mathbf{H}_t, \mathbf{W}_{t-1} \right)
-\end{equation}
-While EvolveGCN captures macro-structural temporal shifts, snapshot discretisation introduces two fatal flaws: (1) within-window temporal ordering is erased, allowing acausal lookahead leakage; and (2) choosing a sliding window size $\Delta W$ creates a severe tradeoff between latency (small $\Delta W$) and capturing long-dwell dormancy (large $\Delta W$).
-
-\subsection{Continuous-Time Dynamic GNNs (TGN \& TGAT)}
-Rossi et al.~\cite{rossi2020temporal} introduced the Temporal Graph Network (TGN), which maintains an evolving continuous memory state $\mathbf{s}_u(t)$ for each node:
-\begin{equation}
-\mathbf{s}_u(t) = \text{mem\_update}\left( \mathbf{s}_u(t^-), \mathbf{m}_u(t) \right)
-\end{equation}
-where $\mathbf{m}_u(t)$ is a message aggregated from recent interaction events. To encode continuous time differences $\Delta t$, TGAT~\cite{xu2020inductive} utilizes Bochner's theorem for continuous harmonic positional encodings:
-\begin{equation}
-\Phi_{\text{time}}(\Delta t) = \left[ \cos(\omega_1 \Delta t), \sin(\omega_1 \Delta t), \dots, \cos(\omega_d \Delta t), \sin(\omega_d \Delta t) \right]^T
-\end{equation}
-While harmonic encodings represent an advance over static snapshots, existing continuous-time GNNs deploy static exponential decay weighting $w(\Delta t) = \exp(-\lambda \Delta t)$. When a laundering syndicate pauses operations for 90 days, $\exp(-0.80 \times 90) \approx 0.0$, causing standard temporal GNNs to completely detach historical connectivity and miss long-dwell hibernation chains.
-
-\section{Graph Imbalanced Learning and Topological Oversampling}
-In production banking compliance, illicit entities represent less than $0.05\%$ of total accounts ($\pi < 0.0005$), creating an extreme class skew.
-
-\subsection{Classical SMOTE in Feature Space}
-Chawla et al.~\cite{chawla2002smote} introduced Synthetic Minority Over-sampling Technique (SMOTE), synthesizing new minority examples in Euclidean feature space via linear interpolation between nearest neighbors:
-\begin{equation}
-\mathbf{x}_{\text{syn}} = \mathbf{x}_i + \lambda (\mathbf{x}_j - \mathbf{x}_i), \quad \lambda \sim \mathcal{U}(0, 1)
-\end{equation}
-Applying classical SMOTE directly to node features ignores graph topology, creating isolated synthetic nodes without relational edges, which standard GNN message-passing layers cannot process.
-
-\subsection{GraphSMOTE and Latent Oversampling}
-Zhao et al.~\cite{zhao2021graphsmote} pioneered GraphSMOTE, moving minority synthesis into the intermediate latent representation space $\mathbf{h}_u \in \mathbb{R}^d$ and training an auxiliary edge predictor $\hat{\mathbf{A}}_{uw} = \sigma(\mathbf{h}_u^T \mathbf{W}_{\text{edge}} \mathbf{h}_w)$ to connect synthetic nodes to the training graph.
-
-However, standard GraphSMOTE exhibits three major pathologies in financial crime surveillance:
-\begin{enumerate}
-    \item \textbf{Typology Blurring:} It interpolates randomly between arbitrary minority pairs, blending structurally distinct laundering schemes (e.g., micro-burst smurfing vs. multi-million-dollar shell corporate layering) into unrealistic synthetic hybrids.
-    \item \textbf{Global Cartesian Complexity ($O(|\mathcal{V}_{\text{syn}}| \cdot |\mathcal{V}_{\text{train}}| \cdot d)$):} Evaluating bilinear edge probabilities against all training nodes is computationally intractable on million-node ledgers.
-    \item \textbf{Flow Conservation Violation:} Unconstrained edge synthesis creates synthetic nodes that violate physical mass-balance conservation ($\sum \text{Inflow} \neq \sum \text{Outflow}$), producing non-physical anomalies.
-\end{enumerate}
-
-\section{Adversarial Camouflage and Robust Fraud Detection}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/fig21_adversarial_camouflage_topology.pdf}
-\caption[Adversarial Camouflage Topology and Edge-Trust Filter Pruning]{Topological impact of adversarial camouflage and edge-trust pruning in financial networks: (a) Raw camouflaged transaction graph where an illicit laundering cycle (C4) deliberately injects over 50 spurious edges to high-degree legitimate merchant hubs to induce feature over-smoothing; (b) C-STGB context-aware edge-trust gating ($\hat{g}_{ij} \ge 0.92$), successfully filtering out 65.9\% of adversarial camouflage chaff to isolate the true laundering wash cycle.}
-\label{fig:ch2_camouflage_topology}
-\end{figure}
-
-Laundering syndicates actively obfuscate transaction patterns by interweaving illicit transfers with high-degree merchant accounts and utility hubs. To counter this, specialized GNNs have introduced camouflage-filtering mechanisms. CARE-GNN~\cite{dou2020enhancing} utilizes reinforcement learning to select informative neighbors across multi-relational graphs. Continual and multi-view gating architectures such as Liu et al.~\cite{liu2021overcoming} deploy gating mechanisms to suppress feature noise and prevent representation degradation.
-
-Section~\ref{sec:ch7_sota_comparison} directly contrasts C-STGB against published Elliptic-v1 baselines in Table~\ref{tab:sota_reported_comparison} (including ChronoWave-GNN 84.20\% F1~\cite{lin2026chronowave}, GraphSMOTE 72.10\% F1~\cite{zhao2021graphsmote}, and CARE-GNN 64.50\% F1~\cite{dou2020enhancing}), where C-STGB achieves 91.42\% minority illicit F1.
-
-\section{Conformal Prediction and Conformal Risk Control}
-In safety-critical regulatory environments, point predictions $\hat{p}_u \in [0, 1]$ lack formal uncertainty quantification, leading to unpredictable false positive cascades.
-
-\subsection{Foundations of Split Conformal Prediction}
-Pioneered by Vovk et al.~\cite{vovk2005algorithmic} and modernized by Angelopoulos and Bates~\cite{angelopoulos2021gentle}, Conformal Prediction provides distribution-free, finite-sample prediction sets $\Gamma(X) \subseteq \mathcal{Y}$ satisfying:
-\begin{equation}
-\mathbb{P}\left( Y \in \Gamma(X) \right) \ge 1 - \alpha
-\end{equation}
-given exchangeable calibration data $\mathcal{D}_{\text{cal}} = \{(x_i, y_i)\}_{i=1}^n$.
-
-\subsection{Marginal vs. Class-Conditional Conformal Coverage}
-Under extreme class skew ($\pi = 0.05\%$), standard marginal conformal prediction satisfies the $1-\alpha$ coverage bound entirely on the dominant majority class ($Y=0$), while generating completely empty prediction sets for illicit nodes ($\Gamma(X) = \emptyset$), failing statutory compliance mandates.
-
-To resolve this, Class-Conditional Conformal Risk Control (CRC) computes separate non-conformity quantiles $\hat{q}^{(0)}$ and $\hat{q}^{(1)}$ for each class, guaranteeing:
-\begin{equation}
-\mathbb{P}\left( Y \in \Gamma(X) \mid Y = y \right) \ge 1 - \alpha, \quad \forall y \in \{0, 1\}
-\end{equation}
-C-STGB builds upon this principle, establishing the first 3-tier selective abstention triage architecture with formal Dvoretzky-Kiefer-Wolfowitz bounds under temporal distribution drift.
-
-\section{Theoretical Expressiveness Bounds \& The Weisfeiler-Lehman Hierarchy}
-The representational capacity of message-passing graph neural networks is fundamentally upper-bounded by the 1-dimensional Weisfeiler-Lehman (1-WL) graph isomorphism test.
-
-\subsection{The 1-WL Color Refinement Algorithm}
-The 1-WL algorithm iteratively refines node colorings $c_u^{(t)}$ by hashing a node's current color with the multiset of its neighbors' colors:
-\begin{equation}
-c_u^{(t+1)} = \text{HASH}\left( c_u^{(t)}, \{\{ c_v^{(t)} : v \in \mathcal{N}(u) \}\} \right)
-\end{equation}
-Morris et al.~\cite{morris2019weisfeiler} and Xu et al.~\cite{xu2019powerful} proved that standard spatial GNNs with mean or max aggregators fail to distinguish non-isomorphic graphs that 1-WL can separate (e.g., distinguishing a 6-cycle from two disjoint 3-cycles). In financial crime surveillance, this limitation manifests when circular layering rings exhibit identical degree statistics to benign bipartite transaction clusters. C-STGB overcomes this 1-WL bottleneck by incorporating continuous edge timestamps ($\Delta t$), continuous transaction amounts, and 12-dimensional canonical topological invariants ($\mathbf{z}_{\text{inv}}$), rendering the input multiset strictly injective.
-
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_2_3_1wl_failure_vs_invariants.pdf}
-\caption[1-WL Graph Isomorphism Bottleneck vs. 12-D Invariant Disambiguation]{Representational capacity contrast: (Left) Standard spatial GNNs bounded by the 1-WL graph isomorphism test assign identical in-degree multisets ($\deg_{\text{in}} = 4$, $\{\{1, 1, 1, 1\}\}$) to a legitimate retail store (Account~A) and a structured smurfing mule (Account~B), generating identical node embeddings $\mathbf{h}_A = \mathbf{h}_B$; (Right) C-STGB canonical invariants ($\tilde{\Phi}_{\text{flow}}$, $\mu_A$, $\sigma_A^2$, $\sigma_{\Delta t}$) establish an injective representation space that completely separates absorptive commercial merchants ($\Phi_{\text{flow}} \approx 0.05$) from high-velocity pass-through structuring conduits ($\Phi_{\text{flow}} \approx 0.994$).}
-\label{fig:ch2_1wl_disambiguation}
-\end{figure}
-
-\section{Spectral Graph Theory \& Feature Over-Smoothing Dynamics}
-A catastrophic failure mode of deep GNNs is \textit{feature over-smoothing}, where repeated neighborhood averaging causes node embeddings across different classes to converge toward a uniform representation:
-\begin{equation}
-\lim_{L \to \infty} \mathbf{h}_u^{(L)} = \mathbf{h}_v^{(L)}, \quad \forall u, v \in \mathcal{V}
-\end{equation}
-
-\subsection{Dirichlet Energy Formulation}
-The degree of over-smoothing can be formally quantified through the graph Dirichlet energy:
+\subsection{1-WL Expressiveness, Dirichlet Energy \& Hawkes Intensity}
+The 1-WL test~\cite{morris2019weisfeiler, xu2019powerful} iteratively hashes node multisets $c_u^{(t+1)} = \text{HASH}(c_u^{(t)}, \{\{c_v^{(t)} : v \in \mathcal{N}(u)\}\})$. Degree-equivalent retail merchants and pass-through mules collapse to identical representations under standard spatial aggregators unless disambiguated by continuous physical invariants $\mathbf{z}_{\text{inv}}$ (Figures~\ref{fig:ch2_1wl_a} and~\ref{fig:ch2_1wl_b}). Furthermore, deep GNN over-smoothing collapses graph Dirichlet energy:
 \begin{equation}
 \mathcal{E}(\mathbf{H}) = \frac{1}{2} \text{Tr}\left( \mathbf{H}^T \mathbf{\Delta}_{\text{norm}} \mathbf{H} \right) = \frac{1}{2} \sum_{(u, v) \in \mathcal{E}} \left\| \frac{\mathbf{h}_u}{\sqrt{\deg(u)}} - \frac{\mathbf{h}_v}{\sqrt{\deg(v)}} \right\|_2^2
 \end{equation}
-where $\mathbf{\Delta}_{\text{norm}} = \mathbf{I} - \mathbf{D}^{-\frac{1}{2}} \mathbf{A} \mathbf{D}^{-\frac{1}{2}}$ is the normalized graph Laplacian. In standard GCN, $\mathcal{E}(\mathbf{H}^{(L)}) \to 0$ exponentially with depth $L$, completely extinguishing anomaly signals. C-STGB's Context-Aware Edge Gating ($\hat{g}_{ij}$) and Evidence-Adaptive Fusion ($\alpha_u$) strictly prevent Dirichlet energy collapse by adaptively zeroing out edge weights connecting illicit nodes to camouflaged high-degree hubs, maintaining $\mathcal{E}(\mathbf{H}) \ge c > 0$.
+toward zero as depth increases; C-STGB preserves $\mathcal{E}(\mathbf{H}) \ge c > 0$ via edge gating. Finally, transaction bursts are modeled via self-exciting Hawkes intensity~\cite{hawkes1971spectra}, $\lambda(t) = \mu_0 + \sum_{t_i < t} \alpha_H \exp(-\beta_H(t - t_i))$, while cross-bank privacy silos motivate invariant-based Split-GNN interfaces. Figure~\ref{fig:ch2_lit_evolution} plots C-STGB's empirical frontier on Elliptic-v1.
 
-\section{Temporal Point Processes \& Marked Hawkes Formulations}
-Financial transactions are discrete events occurring in continuous time. Point processes provide a mathematically principled framework for modeling transaction arrivals without artificial time discretization.
+\FullPageFigTrim{\textwidth}{figures/fig_2_3_1wl_failure_vs_invariants.pdf}{1-WL Graph Isomorphism Bottleneck on Equal-Degree Accounts}{1-WL isomorphism bottleneck: standard GNNs assign identical degree multisets ($\deg_{\text{in}}=4$) to a benign retail merchant (Account~A) and a structuring mule (Account~B), producing indistinguishable embeddings $\mathbf{h}_A = \mathbf{h}_B$.}{fig:ch2_1wl_a}{0pt 0pt 535pt 0pt}
 
-\subsection{Conditional Intensity and Self-Excitation}
-A temporal point process is characterized by its conditional intensity function $\lambda(t \mid \mathcal{H}_t)$, representing the infinitesimal arrival rate conditioned on history $\mathcal{H}_t = \{t_1, t_2, \dots, t_N < t\}$:
-\begin{equation}
-\lambda(t \mid \mathcal{H}_t) = \lim_{\Delta t \to 0^+} \frac{\mathbb{P}\left( N(t + \Delta t) - N(t) = 1 \mid \mathcal{H}_t \right)}{\Delta t}
-\end{equation}
-In a self-exciting Hawkes process~\cite{hawkes1971spectra}, the occurrence of an event momentarily elevates future arrival probabilities:
-\begin{equation}
-\lambda(t) = \mu_0 + \sum_{t_i < t} \alpha_H \exp\left( -\beta_H (t - t_i) \right)
-\end{equation}
-where the branching ratio $\eta_H = \frac{\alpha_H}{\beta_H} < 1$ guarantees mathematical stationarity. C-STGB leverages this intensity to construct continuous temporal attention weights that distinguish coordinated smurfing bursts from random commercial arrivals.
+\FullPageFigTrim{\textwidth}{figures/fig_2_3_1wl_failure_vs_invariants.pdf}{C-STGB Invariant-Guided Mass-Flow Disambiguation}{C-STGB disambiguation: 12-D canonical invariants ($\tilde{\Phi}_{\text{flow}}, \lambda_u, \sigma_{\Delta t}$) establish strict injectivity, separating absorptive commercial hubs ($\Phi_{\text{flow}} \approx 0.05$) from high-velocity pass-through conduits ($\Phi_{\text{flow}} \approx 0.994$).}{fig:ch2_1wl_b}{535pt 0pt 0pt 0pt}
 
-\section{Privacy-Preserving Collaborative Graph Learning}
-A fundamental operational challenge in anti-money laundering is that individual financial institutions only observe their internal accounts, creating fragmented subgraphs that obscure multi-bank layering chains.
-
-\subsection{Federated Graph Neural Networks \& Split Learning}
-To enable cross-institution surveillance without violating privacy regulations (GDPR, GLBA, BSA), emerging paradigms explore Federated Graph Neural Networks (FedGNN) and Split Learning. In Split-GNN architectures, client institutions maintain private feature embeddings and local message passing, transmitting only obfuscated boundary activations to a centralized server. Coupling Split-GNNs with C-STGB's universal 12-D canonical invariants ($\mathbf{z}_{\text{inv}}$) provides a standardized, zero-leakage feature interface across institutional boundaries.
-
-\section{Comparative Literature Matrix}
-Table~\ref{tab:lit_matrix} presents an exhaustive 18-model comparative taxonomy across key methodological dimensions, highlighting the critical architectural voids resolved by C-STGB.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_lit_evolution_frontier.pdf}
-\caption[Chronological SOTA Progression Frontier on Elliptic-v1]{Chronological SOTA progression frontier on the Elliptic-v1 benchmark across paradigm eras (x-axis) vs.\ minority illicit F1-score (y-axis). C-STGB (91.42\% F1) establishes the new empirical frontier, decisively outperforming published spatial, temporal, and imbalanced graph learning architectures as well as strong tabular gradient boosted trees (XGBoost 88.35\% F1).}
-\label{fig:ch2_lit_evolution}
-\end{figure}
-
-\FloatBarrier
-\section{Chapter Summary}
-This chapter established the theoretical foundation and literature taxonomy across GNN architectures, temporal representation models, imbalanced graph oversampling, spectral over-smoothing dynamics, and distribution-free conformal inference. The comparative analysis demonstrated that existing approaches address individual failure modes in isolation, leaving severe operational gaps. The next chapter presents the complete mathematical formulation and tensor derivations of the unified C-STGB architecture.
+\LandscapeFig{\linewidth}{figures/fig_lit_evolution_frontier.pdf}{Chronological SOTA Progression Frontier on Elliptic-v1}{Chronological progression of minority illicit F1-score on Elliptic-v1 across spatial, dynamic, camouflage, imbalance, and tabular paradigms versus C-STGB ($91.42\%$ F1).}{fig:ch2_lit_evolution}
 
 \begin{landscape}
 \begin{table}[htbp]
 \centering
 \small
-\caption[Comprehensive 18-Model Financial Forensics and Graph ML Taxonomy]{Comprehensive 18-Model Comparative Taxonomy in Financial Forensics and Graph Machine Learning, Grouped by Methodological Families.}
+\caption[Comprehensive 18-Model Financial Forensics and Graph ML Taxonomy]{Comprehensive 18-Model Comparative Taxonomy in Financial Forensics and Graph Machine Learning.}
 \label{tab:lit_matrix}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{llcccccc}
@@ -237,9 +92,7 @@ This chapter established the theoretical foundation and literature taxonomy acro
 \bottomrule
 \end{tabular}%
 }
-\par\vspace{6pt}
-\footnotesize\raggedright\textbf{Note:} \ding{55} denotes lack of capability; substantive domain capabilities and architectural mechanisms are explicitly characterized per model row.
+\par\vspace{5pt}
+\footnotesize\raggedright\textbf{Note:} \ding{55} denotes absence of capability; each row records the core architectural mechanisms across the evaluated model families.
 \end{table}
 \end{landscape}
-
-

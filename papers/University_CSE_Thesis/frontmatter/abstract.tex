@@ -1,12 +1,21 @@
 \begin{center}
-   \vspace*{0.3cm}
-   {\Large\textbf{ABSTRACT}}\\[0.5cm]
+   \vspace*{0.2cm}
+   {\Large\textbf{ABSTRACT}}\\[0.4cm]
 \end{center}
 
-Financial money laundering accounts for an estimated \$800 billion to \$2~\mbox{trillion} annually (2\% to 5\% of global GDP), posing severe threats to international economic stability and statutory compliance. Although Graph Neural Networks (GNNs) have emerged as the premier machine learning paradigm for transaction graphs, production deployment faces three technical bottlenecks: (1)~\textit{\mbox{continuous-time} velocity evasion}, where syndicates operate across microsecond bursts and \mbox{90-day} dormant holding chains; (2)~\textit{adversarial topological camouflage}, where fraudsters route through high-degree merchant hubs to induce feature over-smoothing; and (3)~\textit{extreme base-rate class imbalance} ($<0.05\%$ illicit incidence), causing standard decision boundaries ($\tau = 0.50$) to trigger severe recall collapse.
+\noindent Money laundering moves an estimated \$800 billion to \$2~trillion annually (2\%--5\% of global GDP), yet real-time Graph Neural Network (GNN) deployment fails due to three bottlenecks: (1)~multi-scale velocity evasion bridging microsecond bursts and 90-day dormancy; (2)~adversarial merchant-hub camouflage inducing over-smoothing; and (3)~extreme class skew ($<0.05\%$ illicit rate) causing recall collapse and uncalibrated alert floods.
 
-To overcome these challenges, this thesis presents \textbf{C-STGB} (\textbf{C}onformal \textbf{S}patio-\textbf{T}emporal \textbf{G}raph\textbf{B}oost), an end-to-end framework integrating: (i)~a continuous Tri-Band Temporal Attention Bank capturing multi-scale dynamics; (ii)~a learnable MLP Edge-Gating filter that suppresses 65.9\% of adversarial camouflage noise; (iii)~Typology-Clustered Latent GraphSMOTE with localized link synthesis raising standalone GNN recall on Elliptic-v1 from 10.33\% to 90.10\%; (iv)~domain-informed physical mass-flow conservation and 12-dimensional canonical invariants; (v)~dynamic Bayes decision thresholding; and (vi)~class-conditional Conformal Risk Control (CRC) delivering distribution-free finite-sample coverage guarantees while automating $>99.4\%$ of volume through straight-through execution tiers. Extensive empirical evaluations across 14 financial transaction networks totaling 9,534,980 entities and 9,528,355 transactions demonstrate that C-STGB achieves top performance across relational cryptocurrency and banking streams ($91.42\%$ F1 on Elliptic-v1, $99.10\%$ on Elliptic-v2, and $68.05\%$ macro F1 globally), while guaranteeing $0.45$\,ms Fast-Path inference latency satisfying real-time core-banking SLAs.
+\vspace{0.25cm}
+\noindent This thesis introduces \textbf{C-STGB} (Conformal Spatio-Temporal GraphBoost), uniting:
+\begin{itemize}
+  \setlength{\itemsep}{3pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Multi-Scale Temporal \& Edge-Trust Core:} A continuous Tri-Band Temporal Attention Bank with Hawkes intensity and a learnable edge-trust gate that prunes 65.9\% of camouflage chaff.
+  \item \textbf{Typology GraphSMOTE \& 12-D Invariants:} Cluster-isolated latent oversampling raising Elliptic-v1 standalone GNN recall from 10.33\% to 90.10\%, paired with 12-D canonical invariants handling zero-degree cold-start accounts at 89.60\% F1.
+  \item \textbf{Class-Conditional Conformal Risk Control (CRC):} Guarantees $\ge 99.0\%$ per-class coverage under temporal drift while cutting manual review queues by 99.43\% on average (99.51\% live).
+  \item \textbf{Empirical \& Production Impact:} Across 14 transaction networks (9.53M entities, 9.53M transactions), C-STGB achieves 91.42\% F1 on Elliptic-v1, 99.10\% on Elliptic-v2, 68.05\% macro F1 (0.6974 PR-AUC), 0.45\,ms Fast-Path P50 latency via DuckDB/Apache Arrow, and zero-hallucination FinCEN/goAML XML SARs sealed with SHA-256 Merkle receipts.
+\end{itemize}
 
-\vspace{0.6cm}
+\vspace{0.4cm}
 \noindent\textbf{Keywords:} Anti-Money Laundering, Temporal Graph Networks, Class Imbalance, Conformal Prediction, Explainable AI, Financial Forensics.
 \clearpage

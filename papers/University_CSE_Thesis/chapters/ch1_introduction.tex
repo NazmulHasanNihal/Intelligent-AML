@@ -3,155 +3,69 @@
 
 \begin{takeawaybox}{Chapter 1: Key Contributions \& Defense Highlights}
 \begin{itemize}\setlength{\itemsep}{1pt}
-  \item \textbf{The Global Challenge:} Transnational financial crime launders \$800B--\$2T annually (2\%--5\% of global GDP), while legacy static rule engines trigger crippling $>98\%$ false positive rates.
-  \item \textbf{Theoretical Failure Modes:} Identifies the five structural failure modes of standard GNNs: long-dwell hibernation evasion, adversarial camouflage, extreme class imbalance ($<0.05\%$), topological cold-start blindness, and uncalibrated black-box alert flooding.
-  \item \textbf{Proposed Solution (C-STGB):} Introduces Conformal Spatio-Temporal GraphBoost, uniting continuous harmonic temporal attention, context-aware edge-trust gating, latent GraphSMOTE, canonical physical mass-flow invariants, and distribution-free conformal risk control.
-  \item \textbf{Empirical Milestones:} 91.42\% F1 on Elliptic-v1, 99.10\% on Elliptic-v2, 0.45\,ms Fast-Path P50 (0.82\,ms P99) latency, and a 99.51\% reduction in human analyst compliance queues.
+  \item \textbf{The Global Challenge:} Transnational financial crime launders \$800B--\$2T annually (2\%--5\% of global GDP), while legacy static rule engines trigger $>98\%$ false positive rates.
+  \item \textbf{Theoretical Failure Modes:} Identifies five structural failure modes of standard GNNs: long-dwell hibernation evasion, adversarial camouflage, extreme class skew ($<0.05\%$), cold-start blindness, and uncalibrated alert flooding.
+  \item \textbf{Proposed Solution (C-STGB):} Unites continuous tri-band harmonic attention, edge-trust gating, typology GraphSMOTE, 12-D canonical mass-flow invariants, and class-conditional Conformal Risk Control.
+  \item \textbf{Empirical Milestones:} Achieves 91.42\% F1 on Elliptic-v1, 99.10\% on Elliptic-v2, 0.45\,ms Fast-Path P50 (0.82\,ms P99) latency, and a 99.51\% live compliance queue reduction.
 \end{itemize}
 \end{takeawaybox}
 
-
-\section{Global Economic Impact \& The Multi-Trillion-Dollar Laundering Challenge}
-Money laundering is an existential threat to the integrity, stability, and sovereignty of the global financial system. According to authoritative estimates by the United Nations Office on Drugs and Crime (UNODC), the annual volume of illicit capital laundered globally accounts for between \textbf{$2.0\%$ and $5.0\%$ of global Gross Domestic Product (GDP)}, representing an astronomical annual illicit flow of \textbf{$\$800\,\text{billion}$ to $\$2.0\,\text{trillion}$ USD}~\cite{weber2019anti}. 
-
-This illicit capital originates from human trafficking, transnational narcotics cartels, state-sponsored cyber-extortion, terrorist financing, grand political corruption, and systemic tax evasion. When illicit funds penetrate legitimate financial rails, they distort market exchange rates, facilitate predatory real estate inflation, erode public trust in banking institutions, and deprive developing nations of critical tax revenues required for public healthcare, education, and physical infrastructure.
-
-\subsection{Evolution of International Regulatory Frameworks (FATF, 6AMLD, FinCEN, BFIU)}
-In response to increasingly sophisticated evasion tactics, global supranational bodies and national regulators have established rigorous statutory enforcement frameworks:
-\begin{enumerate}
-    \item \textbf{The Financial Action Task Force (FATF) 40 Recommendations:} Serving as the global standard for combating money laundering and terrorist financing (AML/CFT), FATF Recommendations 10 (Customer Due Diligence), 16 (Wire Transfers / Travel Rule), and 20 (Suspicious Transaction Reporting) mandate that designated reporting entities monitor continuous transaction flows, verify beneficial ownership, and maintain auditable customer transaction histories.
-    \item \textbf{The European Union 6th Anti-Money Laundering Directive (6AMLD):} Enacted to harmonize criminal liability across member states, 6AMLD introduced dual-liability prosecution for corporate enablers, standardized 22 predicate offences (including cybercrime and environmental crime), and mandated severe criminal penalties for negligent compliance failures.
-    \item \textbf{FinCEN Bank Secrecy Act (BSA) \& Federal Reserve Model Risk Guidance (SR 11-7 / SR 21-8):} In the United States, the Financial Crimes Enforcement Network enforces the Bank Secrecy Act (BSA) and the Anti-Money Laundering Act of 2020 (AMLA 2020). Concurrently, interagency supervisory guidance on Model Risk Management (Federal Reserve SR 11-7 and SR 21-8) enforces strict model risk governance standards, requiring that algorithmic systems utilized for risk surveillance possess rigorous conceptual soundness, ongoing outcome verification, and deterministic explainability.
-    \item \textbf{Bangladesh Financial Intelligence Unit (BFIU) \& Emerging MFS Regulations:} In rapidly growing developing economies, financial inclusion is propelled by Mobile Financial Services (MFS) platforms such as bKash, Nagad, and Rocket, alongside nationwide agent banking networks. Under the BFIU AML/CFT Master Guidelines for Mobile Financial Services (MFS), domestic financial institutions must monitor high-velocity peer-to-peer (P2P), cash-in/cash-out agent aggregation, and cross-border digital remittances under stringent sub-second latency constraints.
+\section{Global Economic Impact \& The Regulatory Imperative}
+Money laundering accounts for an estimated \textbf{$2.0\%$--$5.0\%$ of global GDP} (\textbf{$\$800\,\text{billion}$ to $\$2.0\,\text{trillion}$ USD} annually)~\cite{weber2019anti}, originating from narcotics trafficking, cyber-extortion, corruption, and tax evasion. To combat these flows, supranational and national authorities enforce strict statutory mandates:
+\begin{enumerate}\setlength{\itemsep}{2pt}
+    \item \textbf{FATF 40 Recommendations:} Mandates continuous transaction monitoring (Rec.~10), originator/beneficiary Travel Rule traceability (Rec.~16), and Suspicious Transaction Reporting (Rec.~20).
+    \item \textbf{EU 6AMLD \& US FinCEN BSA / SR 11-7:} 6AMLD standardizes 22 predicate offences with corporate dual liability; the Bank Secrecy Act (AMLA 2020) and Federal Reserve SR~11-7 / SR~21-8 enforce conceptual soundness, ongoing outcome verification, and deterministic explainability.
+    \item \textbf{Bangladesh BFIU MFS Guidelines:} Requires sub-second monitoring across high-velocity Mobile Financial Services (bKash, Nagad, Rocket) and cross-border remittances.
 \end{enumerate}
 
-\subsection{The Operational Crisis of Legacy Surveillance Architectures}
-Despite multi-billion-dollar compliance investments across global Tier-1 banks, legacy Anti-Money Laundering (AML) surveillance systems remain overwhelmingly reliant on static, hardcoded relational SQL rules (e.g., \texttt{Amount > \$10,000} or \texttt{Velocity > 5 Tx/hour}). These legacy rule engines suffer from two catastrophic structural flaws:
-\begin{enumerate}
-    \item \textbf{Crippling False Positive Rates ($>98\%$):} Over $98\%$ of alerts generated by rule-based systems are false positives. Human compliance analysts spend millions of hours manually investigating benign commercial transactions, resulting in analyst fatigue, prohibitive operational costs (exceeding $\$20\,\text{billion}$ annually across Tier-1 institutions), and severe alert review backlogs.
-    \item \textbf{Vulnerability to Structural Evasion (Smurfing, Camouflage, Chaffing):} Organized criminal syndicates easily circumvent static single-transaction thresholds by employing \textit{structuring} (smurfing: dividing large illicit sums into hundreds of micro-transactions below reporting thresholds), \textit{peeling chains} (rapid multi-hop transfers across ephemeral accounts), \textit{dormant holding hubs} (hibernating illicit funds for months before sudden liquidation), and \textit{adversarial topological camouflage} (interweaving illicit payments with legitimate merchant chaff).
-\end{enumerate}
+Despite >\$20B in annual Tier-1 compliance expenditure, legacy SQL rule engines (e.g., \texttt{Amount > \$10,000}) suffer $>98\%$ false positives and fail against structured micro-transfers (\textit{smurfing}), multi-hop \textit{peeling chains}, 30--90 day \textit{dormant holding hubs}, and \textit{adversarial camouflage} through legitimate merchants. Figure~\ref{fig:ch1_topology_contrast} contrasts benign retail hubs against structured smurfing syndicates across Placement, Layering, and Integration phases.
 
+\LandscapeFig{\linewidth}{figures/fig_benign_vs_smurfing_topology.pdf}{Topological Contrast Between Legitimate Flows and Smurfing Syndicates}{Topological contrast between legitimate commercial banking flows and structured money laundering syndicates: (a) Benign retail merchant star topology ($\deg \approx 85$, $\Phi_{\text{flow}} \approx 0.02$); (b) Illicit Source $\rightarrow$ Mule 1--4 $\rightarrow$ Exfil Account exhibiting fan-out smurfing and consolidation ($\Phi_{\text{flow}} \approx 0.994$).}{fig:ch1_topology_contrast}
 
-\section{Evolution of Financial Crime Typologies}
-Financial laundering operates across three classically defined phases, each exhibiting distinct structural and topological properties on transaction graphs:
-\begin{enumerate}
-    \item \textbf{Placement:} The initial entry of illicit cash or stolen digital assets into the formal financial system. Modern placement strategies frequently utilize \textit{smurfing}—breaking massive capital amounts into hundreds of micro-transactions below statutory reporting thresholds (e.g., \$9,900 transfers to evade the \$10,000 Currency Transaction Report threshold).
-    \item \textbf{Layering:} The obfuscation of the audit trail through intricate, multi-hop transaction sequences designed to camouflage beneficial ownership. Layering techniques include circular fund-washing, pass-through mule chains, peeling chains, and nested entity routing.
-    \item \textbf{Integration:} The re-entry of laundered capital into legitimate commercial commerce through luxury real estate purchases, commercial shell invoices, or authorized financial instruments.
-\end{enumerate}
-
-With the rise of decentralized finance (DeFi), automated cross-chain bridges, and peer-to-peer (P2P) mobile wallets, criminal syndicates have transitioned from simple linear layering chains to complex, dynamic spatio-temporal graphs that actively evade heuristic detection.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\textwidth]{figures/fig_benign_vs_smurfing_topology.pdf}
-\caption[Topological Contrast Between Legitimate Flows and Smurfing Syndicates]{Topological contrast between legitimate commercial banking flows and structured money laundering syndicates: (a) Benign retail merchant star topology with high inbound degree ($\deg \approx 85$) but minimal outbound forwarding ($\Phi_{\text{flow}} \approx 0.02$); (b) Illicit Source -> Mule 1--4 -> Exfil Account: multi-stage adversarial laundering syndicate exhibiting fan-out smurfing from placement source to intermediate mules and eventual consolidation into an exfiltration account ($\Phi_{\text{flow}} \approx 0.994$, structured amounts near statutory reporting thresholds).}
-\label{fig:ch1_topology_contrast}
-\end{figure}
-
-\section{Limitations of Existing Analytical Paradigms}
-Prior research in automated anti-money laundering surveillance falls into two broad categories, both of which exhibit fundamental theoretical and operational shortcomings:
-
-\subsection{Tabular Machine Learning Models}
-Early machine learning approaches deployed tabular tree ensembles, such as XGBoost~\cite{chen2016xgboost}, LightGBM~\cite{ke2017lightgbm}, and CatBoost~\cite{prokhorenkova2018catboost}, trained on aggregated customer profile features (e.g., 24-hour total amount, average transfer velocity, recipient country). While tabular ensembles excel at tabular pattern recognition, they operate under the flawed assumption of independent and identically distributed (i.i.d.) observations. Tabular models are structurally blind to relational topological motifs, such as circular transaction rings, bipartite disbursement trees, and directed bipartite flows, allowing laundering syndicates to remain undetected by distributing illicit flows across multiple loosely associated accounts.
-
-\subsection{Standard Graph Neural Networks (GNNs)}
-Graph Neural Networks (GNNs) have emerged as the dominant relational learning paradigm for networked transaction data~\cite{kipf2017semi, hamilton2017inductive, velickovic2018graph, brody2022how, hu2020heterogeneous, xu2019powerful}. By recursively aggregating neighborhood feature vectors across transaction edges:
+\section{Limitations of Existing Paradigms \& Five GNN Failure Modes}
+\label{sec:failure_modes}
+Early AML systems deployed tabular tree ensembles (XGBoost~\cite{chen2016xgboost}, LightGBM~\cite{ke2017lightgbm}, CatBoost~\cite{prokhorenkova2018catboost}), which assume i.i.d.\ observations and remain blind to circular washing rings and multi-hop layering paths. Standard Graph Neural Networks (GNNs)~\cite{kipf2017semi, hamilton2017inductive, velickovic2018graph, brody2022how, hu2020heterogeneous, xu2019powerful} aggregate neighborhood embeddings via:
 \begin{equation}
 \mathbf{h}_u^{(l)} = \text{UPDATE}^{(l)}\left( \mathbf{h}_u^{(l-1)}, \text{AGGREGATE}^{(l)}\left( \left\{ \mathbf{h}_v^{(l-1)} : v \in \mathcal{N}(u) \right\} \right) \right)
 \end{equation}
-GNNs capture topological connectivity and structural neighborhood contexts. However, transitioning standard GNNs from static academic benchmarks into high-velocity production banking environments exposes five foundational failure modes.
-
-\section{The Five Foundational Failure Modes of Standard GNNs}
-\label{sec:failure_modes}
-
-Real-world deployment of Graph Neural Networks in financial transaction streams exposes five structural failure modes that defeat conventional surveillance architectures:
-
-\begin{enumerate}
-    \item \textbf{Long-Dwell Hibernation Evasion (30--90+ Days):} Sophisticated laundering rings deliberately introduce 30- to 90-day dormant delays between layering hops to avoid triggering velocity alarms. Conventional exponential temporal decay kernels ($\exp(-\lambda \Delta t)$) vanish toward zero, rendering continuous-time dynamic GNNs completely blind to dormant fund transfers.
-    \item \textbf{Adversarial Topological Camouflage:} Fraudsters strategically route micro-transactions through high-degree merchant, utility, or exchange accounts. In standard GNN message-passing, this adversarial chaff induces severe feature over-smoothing, causing illicit nodes to blend into benign commercial clusters and diluting anomaly signals~\cite{dou2020enhancing}.
-    \item \textbf{The Bayes Risk Imbalance Barrier ($\pi < 0.05\%$):} In real-world enterprise banking streams, illicit entities represent less than 0.05\% of accounts. Under such extreme skew, cross-entropy training causes the neural classification head to output conservative risk scores ($\hat{p} \le 0.35$), resulting in an 88\% \textit{Recall Collapse} under default decision boundaries ($\tau = 0.50$).
-    \item \textbf{The $k$-Hop Latency \& Memory Explosion:} High-density payment hubs with degrees exceeding 10,000 trigger combinatorial graph expansion, exhausting GPU VRAM and exceeding the 10\,ms Tier-1 real-time payment authorization Service Level Agreement (SLA).
-    \item \textbf{Black-Box Uncertainty \& Queue Saturation:} Conventional point predictions provide no formal confidence bounds. Standard marginal conformal prediction inflates ambiguous prediction sets under extreme skew, flooding compliance queues with up to 18\% of total transaction volume.
+Yet deploying standard GNNs into live banking switches exposes five foundational failure modes (separated into Figures~\ref{fig:ch1_failure_modes_a} and~\ref{fig:ch1_failure_modes_b} for visual clarity):
+\begin{enumerate}\setlength{\itemsep}{2pt}
+    \item \textbf{Long-Dwell Hibernation Evasion (30--90+ Days):} Monotonic exponential kernels ($\exp(-\lambda \Delta t)$) decay to zero over multi-month holding periods.
+    \item \textbf{Adversarial Topological Camouflage:} Routing illicit funds through high-degree merchant/exchange hubs causes Dirichlet over-smoothing~\cite{dou2020enhancing}.
+    \item \textbf{Bayes Risk Imbalance Barrier ($\pi < 0.05\%$):} Cross-entropy optimization under extreme skew triggers an $88\%$ \textit{Recall Collapse} at default cutoff $\tau = 0.50$.
+    \item \textbf{$k$-Hop Latency \& VRAM Explosion:} Hubs with $\deg > 10{,}000$ trigger exponential neighbor expansion exceeding GPU memory and the $10\,\text{ms}$ Tier-1 banking SLA.
+    \item \textbf{Uncalibrated Uncertainty \& Queue Saturation:} Marginal conformal prediction ignores minority skew and floods manual review queues with up to $18\%$ of payment volume.
 \end{enumerate}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_1_3_failure_modes.pdf}
-\caption[Five Canonical Failure Modes of Conventional AML Architectures]{Five canonical failure modes of conventional AML surveillance: (a) 90-day exponential memory decay vanishing; (b) feature over-smoothing and Dirichlet energy collapse $\mathcal{E}(\mathbf{H}) \to 0$ in high-degree merchant hubs; (c) false-negative recall collapse under extreme class skew ($\pi < 0.05\%$) with na\"ive $\tau = 0.50$; (d) $k$-hop neighborhood VRAM explosion exceeding hardware limits ($>80\,\text{GB}$); (e) marginal conformal triage queue flooding exceeding human review capacity.}
-\label{fig:ch1_failure_modes}
-\end{figure}
+\LandscapeFigTrim{\linewidth}{figures/fig_1_3_failure_modes.pdf}{Canonical Failure Modes (Part I: Temporal Decay, Over-Smoothing, Recall Collapse)}{Structural failure modes (a)--(c) of conventional AML GNNs: (a) 90-day exponential memory decay vanishing; (b) Dirichlet energy collapse ($\mathcal{E}(\mathbf{H}) \to 0$) at high-degree merchant hubs; (c) recall collapse under extreme class skew ($\pi < 0.05\%$) at $\tau = 0.50$.}{fig:ch1_failure_modes_a}{0pt 0pt 437pt 0pt}
+
+\LandscapeFigTrim{\linewidth}{figures/fig_1_3_failure_modes.pdf}{Canonical Failure Modes (Part II: VRAM Explosion and Conformal Queue Flooding)}{Hardware and calibration failure modes (d)--(e) of conventional AML GNNs: (d) $k$-hop neighborhood VRAM explosion exceeding hardware limits ($>80\,\text{GB}$); (e) marginal conformal triage queue saturation flooding human compliance desks.}{fig:ch1_failure_modes_b}{655pt 0pt 0pt 0pt}
 
 \section{Formal Problem Formulation}
 \label{sec:problem_formulation}
-
-Let a financial transaction ledger be modeled as a continuous-time directed multigraph:
+We model a financial transaction ledger as a continuous-time directed multigraph:
 \begin{equation}
 \mathcal{G} = (\mathcal{V}, \mathcal{E}, \mathcal{T}, \mathbf{X}, \mathbf{E})
 \end{equation}
-where $\mathcal{V} = \{u_1, u_2, \dots, u_{|\mathcal{V}|}\}$ represents the set of financial entities (accounts, crypto-wallets, smart contracts), and $\mathcal{E} = \{e_1, e_2, \dots, e_{|\mathcal{E}|}\}$ represents the set of directed transaction events. Each transaction event $e = (u, v, t, \mathbf{e}_{uv}) \in \mathcal{E}$ represents a transfer of funds from source entity $u \in \mathcal{V}$ to destination entity $v \in \mathcal{V}$ occurring at continuous physical timestamp $t \in \mathcal{T} \subseteq \mathbb{R}^+$, parameterized by raw transaction feature vector $\mathbf{e}_{uv} \in \mathbb{R}^{d_e}$ (denoting transaction amount, currency denomination, channel type, fee ratio, and payment metadata).
+where $\mathcal{V}$ denotes entities (accounts, wallets, contracts) with static attributes $\mathbf{x}_u \in \mathbb{R}^{d_v}$, and $\mathcal{E}$ denotes directed transfer events $e = (u, v, t, \mathbf{e}_{uv})$ at continuous physical timestamp $t \in \mathcal{T} \subseteq \mathbb{R}^+$ with transaction features $\mathbf{e}_{uv} \in \mathbb{R}^{d_e}$ and extreme minority prior $\pi = \mathbb{P}(Y=1) < 0.0005$. The platform solves two coupled tasks: (1) \textit{Causal Point Risk Estimation} ($\hat{p}_u \in [0, 1]$ using strictly historical events $t_e \le t$); and (2) \textit{Risk-Controlled Selective Triage}, producing class-conditional prediction sets $\Gamma(u) \subseteq \{0, 1\}$ satisfying:
+\begin{equation}
+\mathbb{P}\left( Y_u \in \Gamma(u) \mid Y_u = y \right) \ge 1 - \alpha, \quad \forall y \in \{0, 1\}
+\end{equation}
+while maximizing automated straight-through processing.
 
-Each entity $u \in \mathcal{V}$ is associated with a static profile feature vector $\mathbf{x}_u \in \mathbb{R}^{d_v}$ (denoting customer risk rating, entity jurisdiction, account age, and KYC tier). Ground-truth binary labels $Y_u \in \{0, 1\}$ indicate benign activity ($Y_u = 0$) or confirmed money laundering activity ($Y_u = 1$), governed by an extreme class prior $\pi = \mathbb{P}(Y=1) < 0.0005$.
-
-The surveillance system is tasked with solving two interconnected optimization and inference problems:
-\begin{enumerate}
-    \item \textbf{Point Risk Estimation:} Predict an anomaly probability score $\hat{p}_u \in [0, 1]$ for each active entity $u \in \mathcal{V}$ at time $t$, utilizing strictly historical topological and temporal information ($t_e \le t$) to prevent future information leakage.
-    \item \textbf{Risk-Controlled Selective Triage:} Construct a multi-valued class-conditional prediction set $\Gamma(u) \subseteq \{0, 1\}$ at user-specified significance level $\alpha \in (0, 1)$ satisfying formal statistical finite-sample coverage guarantees:
-    \begin{equation}
-    \mathbb{P}\left( Y_u \in \Gamma(u) \mid Y_u = y \right) \ge 1 - \alpha, \quad \forall y \in \{0, 1\}
-    \end{equation}
-    while minimizing human compliance review workload by maximizing automated straight-through execution.
-\end{enumerate}
-
-\FloatBarrier
-\section{Summary of Scientific Contributions}
+\section{Scientific Contributions \& Thesis Organization}
 \label{sec:contributions}
-To overcome these five foundational failure modes and operational bottlenecks, this thesis introduces \textbf{C-STGB} (\textbf{C}onformal \textbf{S}patio-\textbf{T}emporal \textbf{G}raph\textbf{B}oost), an end-to-end applied intelligent decision-support system operating across high-throughput financial transaction streams under strict regulatory governance mandates (Figure~\ref{fig:ch1_operational_flowchart}).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/fig1_operational_architecture_flowchart.pdf}
-\caption[C-STGB Operational Architecture and Real-Time Conformal Triage Dataflow]{Operational architecture and real-time triage dataflow of the C-STGB financial surveillance platform: (1) Streaming transaction ingestion via Apache Arrow and DuckDB with 12-D physical mass-flow invariants; (2) C-STGB neural core combining continuous-time 3-band harmonic temporal attention, learnable edge-trust gating ($\hat{g}_{ij} \ge \delta_{\text{floor}}$), typology-clustered latent GraphSMOTE, evidence-adaptive fusion ($\alpha_u$), and cost-sensitive Bayes risk calibration ($\tau^* = 0.18$); and (3) Class-conditional Conformal Risk Control (CRC) decision diamond ($1-\alpha \ge 99\%$) routing streaming transactions across 3 operational tiers (Tier 1 High-Risk Quarantine with SHA-256 Merkle audit receipts, Tier 2 Human Compliance Review Desk, Tier 3 Automated Straight-Through Clearing) satisfying a 0.45\,ms Fast-Path SLA.}
-\label{fig:ch1_operational_flowchart}
-\end{figure}
-
-The primary scientific and engineering contributions of our research are:
-
-\begin{enumerate}
-    \item \textbf{Multi-Scale Continuous-Time Harmonic Attention:} We formulate a continuous harmonic temporal encoding combined with localized self-exciting Hawkes point process arrival rates, simultaneously capturing sub-second smurfing bursts and 90-day dormant hibernation chains.
-    \item \textbf{Context-Aware Learnable Edge Gating:} We introduce an edge-trust gating mechanism ($\hat{g}_{ij} \in [\delta_{\text{floor}}, 1]$) that learns to filter out up to 65.9\% of spurious adversarial camouflage chaff without disrupting legitimate commercial flows.
-    \item \textbf{Typology-Clustered Latent GraphSMOTE:} We design a topology-aware manifold oversampling algorithm that clusters minority laundering nodes into latent typologies ($C_1, \dots, C_K$) and synthesizes realistic minority nodes via localized bilinear edge reconstruction while strictly preserving mass-balance flow conservation ($\Phi_{\text{flow}} \approx 1.0$).
-    \item \textbf{Evidence-Adaptive Graph-Tabular Fusion:} We formulate a learnable gating parameter $\alpha_u \in [0, 1]$ that dynamically balances tabular domain invariants against structural GNN embeddings, resolving the zero-degree cold-start entity problem and boosting isolated account F1-score to $89.60\%$ F1 ($+71.20\text{ pp}$ over standalone GNN's $18.40\%$ F1).
-    \item \textbf{Class-Conditional Conformal Risk Control (CRC):} We establish a 3-tier selective abstention triage architecture that delivers finite-sample statistical coverage ($\ge 99.0\%$) for both benign and illicit classes under non-stationary temporal drift, validated via Dvoretzky-Kiefer-Wolfowitz (DKW) bounds.
-    \item \textbf{Massive 14-Dataset Cross-Domain Benchmark:} We execute the largest comparative AML benchmark to date across 14 datasets ($9,534,980$ entities, $9,528,355$ transactions) over 5 independent seeds, achieving a macro-average F1-score of $68.05\%$ ($0.6974$ PR-AUC), outperforming prior state-of-the-art GNN baselines by $+24.66\text{ pp}$ (vs.\ TGN) to $+49.11\text{ pp}$ (vs.\ EvolveGCN).
-    \item \textbf{Multi-Agent Forensic Swarm with Cryptographic Auditability:} We implement an autonomous multi-agent swarm that drafts regulatory FinCEN Form 111 XML narratives with zero entity hallucinations, verified via deterministic AST grammar validators and Merkle tree SHA-256 cryptographic audit receipts aligned with interagency model risk management guidance (Federal Reserve SR 11-7 and SR 21-8).
+To resolve all five failure modes, we introduce \textbf{C-STGB} (Figure~\ref{fig:ch1_operational_flowchart}), delivering seven primary contributions:
+\begin{enumerate}\setlength{\itemsep}{2pt}
+    \item \textbf{Tri-Band Harmonic Temporal Attention \& Hawkes Intensity:} Simultaneously resolves microsecond bursts and 90-day dormant holding chains.
+    \item \textbf{Context-Aware Learnable Edge Gating:} Suppresses $65.9\%$ of adversarial merchant-hub camouflage chaff ($\hat{g}_{ij} \in [\delta_{\text{floor}}, 1]$).
+    \item \textbf{Typology-Clustered Latent GraphSMOTE:} Isolates latent typologies with $O(K_{\text{cand}} \cdot d)$ bilinear link synthesis preserving mass conservation ($\Phi_{\text{flow}} \approx 1.0$).
+    \item \textbf{Evidence-Adaptive Graph-Tabular Fusion:} Dynamically balances topological embeddings and 12-D invariants ($\alpha_u$), lifting zero-degree cold-start F1 to $89.60\%$ ($+71.20\,\text{pp}$).
+    \item \textbf{Class-Conditional Conformal Risk Control (CRC):} Guarantees $\ge 99.0\%$ per-class coverage under temporal drift via DKW bounds, cutting manual queues by $99.43\%$ ($99.51\%$ live).
+    \item \textbf{14-Dataset Benchmark Campaign:} Evaluates $9.53\,\text{M}$ entities and $9.53\,\text{M}$ transactions over 5 seeds, achieving $68.05\%$ macro F1 ($+24.66\,\text{pp}$ vs.\ TGN) at $0.45\,\text{ms}$ Fast-Path P50.
+    \item \textbf{Zero-Hallucination Forensic Swarm:} Compiles EBNF/Pydantic-verified FinCEN Form 111 and goAML XML SARs anchored by SHA-256 Merkle receipts (SR 11-7 / SR 21-8).
 \end{enumerate}
 
-\section{Dissertation Structure}
+\LandscapeFig{\linewidth}{figures/fig1_operational_architecture_flowchart.pdf}{C-STGB Operational Architecture and Real-Time Conformal Triage Dataflow}{End-to-end C-STGB architecture: (1) Apache Arrow/DuckDB streaming ingestion and 12-D mass-flow invariants; (2) continuous tri-band GNN, edge-trust gating, typology GraphSMOTE, adaptive fusion, and Bayes head; (3) class-conditional CRC routing across Tier~1 Quarantine, Tier~2 Review, and Tier~3 Straight-Through Clear at 0.45\,ms Fast-Path P50 latency.}{fig:ch1_operational_flowchart}
 
-\subsection{How to Read This Thesis}
-To facilitate engagement for examiners across machine learning, computational mathematics, and enterprise software engineering disciplines, this dissertation is structured into four thematic tracks:
-\begin{itemize}
-    \item \textbf{Regulatory Imperative \& Literature Foundations (Chapters~\ref{ch:introduction}--\ref{ch:literature}):} Establishes the multi-trillion-dollar economic impact of money laundering, statutory supervisory mandates (FATF, 6AMLD, SR 11-7, BFIU), and an exhaustive 18-model comparative taxonomy.
-    \item \textbf{Mathematical Foundations \& Theoretical Proofs (Chapters~\ref{ch:architecture}, \ref{ch:conformal}, \ref{ch:xai}):} Formulates the 6-module C-STGB architecture, proving mass-flow invariance (Lemma~\ref{lem:flow_conservation}), DKW non-asymptotic total-variation drift coverage bounds (Theorem~\ref{thm:conformal_tv_bound}), and deterministic multi-agent anti-hallucination guarantees (Proposition~\ref{prop:anti_hallucination}).
-    \item \textbf{High-Throughput Vectorized Systems Engineering (Chapters~\ref{ch:data_pipeline}, \ref{ch:software}):} Details the DuckDB embedded analytical contracts, Apache Arrow zero-copy memory pipelines, LRU subgraph caches, and Kubernetes microservice topology achieving 0.45\,ms Fast-Path SLAs.
-    \item \textbf{Empirical Campaigns \& Industrial Deployment (Chapters~\ref{ch:experiments}, \ref{ch:conclusion}):} Delivers the 14-dataset comparative benchmark ($9.53\text{M}$ entities, $9.53\text{M}$ transactions), ablation waterfalls, adversarial stress-testing, threats to validity, and a phased enterprise production deployment roadmap.
-\end{itemize}
-
-The remainder of this dissertation is organized into eight core technical chapters followed by extended mathematical derivations and ETL schema appendices:
-\begin{itemize}
-    \item \textbf{Chapter~\ref{ch:literature}} presents an exhaustive literature review, theoretical taxonomies, and an 18-model comparative analysis.
-    \item \textbf{Chapter~\ref{ch:architecture}} details the step-by-step tensor formulations, harmonic embeddings, and mathematical proofs of the C-STGB architecture.
-    \item \textbf{Chapter~\ref{ch:data_pipeline}} outlines the vectorized streaming data engineering pipeline, DuckDB SQL data contracts, and in-memory LRU caching.
-    \item \textbf{Chapter~\ref{ch:conformal}} develops the mathematical foundations of Class-Conditional Conformal Risk Control, DKW bounds under temporal drift, and ethical non-discrimination audits.
-    \item \textbf{Chapter~\ref{ch:xai}} presents the multi-agent forensic swarm, GNNExplainer topological extraction, and SR 11-7 / SR 21-8-aligned compliance logging.
-    \item \textbf{Chapter~\ref{ch:experiments}} reports comprehensive experimental campaigns, baseline matrices, ablation studies, and adversarial robustness benchmarks.
-    \item \textbf{Chapter~\ref{ch:software}} details the enterprise software engineering architecture, asynchronous FastAPI streaming endpoints, and deployment specifications.
-    \item \textbf{Chapter~\ref{ch:conclusion}} synthesizes research conclusions, discusses structural limitations, and outlines future research pathways.
-    \item \textbf{Appendix~\ref{app:glossary}} (Appendix~A) provides a cross-disciplinary financial crime, graph machine learning, and conformal risk glossary.
-    \item \textbf{Appendix~\ref{app:proofs}} (Appendix~B) establishes the complete non-asymptotic DKW drift bounds and finite-sample statistical coverage proofs under temporal total variation drift (while online Adaptive Conformal Inference martingale bounds are developed in Section~\ref{sec:aci_theory}).
-    \item \textbf{Appendix~\ref{app:schemas}} (Appendix~C) provides full benchmark schema mappings and DuckDB SQL relational contracts across all 14 evaluated networks.
-    \item \textbf{Appendix~\ref{app:reproducibility}} (Appendix~D) formalizes the empirical reproducibility checklist, hyperparameter search grids, and master 14-dataset execution matrix.
-    \item \textbf{Appendix~\ref{app:operator_manual}} (Appendix~E) delivers the enterprise operator manual, production UI console walkthroughs, and deployment manifests.
-\end{itemize}
+\noindent\textbf{Thesis Roadmap:} Chapter~\ref{ch:literature} reviews graph forensics literature and expressiveness bounds; Chapter~\ref{ch:architecture} formalizes the 12-D invariants and five neural modules; Chapter~\ref{ch:data_pipeline} details the vectorized DuckDB/Arrow pipeline; Chapter~\ref{ch:conformal} proves class-conditional CRC bounds and fairness audits; Chapter~\ref{ch:xai} presents GNNExplainer, the AST-enforced forensic swarm, and case studies; Chapter~\ref{ch:experiments} reports the 14-dataset empirical benchmarks; Chapter~\ref{ch:software} covers FastAPI/Kubernetes deployment and 331 automated tests; Chapter~\ref{ch:conclusion} synthesizes deployment stages, limitations, and future work; and Appendices~\ref{app:glossary}--\ref{app:operator_manual} provide the glossary, hyperparameter/reproducibility specs, DuckDB SQL contracts, and live platform console walkthroughs.

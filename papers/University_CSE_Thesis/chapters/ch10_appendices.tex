@@ -1,12 +1,12 @@
 \appendix
-\chapter{Comprehensive Financial Crime \& Graph Learning Glossary}
+\chapter{Cross-Disciplinary Glossary}
 \label{app:glossary}
 
-To facilitate cross-disciplinary clarity across academic examiners, quantitative researchers, and banking compliance officers, Table~\ref{app_tab:glossary} defines foundational terms across financial crime surveillance, graph machine learning, and conformal risk theory.
+Table~\ref{app_tab:glossary} defines foundational terminology bridging financial crime compliance, geometric deep learning, and conformal risk theory.
 
 \begin{table}[H]
 \centering
-\caption[Cross-Disciplinary Financial Crime and Graph ML Glossary]{Comprehensive Cross-Disciplinary Glossary of Financial Crime, Graph ML, and Conformal Risk Terminology.}
+\caption[Cross-Disciplinary Financial Crime and Graph ML Glossary]{Cross-Disciplinary Glossary of Financial Crime, Graph ML, and Conformal Risk Terminology.}
 \label{app_tab:glossary}
 \footnotesize\singlespacing
 \renewcommand{\arraystretch}{1.0}
@@ -15,207 +15,30 @@ To facilitate cross-disciplinary clarity across academic examiners, quantitative
 \toprule
 \textbf{Terminology} & \textbf{Formal Operational Definition in Financial Surveillance} \\
 \midrule
-Smurfing / Structuring & The illegal practice of breaking a large illicit transaction into multiple micro-transfers below statutory reporting thresholds (e.g., $\$9,900$ to evade the $\$10,000$ CTR limit). \\
-Peeling Chain & A sequence of rapid crypto or fiat transfers where a source address sends funds through intermediary nodes, ``peeling'' off a small amount at each hop while forwarding the remainder. \\
-Mule Account & An account utilized as a pass-through conduit to receive and immediately disburse illicit funds, obscuring the beneficial ownership trail ($\Phi_{\text{flow}} \approx 1.0$). \\
-Camouflage Chaff & The strategic injection of benign, high-degree merchant or utility payments to induce graph over-smoothing and disguise illicit relationships. \\
-Hawkes Intensity & A continuous-time self-exciting point process $\lambda(t)$ modeling transactional arrival rates where past events momentarily elevate future arrival probabilities. \\
-Personalized PageRank & A random-walk algorithm with restart probability $\alpha_{\text{PPR}}$ measuring topological proximity and forward/backward taint exposure to confirmed illicit seeds. \\
-Dirichlet Energy & A spectral measure $\mathcal{E}(\mathbf{H})$ of graph smoothness; exponential decay to zero indicates complete feature over-smoothing and anomaly signal loss. \\
-GraphSMOTE & An algorithmic framework synthesizing synthetic minority nodes in latent GNN representation space paired with localized edge-generator reconstruction. \\
-Conformal Risk Control & A distribution-free statistical framework providing finite-sample risk coverage guarantees $\mathbb{P}(Y \in \Gamma(X)) \ge 1 - \alpha$ under within-class exchangeability. \\
-Adaptive Conformal Inference & An online conformal calibration technique dynamically updating the significance level $\alpha_t$ via martingale convergence under temporal concept drift. \\
-Selective Abstention & The routing of ambiguous model predictions ($\Gamma(u) = \{0, 1\}$ or $\emptyset$) to human compliance analysts while clearing decisive instances automatically. \\
-Fast-Path Inference & Sub-millisecond single-event transaction scoring ($0.45\,\text{ms}$) utilizing in-memory LRU caches and vectorized DuckDB/Arrow analytical tables. \\
-FinCEN Form 111 & The statutory Suspicious Activity Report (SAR) XML specification mandated by the United States Treasury for documenting suspicious financial transactions. \\
-AST Grammar Compiler & A deterministic parser enforcing Extended Backus-Naur Form ($\mathcal{G}_{\text{SAR}}$) syntactic and semantic validity over LLM narrative outputs. \\
-Merkle Audit Tree & A cryptographic hash tree anchoring forensic dossiers into an immutable, tamper-evident audit ledger compliant with Federal Reserve SR 11-7. \\
+Smurfing / Structuring & Splitting large illicit sums into multiple micro-transfers below statutory CTR limits (e.g., $\$9{,}900 < \$10{,}000$). \\
+Peeling Chain & Rapid multi-hop crypto or fiat forwarding peeling a small fee at each hop to obscure provenance. \\
+Mule Account & Pass-through conduit receiving and rapidly disbursing illicit funds ($\Phi_{\text{flow}} \approx 1.0$). \\
+Camouflage Chaff & Benign high-degree merchant/utility edges injected to induce GNN feature over-smoothing. \\
+Hawkes Intensity & Self-exciting point process $\lambda(t)$ modeling clustered bursts above exogenous Poisson baselines. \\
+Personalized PageRank & Causal random walk ($\alpha_{\text{PPR}}=0.85$) quantifying forward/backward proximity to prior illicit seeds. \\
+Dirichlet Energy & Graph smoothness functional $\mathcal{E}(\mathbf{H})$ whose collapse to zero signals feature over-smoothing. \\
+GraphSMOTE & Latent minority oversampling with localized HNSW/bilinear edge synthesis within typology clusters. \\
+Conformal Risk Control & Distribution-free uncertainty framework guaranteeing $\mathbb{P}(Y \in \Gamma(X) \mid Y=y) \ge 1 - \alpha$. \\
+Adaptive Conformal (ACI) & Online update $\alpha_{t+1} = \alpha_t + \gamma(\alpha - \text{err}_t)$ restoring coverage under non-stationary drift. \\
+Selective Abstention & Routing ambiguous conformal sets ($\Gamma = \{0,1\}$ or $\emptyset$) to human Four-Eyes compliance review. \\
+Fast-Path Inference & $0.45\,\text{ms}$ cached transaction scoring via in-memory LRU subgraphs and DuckDB/Arrow tables. \\
+FinCEN Form 111 / goAML & Statutory electronic SAR/STR XML schemas governed by US FinCEN and UNODC / Bangladesh BFIU. \\
+AST Grammar Compiler & Deterministic EBNF ($\mathcal{G}_{\text{SAR}}$) and Pydantic parser eliminating LLM entity hallucinations. \\
+Merkle Audit Tree & SHA-256 cryptographic hash tree anchoring SAR dossiers into tamper-evident SR~11-7 WORM ledgers. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\chapter{Extended Mathematical Proofs \& Derivations}
-\label{app:proofs}
-
-\section{Proof of DKW Coverage Bounds under Total Variation Drift}
-\label{app:proof_dkw}
-\begin{theorem}[Non-Asymptotic Coverage under Temporal Class-Conditional TV Drift]
-Let $\mathcal{P}_{\text{cal}}^{(y)}$ and $\mathcal{P}_{\text{test}}^{(y)}$ be the class-conditional probability measures defined on $\mathcal{X} \times \{y\}$ such that their class-conditional Total Variation distance satisfies $d_{\mathrm{TV}}(\mathcal{P}_{\text{test}}^{(y)}, \mathcal{P}_{\text{cal}}^{(y)}) = \frac{1}{2} \int |\, d\mathcal{P}_{\text{test}}^{(y)} - d\mathcal{P}_{\text{cal}}^{(y)} \,| \le \epsilon_{\text{drift}}$. Then for any non-conformity score function $S: \mathcal{X} \times \mathcal{Y} \to \mathbb{R}$ with continuous non-atomic marginal CDF $F(s)$, the class-conditional conformal prediction set $\Gamma(X) = \{y \mid S(X, y) \le \hat{q}^{(y)}\}$ calibrated at level $\alpha \in (0, 1)$ on $n(y)$ exchangeable samples from $\mathcal{P}_{\text{cal}}^{(y)}$ satisfies:
-\begin{equation}
-\begin{aligned}
-\big| \mathbb{P}_{\text{test}}\left( Y \in \Gamma(X) \mid Y=y \right) & - (1 - \alpha) \big| \\
-& \le d_{\mathrm{TV}}\left(\mathcal{P}_{\text{test}}^{(y)}, \mathcal{P}_{\text{cal}}^{(y)}\right) + \sqrt{\frac{\ln(2/\delta)}{2 n(y)}} + \frac{1}{n(y)}
-\end{aligned}
-\end{equation}
-with probability at least $1 - \delta$ over the randomness of the calibration split $\mathcal{D}_{\text{cal}}^{(y)}$.
-\end{theorem}
-
-\begin{proof}
-Let $F_{\text{test}}^{(y)}(s) = \mathbb{P}_{\text{test}}(S(X, y) \le s \mid Y=y)$ and $F_{\text{cal}}^{(y)}(s) = \mathbb{P}_{\text{cal}}(S(X, y) \le s \mid Y=y)$ denote the true class-conditional cumulative distribution functions under test distribution $\mathcal{P}_{\text{test}}$ and calibration distribution $\mathcal{P}_{\text{cal}}^{(y)}$, with empirical CDF $\hat{F}_{\text{cal}}^{(y)}(s) = \frac{1}{n(y)} \sum_{i=1}^{n(y)} \mathbb{I}(s_i^{(y)} \le s)$. By definition of calibrated quantile $\hat{q}^{(y)}$, test coverage evaluates to $\mathbb{P}_{\text{test}}(Y \in \Gamma(X) \mid Y=y) = F_{\text{test}}^{(y)}(\hat{q}^{(y)})$. Applying the triangle inequality on the uniform supremum norm:
-\begin{equation}
-\sup_{s \in \mathbb{R}} \left| F_{\text{test}}^{(y)}(s) - \hat{F}_{\text{cal}}^{(y)}(s) \right| \le \sup_{s \in \mathbb{R}} \left| F_{\text{test}}^{(y)}(s) - F_{\text{cal}}^{(y)}(s) \right| + \sup_{s \in \mathbb{R}} \left| F_{\text{cal}}^{(y)}(s) - \hat{F}_{\text{cal}}^{(y)}(s) \right|
-\end{equation}
-By maximal coupling of total variation distance on conditional measures, we obtain the uniform bound $\sup_{s \in \mathbb{R}} |F_{\text{test}}^{(y)}(s) - F_{\text{cal}}^{(y)}(s)| \le d_{\mathrm{TV}}\allowbreak(\mathcal{P}_{\text{test}}^{(y)}, \mathcal{P}_{\text{cal}}^{(y)})$.
-By the classical Dvoretzky-Kiefer-Wolfowitz (DKW) inequality with optimal Massart constant~\cite{massart1990tight} applied to exchangeable sample $\mathcal{D}_{\text{cal}}^{(y)}$:
-\begin{equation}
-\mathbb{P}\left( \sup_{s \in \mathbb{R}} \left| F_{\text{cal}}^{(y)}(s) - \hat{F}_{\text{cal}}^{(y)}(s) \right| > \sqrt{\frac{\ln(2/\delta)}{2 n(y)}} \right) \le \delta
-\end{equation}
-The discretization residual of finite calibration sample size satisfies $|\hat{F}_{\text{cal}}^{(y)}(\hat{q}^{(y)}) - (1 - \alpha)| \le \frac{1}{n(y)}$. Substituting $\hat{q}^{(y)}$ yields the non-asymptotic bound with confidence $1 - \delta$.
-\end{proof}
-
-\chapter{Extended Benchmark Schemas \& ETL Pipelines}
-\label{app:schemas}
-
-\section{Universal Ingestion Schema Mapping Specification}
-Table~\ref{app_tab:all_schemas} details the full attribute mapping specification across all 14 evaluated benchmark networks into C-STGB's 12-dimensional canonical invariant space.
-
-\begin{table}[htbp]
-\centering
-\caption[Universal Ingestion Schema Mappings across 14 Financial Networks]{Comprehensive Ingestion Schema Mappings across All 14 Evaluated Financial Networks.}
-\label{app_tab:all_schemas}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{llccc}
-\toprule
-\textbf{Dataset Identifier} & \textbf{Native Entity Identifier} & \textbf{Native Timestamp} & \textbf{Value Scaling} & \textbf{Target Label Definition} \\
-\midrule
-\texttt{elliptic\_v1} & Bitcoin Tx Hash (Base58) & Timestep ($1\text{--}49$) & Satoshi ($10^{-8}\,\text{BTC}$) & $1=\text{Illicit}, 2=\text{Licit}, 3=\text{Unknown}$ \\
-\texttt{elliptic\_v2} & Multi-Asset Tx Hash & Timestep ($1\text{--}49$) & USD Normalized & $1=\text{Illicit}, 2=\text{Licit}, 3=\text{Unknown}$ \\
-\texttt{xblock\_eth} & Smart Contract Address & UNIX Timestamp & Wei ($10^{-18}\,\text{ETH}$) & $1=\text{Ponzi/Phishing}, 0=\text{Standard}$ \\
-\texttt{mtgox\_leaked} & MTGOX Account ID & UNIX Timestamp & JPY / USD Scaled & $1=\text{Willy Bot / Markus}, 0=\text{Trader}$ \\
-\texttt{saml\_d} & Bank IBAN (\texttt{DE.../US...}) & ISO 8601 UTC & USD Amount & $1=\text{SAR Confirmed}, 0=\text{Benign}$ \\
-\texttt{paysim1} & Mobile Money ID (\texttt{C.../M...}) & Simulation Step ($1\,\text{h}$) & Local Fiat Currency & $1=\text{Transfer/Cashout Fraud}, 0=\text{Benign}$ \\
-\texttt{paysim\_extended} & e-Wallet Customer ID (\texttt{C.../M...}) & Simulation Step ($1\,\text{h}$) & Local Fiat & $1=\text{Fraudulent}, 0=\text{Benign}$ \\
-\texttt{ibm\_amlsim\_hi\_small} & Account Number (\texttt{ACC\_...}) & Epoch Days & USD Amount & $1=\text{SAR Pattern Match}, 0=\text{Normal}$ \\
-\texttt{ibm\_amlsim\_hi\_med} & Account Number (\texttt{ACC\_...}) & Epoch Days & USD Amount & $1=\text{SAR Pattern Match}, 0=\text{Normal}$ \\
-\texttt{ibm\_amlsim\_li\_small} & Account Number (\texttt{ACC\_...}) & Epoch Days & USD Amount & $1=\text{SAR Pattern Match}, 0=\text{Normal}$ \\
-\texttt{ibm\_amlsim\_li\_med} & Account Number (\texttt{ACC\_...}) & Epoch Days & USD Amount & $1=\text{SAR Pattern Match}, 0=\text{Normal}$ \\
-\texttt{data\_generator} & Node UUID & Continuous Epoch & USD Normalized & $1=\text{Laundering Subgraph}, 0=\text{Noise}$ \\
-\texttt{dgraphfin} & Financial User ID (Hex) & Epoch Day Timestamp & Feature Standardized & $1=\text{Overdue Fraudster}, 0=\text{Standard}$ \\
-\texttt{cc\_transactions} & Card Transaction Hash & Time Seconds ($0\text{--}172800$) & Euro Amount & $1=\text{Card Fraud}, 0=\text{Legitimate}$ \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\clearpage
-\section{Executable Relational SQL DDL Contracts \& Analytical Kernels}
-\label{app_sec:sql_contracts}
-This section provides the complete executable SQL schemas and parameterized analytical kernels deployed within the embedded DuckDB columnar engine.
-
-\subsection{DuckDB Ingestion Schema \& Master Entity Relational Contracts}
-Listing~\ref{app_lst:duckdb_schema} formalizes the relational DDL contracts for streaming transaction logs, entity master attributes, and Basel/FATF jurisdictional risk classifications.
-
-\begin{lstlisting}[language=SQL, caption={DuckDB Ingestion Schema and Master Entity Relational Contracts.}, label={app_lst:duckdb_schema}]
-CREATE TABLE streaming_transactions (
-    transaction_id VARCHAR(64) PRIMARY KEY,
-    source_entity_id VARCHAR(64) NOT NULL,
-    target_entity_id VARCHAR(64) NOT NULL,
-    timestamp_epoch DOUBLE NOT NULL,
-    amount_raw DOUBLE NOT NULL,
-    amount_usd DOUBLE NOT NULL,
-    currency_code VARCHAR(8) NOT NULL,
-    channel_type VARCHAR(16) NOT NULL,
-    fee_amount DOUBLE DEFAULT 0.0,
-    is_sar_alert BOOLEAN DEFAULT FALSE,
-    ingest_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX idx_source_time ON streaming_transactions (source_entity_id, timestamp_epoch DESC);
-CREATE INDEX idx_target_time ON streaming_transactions (target_entity_id, timestamp_epoch DESC);
-
-CREATE TABLE entities_master (
-    entity_id VARCHAR(64) PRIMARY KEY,
-    -- 'individual', 'merchant', 'bank', 'smart_contract'
-    entity_type VARCHAR(32) NOT NULL,
-    country_iso VARCHAR(3) NOT NULL,
-    kyc_risk_tier INTEGER DEFAULT 1,  -- 1 (Low) to 5 (Critical)
-    is_pep BOOLEAN DEFAULT FALSE,     -- Politically Exposed Person
-    is_sanctioned BOOLEAN DEFAULT FALSE,
-    registration_timestamp TIMESTAMP NOT NULL,
-    last_active_timestamp TIMESTAMP NOT NULL
-);
-
-CREATE TABLE high_risk_jurisdictions (
-    country_iso VARCHAR(3) PRIMARY KEY,
-    -- 'black_list', 'grey_list', 'standard'
-    fatf_status VARCHAR(16) NOT NULL,
-    basel_aml_index DOUBLE NOT NULL,
-    sanction_regime VARCHAR(64) DEFAULT 'None'
-);
-\end{lstlisting}
-
-\clearpage
-\subsection{Vectorized 2-Hop Causal Ego-Graph Extraction Query}
-Listing~\ref{app_lst:duckdb_ego_query} specifies the vectorized analytical SQL kernel executing within the embedded DuckDB columnar engine. The query dynamically evaluates the target transaction context $(u_{\text{eval}}, t_{\text{eval}})$ using zero-copy Apache Arrow memory buffers. It extracts the 2-hop causal ego-graph over a 90-day historical window with sub-millisecond execution latency.
-
-\begin{lstlisting}[language=SQL, caption={Vectorized Causal Ego-Graph Extraction Query.}, label={app_lst:duckdb_ego_query}]
-WITH hop1_edges AS (
-    SELECT
-        t.transaction_id,
-        t.source_entity_id,
-        t.target_entity_id,
-        t.amount_usd,
-        t.timestamp_epoch,
-        1 AS hop_depth
-    FROM streaming_transactions t
-    WHERE (t.source_entity_id = $target_entity OR t.target_entity_id = $target_entity)
-      AND t.timestamp_epoch <= $t_eval
-      AND t.timestamp_epoch >= ($t_eval - 7776000) -- 90-Day Seasonal Horizon
-    ORDER BY t.timestamp_epoch DESC
-    LIMIT 15 -- Top-K degree cap (K = 15)
-),
-hop1_nodes AS (
-    SELECT DISTINCT source_entity_id AS entity_id FROM hop1_edges
-    UNION
-    SELECT DISTINCT target_entity_id AS entity_id FROM hop1_edges
-),
-hop2_edges AS (
-    SELECT
-        t.transaction_id,
-        t.source_entity_id,
-        t.target_entity_id,
-        t.amount_usd,
-        t.timestamp_epoch,
-        2 AS hop_depth
-    FROM streaming_transactions t
-    INNER JOIN hop1_nodes n
-        ON (t.source_entity_id = n.entity_id OR t.target_entity_id = n.entity_id)
-    WHERE t.timestamp_epoch <= $t_eval
-      AND t.timestamp_epoch >= ($t_eval - 7776000)
-      AND t.transaction_id NOT IN (SELECT transaction_id FROM hop1_edges)
-    QUALIFY ROW_NUMBER() OVER (
-        PARTITION BY n.entity_id ORDER BY t.timestamp_epoch DESC
-    ) <= 15
-),
-causal_ego AS (
-    SELECT * FROM hop1_edges
-    UNION ALL
-    SELECT * FROM hop2_edges
-)
-SELECT
-    ce.transaction_id,
-    ce.source_entity_id,
-    ce.target_entity_id,
-    ce.amount_usd,
-    ($t_eval - ce.timestamp_epoch) AS delta_seconds,
-    ce.hop_depth,
-    e_src.kyc_risk_tier AS src_risk,
-    e_dst.kyc_risk_tier AS dst_risk,
-    j_dst.fatf_status AS dst_jurisdiction_status
-FROM causal_ego ce
-JOIN entities_master e_src ON ce.source_entity_id = e_src.entity_id
-JOIN entities_master e_dst ON ce.target_entity_id = e_dst.entity_id
-LEFT JOIN high_risk_jurisdictions j_dst ON e_dst.country_iso = j_dst.country_iso
-ORDER BY ce.hop_depth ASC, ce.timestamp_epoch DESC
-LIMIT 50;
-\end{lstlisting}
-
-\chapter{Hyperparameter Search Grids \& Formal Reproducibility Checklist}
+\chapter{Reproducibility Checklist \& Hyperparameter Sweeps}
 \label{app:hyperparams}
 \label{app:reproducibility}
 
-\section{Official Reproducibility Checklist}
-In compliance with international open-science reproducibility standards, Table~\ref{app_tab:reproducibility} provides the complete empirical disclosure checklist.
+Table~\ref{app_tab:reproducibility} documents open-science reproducibility artifacts, and Table~\ref{app_tab:hyperparam_grid} / Figure~\ref{fig:app_hyperparam_sensitivity} summarize the 50-trial Tree-Structured Parzen Estimator (TPE) hyperparameter optimization over $\mathcal{D}_{\text{val}}$.
 
 \begin{table}[htbp]
 \centering
@@ -225,507 +48,83 @@ In compliance with international open-science reproducibility standards, Table~\
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lll}
 \toprule
-\textbf{Checklist Item} & \textbf{Status} & \textbf{Repository Location / Verification Reference} \\
+\textbf{Checklist Item} & \textbf{Status} & \textbf{Verification Reference} \\
 \midrule
-Open Code Repository & Verified & Persistent repository: \url{https://github.com/NazmulHasanNihal/Intelligent-AML} \\
-Pretrained Model Checkpoints & Verified & Checkpoints for all 14 networks deposited in repository \texttt{/models} \\
-Hardware Specification & Disclosed & Dual AMD EPYC 7763, 512 GB RAM, 4x NVIDIA A100 (80 GB) in Table~\ref{tab:compute_budget} \\
-Software Stack Versions & Disclosed & Python 3.10+, PyTorch 2.4, PyG 2.5, DuckDB 1.0, Apache Arrow 16.0 \\
-Locked Random Seeds & Disclosed & Five locked seeds: $\{42, 101, 2024, 7, 999\}$ for all runs \\
-Data Chronological Splits & Disclosed & Zero-leakage chronological 60/10/10/20\% protocol in Section~\ref{sec:ch7_splits} \\
-Hyperparameter Grid & Disclosed & Complete search spaces and optimal configurations in Table~\ref{app_tab:hyperparam_grid} \\
-Automated Test Suites & Disclosed & 291 automated unit, integration, and regression tests across 47 modules (219 Python + 72 Vitest) passing with exit code 0 \\
+Code \& Checkpoints & Verified & \url{https://github.com/NazmulHasanNihal/Intelligent-AML} (\texttt{/models}) \\
+Hardware \& Stack & Disclosed & Dual EPYC 7763, $4\times$ A100 $80\,\text{GB}$; Python 3.10+, PyTorch 2.4, DuckDB 1.0, Arrow 16.0 \\
+Seeds \& Splitting & Disclosed & Locked seeds $\{42, 101, 2024, 7, 999\}$; strict 60/10/10/20\% protocol (Section~\ref{sec:ch7_splits}) \\
+Automated Tests & Verified & 331 tests across 59 modules (219 \texttt{pytest} + 112 Vitest + Playwright E2E) passing \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\section{Detailed Hyperparameter Sweeps and Optimization Protocol}
-All 13 baseline models and C-STGB were tuned using Tree-structured Parzen Estimator (TPE) over 50 Bayesian optimization trials on the validation split $\mathcal{D}_{\text{val}}$. Table~\ref{app_tab:hyperparam_grid} summarizes the search spaces and optimal configurations for C-STGB alongside representative exemplars across tabular, temporal, and heterogeneous baseline families.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_hyperparam_sensitivity_4panel.pdf}
-\caption[Four-Panel Hyperparameter Sensitivity Analysis]{Four-panel hyperparameter sensitivity analysis of the C-STGB framework: (a) Macro F1 stability across edge-trust floor thresholds $\delta_{\text{floor}} \in [0.02, 0.30]$, peaking at $\delta_{\text{floor}}=0.10$; (b) Precision versus recall frontier across regulatory asymmetric cost ratios $C_{\text{FN}}/C_{\text{FP}} \in [5, 30]$, stabilizing at the calibrated 15:1 ratio; (c) Minority F1-score and inference latency scaling across neighborhood degree caps $K \in [5, 30]$, establishing $K=15$ as the optimal Pareto operating knee ($0.45$\,ms latency); (d) Finite-sample empirical coverage reliability under non-stationary temporal drift across Adaptive Conformal Inference (ACI) step sizes $\gamma \in [0.001, 0.05]$.}
-\label{fig:app_hyperparam_sensitivity}
-\end{figure}
-
-
 \begin{table}[htbp]
 \centering
-\caption[Hyperparameter Search Space and Optimal Configurations]{Hyperparameter Search Space and Best Configurations for C-STGB and Key Baselines.}
+\caption[Hyperparameter Search Space and Optimal Configurations]{TPE Hyperparameter Search Ranges and Optimal Settings on Elliptic-v1.}
 \label{app_tab:hyperparam_grid}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llcc}
 \toprule
-\textbf{Model} & \textbf{Hyperparameter} & \textbf{Search Space Range} & \textbf{Optimal Setting (Elliptic-v1)} \\
+\textbf{Model} & \textbf{Hyperparameter} & \textbf{Search Range} & \textbf{Optimal Setting} \\
 \midrule
-\multirow{4}{*}{\textbf{C-STGB (Ours)}} & Learning Rate ($\eta$) & $[10^{-4}, 10^{-2}]$ & $1.2 \times 10^{-3}$ \\
-& Edge Trust Floor ($\delta_{\text{floor}}$) & $[0.02, 0.30]$ & $0.10$ \\
-& Latent Typology Clusters ($K$) & $\{2, 3, 4, 6, 8\}$ & $4$ \\
-& Conformal Significance ($\alpha$) & $[0.005, 0.05]$ & $0.010$ \\
-& Hawkes Base Rate ($\mu_0$) & $[0.1, 5.0]$ & $1.20$ \\
-& Multi-Task Weights ($\gamma_1, \gamma_2$) & $[0.05, 0.50]$ & $\gamma_1=0.50, \gamma_2=0.10$ \\
-\midrule
-\multirow{3}{*}{\textbf{XGBoost}} & Max Tree Depth & $\{4, 6, 8, 10, 12\}$ & $8$ \\
-& Learning Rate & $[0.01, 0.30]$ & $0.05$ \\
-& Subsample Ratio & $[0.5, 1.0]$ & $0.80$ \\
-\midrule
-\multirow{3}{*}{\textbf{TGN}} & Memory Dimension & $\{64, 100, 128, 256\}$ & $100$ \\
-& Time Embedding Dimension & $\{32, 64, 100\}$ & $100$ \\
-& Message Aggregator & $\{\text{last}, \text{mean}\}$ & \text{last} \\
-\midrule
-\multirow{3}{*}{\textbf{HGT}} & Number of Attention Heads & $\{2, 4, 8\}$ & $4$ \\
-& Hidden Channels & $\{64, 128, 256\}$ & $128$ \\
-& Dropout Rate & $[0.1, 0.5]$ & $0.20$ \\
+\textbf{C-STGB} & LR ($\eta$), Floor ($\delta_{\text{floor}}$), Clusters ($K$), Budget ($\alpha$), $\mu_0$, $(\gamma_1,\gamma_2)$ & $[10^{-4},10^{-2}]$, $[0.02,0.3]$, $\{2..8\}$, $[0.005,0.05]$ & $1.2\!\times\!10^{-3}$, $0.10$, $4$, $0.010$, $1.20$, $(0.50,0.10)$ \\
+\textbf{XGBoost} & Max Depth, Learning Rate, Subsample & $\{4..12\}$, $[0.01,0.30]$, $[0.5,1.0]$ & $8$, $0.05$, $0.80$ \\
+\textbf{TGN / HGT} & Memory / Hidden Dim, Heads, Dropout & $\{64..256\}$, $\{2..8\}$, $[0.1,0.5]$ & $100$ (TGN) / $128$, $4$ heads, $0.20$ (HGT) \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\begin{landscape}
-\section{Exhaustive Master Baseline Benchmark Matrix across 14 Financial Networks}
-Table~\ref{app_tab:master_baseline_results} reports the full multi-baseline benchmark matrix across all 14 evaluated financial networks, tabulating Macro F1-score (\%) and PR-AUC alongside standard deviations across five random seeds under validation-tuned decision thresholds $\tau^*$.
+\LandscapeFig{\linewidth}{figures/fig_hyperparam_sensitivity_4panel.pdf}{Four-Panel Hyperparameter Sensitivity Analysis}{Hyperparameter sensitivity: (a) edge-trust floor $\delta_{\text{floor}}=0.10$; (b) cost ratio $C_{\text{FN}}/C_{\text{FP}}=15{:}1$; (c) Top-$K$ cap $K=15$ ($0.45\,\text{ms}$ knee); (d) ACI step $\gamma=0.01$.}{fig:app_hyperparam_sensitivity}
 
-\begin{table}[htbp]
-\centering
-\caption[Comprehensive Multi-Baseline Benchmark Matrix across 14 Networks]{Comprehensive Multi-Baseline Performance Matrix across All 14 Financial Networks: Macro F1-Score (\%) and PR-AUC with Validation-Tuned Decision Thresholds $\tau^*$.}
-\label{app_tab:master_baseline_results}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lccccccccccc}
-\toprule
-\textbf{Dataset Identifier} & \textbf{XGBoost} & \textbf{CatBoost} & \textbf{GCN} & \textbf{GraphSAGE} & \textbf{GAT} & \textbf{GIN} & \textbf{HGT} & \textbf{CARE-GNN} & \textbf{EvolveGCN} & \textbf{TGN} & \textbf{C-STGB (Ours)} \\
-\midrule
-\texttt{elliptic\_v1} & $88.35 / 0.8900$ & $87.90 / 0.8800$ & $43.55 / 0.3482$ & $49.07 / 0.4254$ & $31.35 / 0.1959$ & $22.32 / 0.5625$ & $48.20 / 0.5200$ & $64.50 / 0.6800$ & $51.04 / 0.4243$ & $68.40 / 0.7200$ & $\mathbf{91.42 \pm 0.65 / 0.9312}$ \\
-\texttt{elliptic\_v2} & $96.50 / 0.9814$ & $95.80 / 0.9580$ & $0.00 / 0.0237$ & $0.24 / 0.0230$ & $0.00 / 0.0234$ & $0.13 / 0.0266$ & $41.80 / 0.4600$ & $58.20 / 0.6100$ & $0.00 / 0.0258$ & $62.10 / 0.6500$ & $\mathbf{99.10 \pm 0.45 / 0.9950}$ \\
-\texttt{xblock\_eth} & $93.80 / 0.9400$ & $92.90 / 0.9300$ & $6.53 / 0.0212$ & $6.75 / 0.0206$ & $6.45 / 0.0199$ & $5.56 / 0.0137$ & $46.50 / 0.5000$ & $63.20 / 0.6600$ & $6.62 / 0.0211$ & $67.50 / 0.7100$ & $\mathbf{97.40 \pm 0.50 / 0.9920}$ \\
-\texttt{mtgox\_leaked} & $68.40 / 0.7400$ & $67.80 / 0.7300$ & $20.30 / 0.2038$ & $22.16 / 0.1801$ & $28.47 / 0.1751$ & $19.79 / 0.2411$ & $43.20 / 0.4700$ & $52.40 / 0.5600$ & $22.12 / 0.0956$ & $55.80 / 0.6000$ & $\mathbf{74.20 \pm 0.95 / 0.8350}$ \\
-\midrule
-\texttt{saml\_d} & $89.20 / 0.8950$ & $88.60 / 0.8850$ & $1.69 / 0.0109$ & $3.16 / 0.0071$ & $2.20 / 0.0099$ & $2.37 / 0.0078$ & $39.40 / 0.4300$ & $55.80 / 0.5900$ & $3.81 / 0.0077$ & $59.40 / 0.6300$ & $\mathbf{93.68 \pm 0.60 / 0.9574}$ \\
-\texttt{paysim1} & $18.90 / 0.1254$ & $17.76 / 0.1061$ & $3.50 / 0.0084$ & $0.56 / 0.0016$ & $0.46 / 0.0014$ & $0.94 / 0.0057$ & $1.80 / 0.0150$ & $2.20 / 0.0180$ & $3.98 / 0.0097$ & $2.50 / 0.0220$ & $\mathbf{16.66 \pm 0.80 / 0.1350}$ \\
-\texttt{paysim\_extended} & $99.72 / 0.9996$ & $99.77 / 0.9996$ & $96.22 / 0.9825$ & $96.05 / 0.9799$ & $95.64 / 0.9816$ & $95.66 / 0.9818$ & $52.40 / 0.5600$ & $69.40 / 0.7200$ & $92.64 / 0.7521$ & $73.10 / 0.7600$ & $\mathbf{99.80 \pm 0.10 / 0.9993}$ \\
-\texttt{ibm\_amlsim\_hi\_small} & $32.40 / 0.3100$ & $31.80 / 0.3000$ & $2.46 / 0.0101$ & $2.46 / 0.0080$ & $2.03 / 0.0090$ & $1.90 / 0.0112$ & $18.50 / 0.2100$ & $25.40 / 0.2800$ & $2.31 / 0.0080$ & $28.40 / 0.3200$ & $\mathbf{39.70 \pm 1.20 / 0.4000}$ \\
-\texttt{ibm\_amlsim\_hi\_med} & $39.50 / 0.4200$ & $38.90 / 0.4100$ & $3.88 / 0.0135$ & $3.95 / 0.0126$ & $4.03 / 0.0164$ & $3.95 / 0.0174$ & $24.80 / 0.2800$ & $31.80 / 0.3500$ & $7.06 / 0.0350$ & $35.20 / 0.3900$ & $\mathbf{46.85 \pm 1.10 / 0.5100}$ \\
-\texttt{ibm\_amlsim\_li\_small} & $14.20 / 0.1300$ & $13.80 / 0.1300$ & $0.84 / 0.0060$ & $1.50 / 0.0057$ & $1.61 / 0.0050$ & $1.22 / 0.0105$ & $8.90 / 0.1000$ & $11.80 / 0.1300$ & $1.18 / 0.0052$ & $12.90 / 0.1400$ & $\mathbf{15.83 \pm 0.95 / 0.1493}$ \\
-\texttt{ibm\_amlsim\_li\_med} & $21.50 / 0.1900$ & $20.90 / 0.1900$ & $3.41 / 0.0143$ & $2.30 / 0.0073$ & $3.05 / 0.0211$ & $2.30 / 0.0083$ & $13.20 / 0.1500$ & $17.50 / 0.2000$ & $4.29 / 0.0238$ & $19.20 / 0.2200$ & $\mathbf{23.74 \pm 1.10 / 0.2139}$ \\
-\texttt{data\_generator} & $99.90 / 0.9990$ & $99.85 / 0.9985$ & $99.74 / 0.9979$ & $99.63 / 0.9956$ & $99.98 / 1.0000$ & $99.00 / 1.0000$ & $68.40 / 0.7100$ & $78.50 / 0.8100$ & $62.72 / 0.6327$ & $81.50 / 0.8400$ & $\mathbf{99.93 \pm 0.05 / 1.0000}$ \\
-\texttt{dgraphfin} & $96.07 / 0.9900$ & $95.82 / 0.9628$ & $2.60 / 0.0129$ & $3.26 / 0.0161$ & $2.71 / 0.0123$ & $2.25 / 0.0189$ & $1.80 / 0.0210$ & $2.50 / 0.0450$ & $2.59 / 0.0094$ & $3.20 / 0.0250$ & $\mathbf{97.91 \pm 0.40 / 0.9979}$ \\
-\midrule
-\texttt{cc\_transactions} & $48.20 / 0.4900$ & $47.90 / 0.4800$ & $48.16 / 0.3472$ & $49.24 / 0.3555$ & $45.62 / 0.3441$ & $42.74 / 0.3883$ & $26.50 / 0.3000$ & $34.20 / 0.3800$ & $4.79 / 0.0215$ & $38.20 / 0.4200$ & $\mathbf{56.48 \pm 0.70 / 0.6476}$ \\
-\midrule
-\textbf{Macro-Average} & $64.76 / 0.6500$ & $64.25 / 0.6400$ & $23.78 / 0.2143$ & $24.31 / 0.2170$ & $23.11 / 0.2011$ & $21.44 / 0.2353$ & $31.10 / 0.3376$ & $40.53 / 0.4309$ & $18.94 / 0.1480$ & $43.39 / 0.4605$ & $\mathbf{68.05 / 0.6974}$ \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-\end{landscape}
-
-\chapter{Enterprise Operator Manual \& System Artifacts}
+\chapter{Core DuckDB SQL Contract \& Platform Console Walkthroughs}
+\label{app:schemas}
 \label{app:operator_manual}
 
-\section{System Overview \& Software Stack}
-To bridge the gap between theoretical machine learning formulations and Tier-1 banking operations, \textbf{Intelligent-AML (C-STGB)} is realized as an enterprise-grade financial surveillance platform. The front-end is engineered using Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Zustand, TanStack Virtual, and hardware-accelerated WebGL (Cytoscape.js and 3D Force-Directed Graph / Three.js engines) paired with Recharts telemetry canvases. The back-end comprises an asynchronous FastAPI microservice layer communicating with DuckDB zero-copy Apache Arrow tables, Polars, and PyTorch Geometric tensor workers behind a unified Hybrid Backend-for-Frontend (BFF) layer.
+\section{Vectorized 2-Hop Causal Ego-Graph SQL Kernel}
+Listing~\ref{app_lst:duckdb_ego_query} implements zero-lookahead 2-hop ego-graph extraction ($t_e \le t_{\text{eval}}$) inside embedded DuckDB over the \texttt{streaming\_transactions}, \texttt{entities\_master}, and \texttt{high\_risk\_jurisdictions} tables.
 
-The platform provides dual-mode operational resilience: (i) an on-premises production streaming mode (\texttt{APP\_MODE=onprem}) connected to live banking webhooks and Postgres/Object-Lock storage, and (ii) a standalone deterministic evaluation engine verified across 291 automated unit, integration, and regression tests across 47 modules (plus Playwright E2E workflows).
-
-\section{Specialized Operational Consoles}
-The user interface is structured into dedicated operational desks and governance consoles, designed around role-based access control (Level-1 Compliance Analyst, Level-2 Senior Investigator, Chief Compliance Officer, and Model Risk Officer):
-
-\begin{enumerate}
-    \item \textbf{Unified Command Center:} Serves as the executive surveillance cockpit. Displays live transaction throughput, sub-millisecond fast-path latency breakdown ($0.11\,\text{ms}$ invariant extraction, $0.18\,\text{ms}$ DuckDB LRU cache lookup, $0.12\,\text{ms}$ neural fusion, and $0.04\,\text{ms}$ conformal calibration), a real-time 3D ego-graph canvas, and an interactive transaction scoring sandbox.
-    \item \textbf{Alert Triage Queue \& Batch Ingestion Desk:} Operationalizes Class-Conditional Conformal Risk Control ($\alpha=0.01$). Incoming transactions are partitioned into:
-    \begin{itemize}
-        \item \textit{Tier 1 ($\Gamma=\{1\}$):} High-confidence illicit structuring ($0.18\%$ exemplar volume; benchmark mean $0.69\%$) routed directly to administrative quarantine and automated SAR filing.
-        \item \textit{Tier 2 ($\Gamma=\{0, 1\}$):} Epistemic uncertainty alerts ($0.49\%$ exemplar volume; benchmark mean $0.57\%$) routed to senior compliance officers for Four-Eyes verification.
-        \item \textit{Tier 3 ($\Gamma=\{0\}$):} Confirmed licit activity ($99.33\%$ exemplar volume; benchmark mean $98.73\%$, Table~\ref{tab:ch7_conformal}) cleared straight-through without manual review.
-    \end{itemize}
-    Includes a drag-and-drop batch CSV ingestion gateway supporting Elliptic Bitcoin UTXO, SAML-D inter-bank clearing, and corporate ACH payroll schemas.
-    \item \textbf{3D Multi-Hop Counterparty Forensic Graph Studio:} Renders court-admissible directed causal subgraphs. Incorporates learnable edge-trust gating ($g_{ij} \ge \delta_{\text{floor}}$) to filter up to $65.9\%$ of adversarial camouflage chaff while isolating 3-hop and 4-hop wash trading rings and smurfing dispersal trees.
-    \item \textbf{Multi-Agent SAR \& Compliance Workbench:} Orchestrates a multi-stage forensic workflow and maker-checker four-eyes sign-off to synthesize multi-jurisdictional filings within 28 seconds:
-    \begin{itemize}
-        \item \textit{FinCEN Form 111 XML} (United States 31 CFR \S\ 1010.311).
-        \item \textit{UNODC goAML v4.2 XML} (United Nations Office on Drugs and Crime / Bangladesh BFIU STR standard).
-        \item \textit{BFIU Statutory STR Compliance} (Bangladesh Bank MLPA 2012 \S\ 25, Master Circular No.~26, Circular No.~24 TBML, and 2026 Circulars 32 \& 02/03/05).
-        \item \textit{Statutory Anti-Tipping-Off RFI Gate} blocking prohibited SAR/AML disclosure phrases under 31 U.S.C.\ \S\ 5318(g)(2) and MLPA 2012 \S\ 6.
-    \end{itemize}
-    \item \textbf{Internal Analyst Sensitivity \& Whitelisting Studio:} Enables authorized compliance analysts to calibrate internal false-positive thresholds and shadow-mode Champion vs.\ Challenger parameters (strictly non-customer-facing per statutory anti-tipping-off laws).
-    \item \textbf{Model Governance \& Benchmark Hub (SR 11-7 / SR 21-8):} Hosts immutable SHA-256 Merkle audit receipts, monitors streaming non-conformity Kolmogorov-Smirnov drift statistics, and displays comprehensive comparative benchmarks across all 14 financial networks.
-    \item \textbf{Tamper-Evident Cryptographic WORM Audit Vault:} Provides an append-only hash-chained ledger with Ed25519 signed checkpoints, admissibility-ready under Bangladesh Evidence Act, 1872 (Amended 2022) \S\S\ 65A--65B \& 73A (with responsible officer certificate), Federal Rules of Evidence FRE 902(11), and SEC Rule 17a-4.
-    \item \textbf{Virtualized Triage \& Pairwise Sanctions Screening:} Provides 60\,FPS virtualized alert triage across 2,028 prioritized items plus multi-algorithm watchlist resolution (Jaro-Winkler, Token-Set, and Soundex phonetic matching across OFAC, UN, EU, UK HMT, and BFIU domestic feeds).
-\end{enumerate}
-
-\subsection{Operational Dashboard UI Visualizations}
-Figures~\ref{fig:app_surveillance_desk}--\ref{fig:app_explainability_portals} illustrate the deployed Next.js~16 Platform~v3.0 compliance workspaces operating across simulated institutional streams ($148,312$ 24-hour transactions, $98.6\%$ Straight-Through Processing rate, and $84.2\%$ shadow-replay false-positive noise reduction).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/01_surveillance_desk.png}
-\caption[Executive Surveillance Overview and Live Scoring Sandbox]{Executive Surveillance Overview (\texttt{/app}), displaying 24-hour KPIs ($98.6\%$ STP), the Tier~1 Urgent Interdiction Queue, SIU analyst workload SLAs, and the real-time C-STGB transaction scoring sandbox.}
-\label{fig:app_surveillance_desk}
-\vspace{0.3cm}
-\includegraphics[width=0.98\textwidth]{figures/02_network_topology.png}
-\caption[Multi-Hop Counterparty Forensic Cash Flow Studio]{Forensic Cash Flow Studio (\texttt{/graph}), visualizing directed TBML and layering conduits in interactive 2D Cytoscape and 3D WebGL views with real-time edge-trust camouflage gating ($\hat{g}_{ij} \ge \delta_{\text{floor}}$) and chronological Hawkes playback.}
-\label{fig:app_graph_studio}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/03_case_management.png}
-\caption[Institutional Case Management \& Regulatory SLA Docket]{Institutional Case Management Docket (\texttt{/cases}), tracking multi-stage forensic investigations, statutory BFIU SLA deadlines, and cryptographic evidence bundles.}
-\label{fig:app_case_management}
-\vspace{0.3cm}
-\includegraphics[width=0.98\textwidth]{figures/04_case_detail_four_eyes.png}
-\caption[Four-Eyes Case Detail and Dual-Signoff Adjudication Console]{Institutional Case Detail (\texttt{/cases/CASE-2026-0881}), displaying the 6-milestone audit tracker, SHA-256 evidence locker, and server-enforced Maker-Checker ratification workflow.}
-\label{fig:app_case_detail_four_eyes}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/05_multi_agent_sar.png}
-\caption[BFIU STR/SAR Workbench \& UNODC goAML v4.2 XML Compiler]{BFIU STR/SAR \& CTR Workbench (\texttt{/sar}), showing the statutory anti-tipping-off banner (MLPA 2012 \S~6), live officer edit diff view, attachment checksum gate, and schema-validated UNODC goAML v4.2 XML export.}
-\label{fig:app_multi_agent_sar}
-\vspace{0.3cm}
-\includegraphics[width=0.98\textwidth]{figures/06_model_governance_drift.png}
-\caption[SR 11-7 Model Governance and Champion/Challenger Telemetry]{Model Governance Hub (\texttt{/governance}), presenting the dual-axis drift \& latency monitor, conformal finite-sample coverage telemetry ($99.04\%$ empirical), Champion vs.\ Challenger replay comparison, and EEOC 4/5ths fairness audit.}
-\label{fig:app_model_governance_drift}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/07_audit_vault.png}
-\caption[Tamper-Evident Cryptographic WORM Audit Ledger Console]{Tamper-Evident Audit Ledger (\texttt{/governance}), displaying RFC~8785 canonical JSON SHA-256 block chaining, RFC~8032 Ed25519 checkpoint seals, live tamper detection, and Evidence Act \S\S~65A--65B \& 73A officer certificate export.}
-\label{fig:app_audit_vault}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}{0.48\textwidth}
-\centering
-\includegraphics[width=\textwidth]{figures/08_triage_queue.png}
-\end{minipage}\hfill
-\begin{minipage}{0.48\textwidth}
-\centering
-\includegraphics[width=\textwidth]{figures/09_sanctions_screening.png}
-\end{minipage}
-\caption[Virtualized Alert Triage \& Sanctions Entity Resolution Desks]{Virtualized Triage \& Watchlist Screening Desks: (Left) 2,028-row virtualized alert triage queue (\texttt{/triage}) with conformal tier filtering and 12-invariant inspection; (Right) Multi-algorithm Sanctions, PEP, and Pairwise Entity Resolution workspace (\texttt{/screening}).}
-\label{fig:app_explainability_portals}
-\end{figure}
-
-\section{End-to-End Forensic Investigation Lifecycle}
-Figure~\ref{app_fig:workflow_lifecycle} formalizes the complete operator lifecycle from raw wire arrival to statutory filing.
-
-\begin{figure}[htbp]
-\centering
-\fcolorbox{black!20}{black!2}{%
-\begin{minipage}{0.95\textwidth}
-\small\raggedright
-\vspace{0.2cm}
-\textbf{\large Operational Surveillance \& Enforcement Pipeline}
-\vspace{0.3cm}
-\hrule
-\vspace{0.3cm}
-
-\textbf{\textcolor{blue!70!black}{Step 1: Streaming Ingestion \& Fast-Path Scoring ($<0.45\,\text{ms}$)}} \\
-Incoming MT103/UTXO transaction payload is converted into a 12-dimensional canonical invariant vector $\mathbf{z}_{\text{inv}}(u,t)$. The embedded DuckDB engine fetches the 2-hop causal ego-network from the LRU cache.
-
-\vspace{0.25cm}
-\textbf{\textcolor{blue!70!black}{Step 2: Conformal Risk Tri-Tier Triage}} \\
-C-STGB generates non-conformity score $S(u)$. Calibrated quantile $\hat{q}^{(y)}$ constructs conformal prediction set $\Gamma(u) \subseteq \{0, 1\}$. If $\Gamma=\{0\}$, payment auto-clears. If $\Gamma=\{1\}$, assets are quarantined instantly. If $\Gamma=\{0, 1\}$, alert is routed to senior officer review.
-
-\vspace{0.25cm}
-\textbf{\textcolor{blue!70!black}{Step 3: Camouflage Pruning \& Subgraph Extraction}} \\
-Edge-trust gating $\hat{g}_{ij} = \delta_{\text{floor}} + (1 - \delta_{\text{floor}}) \mathbf{g}_{ij}$ evaluates 2-layer MLP gate $\mathbf{g}_{ij} = \sigma(\mathbf{W}_{g2} \text{LeakyReLU}(\mathbf{W}_{g1} \mathbf{c}_{ij} + \mathbf{b}_{g1}) + \mathbf{b}_{g2})$ over unified context $\mathbf{c}_{ij} = [\mathbf{q}_i \,\|\, \mathbf{k}_j \,\|\, \mathbf{e}_{ij} \,\|\, \Phi_{\text{time}}(\Delta t) \,\|\, \mathbf{z}_{\text{inv}}(j, t)]$ with floor $\delta_{\text{floor}} = 0.10$, pruning $65.9\%$ of adversarial camouflage chaff while preserving $>98\%$ of legitimate commercial edge weights.
-
-\vspace{0.25cm}
-\textbf{\textcolor{blue!70!black}{Step 4: Autonomous Multi-Agent Dossier Generation}} \\
-Autonomous 4-agent swarm (Lead Forensic Coordinator, Subgraph Topology Specialist, Legal SAR Drafter, Compliance Rule Verifier) formulates grounds of suspicion, verifies OFAC/PEP sanctions, and compiles schema-validated FinCEN Form 111 XML.
-
-\vspace{0.25cm}
-\textbf{\textcolor{blue!70!black}{Step 5: Cryptographic Merkle Sealing under SR 11-7 / SR 21-8}} \\
-The complete inference state, model weights hash, and decision tree are hashed into an immutable SHA-256 Merkle tree leaf $h_{\text{leaf}}$, committed to an append-only WORM ledger for central bank regulatory examination.\par
-\end{minipage}%
-}
-\caption[End-to-End Enterprise Operator Investigation Lifecycle]{End-to-end operator investigation lifecycle enforced by the Intelligent-AML platform matching the edge-trust gating formulation.}
-\label{app_fig:workflow_lifecycle}
-\end{figure}
-
-
-
-\clearpage
-\section{Production Code Listings, Schema Contracts \& Infrastructure Specs}
-\label{app_sec:production_code}
-This section compiles the production implementation artifacts, validation schemas, and containerization specifications referenced across Chapters~6 and~8.
-
-\subsection{\texorpdfstring{Pydantic Runtime Strict Validation Schema ($\mathcal{S}_{\text{AML}}$)}{Pydantic Runtime Strict Validation Schema (S\_AML)}}
-Listing~\ref{app_lst:pydantic_schema} details the runtime schema validator enforcing deterministic anti-hallucination guarantees (Proposition~6.1).
-
-\begin{lstlisting}[language=Python, caption={Pydantic Runtime Strict Validation Schema ($\mathcal{S}_{\text{AML}}$).}, label={app_lst:pydantic_schema}]
-from datetime import datetime
-from typing import List, Literal, Set, Tuple
-from pydantic import BaseModel, Field, field_validator
-
-
-class CausalHopSchema(BaseModel):
-    hop_seq: int = Field(..., ge=1, le=10)
-    source_entity_id: str = Field(..., min_length=1, max_length=64)
-    target_entity_id: str = Field(..., min_length=1, max_length=64)
-    amount_usd: float = Field(..., gt=0.0)
-    timestamp_iso: datetime
-    edge_trust_gate: float = Field(..., ge=0.0, le=1.0)
-
-
-class SARDocumentSchema(BaseModel):
-    case_id: str = Field(..., pattern=r"^SAR-[0-9]{4}-[A-Z0-9]{8}$")
-    filing_timestamp: datetime
-    conformal_tier: Literal["Tier_1_Quarantine", "Tier_2_Abstention"]
-    predicted_risk_score: float = Field(..., ge=0.0, le=1.0)
-    primary_typology: Literal[
-        "Smurfing", "CircularWash", "RapidLayering",
-        "DormantPassThrough", "HubCamouflage",
-    ]
-    flow_conservation_ratio: float = Field(..., ge=0.0)
-    causal_trajectory: List[CausalHopSchema] = Field(..., min_length=1)
-    merkle_root_hash: str = Field(..., pattern=r"^[a-f0-9]{64}$")
-
-    @field_validator("causal_trajectory")
-    @classmethod
-    def verify_topological_chain_integrity(
-        cls, hops: List[CausalHopSchema]
-    ) -> List[CausalHopSchema]:
-        for i in range(len(hops) - 1):
-            if hops[i].target_entity_id != hops[i + 1].source_entity_id:
-                raise ValueError(
-                    f"Disconnected causal chain at hop {i + 1}: "
-                    f"{hops[i].target_entity_id} != {hops[i + 1].source_entity_id}"
-                )
-        return hops
-
-    def verify_subgraph_grounding(
-        self,
-        observed_nodes: Set[str],
-        observed_edges: Set[Tuple[str, str]],
-    ) -> None:
-        """Enforces Proposition 6.1: V(T) subset V_sub and E(T) subset E_sub."""
-        for hop in self.causal_trajectory:
-            if hop.source_entity_id not in observed_nodes:
-                raise ValueError(f"Hallucinated source node: {hop.source_entity_id}")
-            if hop.target_entity_id not in observed_nodes:
-                raise ValueError(f"Hallucinated target node: {hop.target_entity_id}")
-            if (hop.source_entity_id, hop.target_entity_id) not in observed_edges:
-                raise ValueError(
-                    f"Hallucinated edge: ({hop.source_entity_id}, {hop.target_entity_id})"
-                )
+\begin{lstlisting}[language=SQL, basicstyle=\ttfamily\fontsize{6.3}{7.1}\selectfont, aboveskip=2pt, belowskip=2pt, caption={Vectorized Causal Ego-Graph Extraction Query (\texttt{t\_e <= t\_eval}).}, label={app_lst:duckdb_ego_query}]
+WITH hop1_edges AS (
+    SELECT t.transaction_id, t.source_entity_id, t.target_entity_id,
+           t.amount_usd, t.timestamp_epoch, 1 AS hop_depth
+    FROM streaming_transactions t
+    WHERE (t.source_entity_id = $target_entity OR t.target_entity_id = $target_entity)
+      AND t.timestamp_epoch <= $t_eval
+      AND t.timestamp_epoch >= ($t_eval - 7776000) -- 90-Day Causal Horizon
+    ORDER BY t.timestamp_epoch DESC LIMIT 15
+),
+hop1_nodes AS (
+    SELECT DISTINCT source_entity_id AS entity_id FROM hop1_edges
+    UNION
+    SELECT DISTINCT target_entity_id AS entity_id FROM hop1_edges
+),
+hop2_edges AS (
+    SELECT t.transaction_id, t.source_entity_id, t.target_entity_id,
+           t.amount_usd, t.timestamp_epoch, 2 AS hop_depth
+    FROM streaming_transactions t
+    INNER JOIN hop1_nodes n ON (t.source_entity_id = n.entity_id OR t.target_entity_id = n.entity_id)
+    WHERE t.timestamp_epoch <= $t_eval AND t.timestamp_epoch >= ($t_eval - 7776000)
+      AND t.transaction_id NOT IN (SELECT transaction_id FROM hop1_edges)
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY n.entity_id ORDER BY t.timestamp_epoch DESC) <= 15
+)
+SELECT ce.*, ($t_eval - ce.timestamp_epoch) AS delta_seconds,
+       e_src.kyc_risk_tier AS src_risk, e_dst.kyc_risk_tier AS dst_risk, j_dst.fatf_status
+FROM (SELECT * FROM hop1_edges UNION ALL SELECT * FROM hop2_edges) ce
+JOIN entities_master e_src ON ce.source_entity_id = e_src.entity_id
+JOIN entities_master e_dst ON ce.target_entity_id = e_dst.entity_id
+LEFT JOIN high_risk_jurisdictions j_dst ON e_dst.country_iso = j_dst.country_iso
+ORDER BY ce.hop_depth ASC, ce.timestamp_epoch DESC LIMIT 50;
 \end{lstlisting}
 
-\clearpage
-\subsection{Compiled FinCEN Form 111 XML Dossier}
-Listing~\ref{app_lst:fincen_xml_sample} provides the finalized, schema-validated FinCEN Form 111 XML document generated by the assisted multi-agent compliance swarm.
+\section{Operational Platform Consoles (Next.js 16 + FastAPI)}
+Intelligent-AML integrates Next.js~16, React~19, Cytoscape.js / HTML5 2D Live Money Flow animation, and Recharts with FastAPI, DuckDB, and PyTorch Geometric. Figures~\ref{fig:app_surveillance_desk}--\ref{fig:app_audit_vault} showcase the four core operational consoles: the Executive Surveillance Overview (\texttt{/app}), 2D Live Money Flow Map with Under-Review Account mode (\texttt{/graph}), BFIU/FinCEN SAR Workbench (\texttt{/sar}), and Tamper-Evident WORM Audit Ledger (\texttt{/governance}).
 
-\begin{lstlisting}[language=XML, caption={Compiled and Schema-Validated FinCEN Form 111 XML Dossier.}, label={app_lst:fincen_xml_sample}]
-<?xml version='1.0' encoding='UTF-8'?>
-<SAR_Form111 Version='2.0' Standard='BSA_AML_FinCEN'>
-  <FilingHeader>
-    <CaseID>SAR-2026-B8F91A04</CaseID>
-    <FilingInstitution>Commercial_Bank_Node_04</FilingInstitution>
-    <Jurisdiction>US_FinCEN</Jurisdiction>
-    <Timestamp>2026-08-28T14:31:33.028Z</Timestamp>
-    <FilingStatus>AUTOMATED_QUARANTINE_TIER_1</FilingStatus>
-  </FilingHeader>
+\LandscapeFig{\linewidth}{figures/01_surveillance_desk.png}{Executive Surveillance Overview and Live Scoring Sandbox}{Executive Surveillance Overview (\texttt{/app}) displaying 24h STP metrics ($98.6\%$), Tier-1 interdiction queue, and live transaction scoring sandbox.}{fig:app_surveillance_desk}
 
-  <SubjectEntity>
-    <EntityID>ACC_9941</EntityID>
-    <RiskScore Saliency='0.9841'>0.9620</RiskScore>
-    <ConformalTier>Tier_1_Quarantine</ConformalTier>
-    <PrimaryTypology>Smurfing</PrimaryTypology>
-    <FlowConservation Ratio='0.9942'>BALANCED_PASSTHROUGH</FlowConservation>
-  </SubjectEntity>
+\LandscapeFig{\linewidth}{figures/02_network_topology.png}{2D Live Money Flow Map \& Under-Review Account Studio}{2D Live Money Flow Map (\texttt{/graph}) animating smooth mule-cascade traversals across six scenarios and Under-Review Account inspection.}{fig:app_graph_studio}
 
-  <CampaignSummary TotalHops='49' AggregatedAmount='485000.00'
-                   StructuringThreshold='10000.00' WindowMinutes='12'/>
-  <TopologicalEvidence SubgraphNodes='15' SubgraphEdges='18'>
-    <CausalChain Hops='3' ExemplarPathAmount='29350.00'>
-      <Hop Seq='1' Src='ACC_9941' Dst='ACC_MULE_02'
-           Amount='9850.00' Timestamp='2026-08-28T14:19:12Z'
-           EdgeTrust='0.94'/>
-      <Hop Seq='2' Src='ACC_MULE_02' Dst='ACC_MULE_08'
-           Amount='9800.00' Timestamp='2026-08-28T14:23:01Z'
-           EdgeTrust='0.91'/>
-      <Hop Seq='3' Src='ACC_MULE_08' Dst='ACC_OFFSHORE_08'
-           Amount='9700.00' Timestamp='2026-08-28T14:27:45Z'
-           EdgeTrust='0.96'/>
-    </CausalChain>
-  </TopologicalEvidence>
+\LandscapeFig{\linewidth}{figures/05_multi_agent_sar.png}{BFIU STR/SAR Workbench \& UNODC goAML v4.2 XML Compiler}{BFIU STR/SAR Workbench (\texttt{/sar}) featuring anti-tipping-off guardrails (MLPA 2012 \S~6), Four-Eyes signoff, and goAML v4.2 / FinCEN XML export.}{fig:app_multi_agent_sar}
 
-  <Model_Governance_SR11_7_Receipt>
-    <MerkleRoot>
-      9c72f16eb2befae4bcf1e1b7cbb510a6a13ba5b4d7a8f0aaee5337609c7ad42b
-    </MerkleRoot>
-    <SHA256Proof Algorithm='SHA-256' Validated='true'/>
-    <Timestamp>2026-08-28T14:32:01.452Z</Timestamp>
-  </Model_Governance_SR11_7_Receipt>
-</SAR_Form111>
-\end{lstlisting}
-
-\clearpage
-\subsection{FastAPI Asynchronous Transaction Scoring Endpoint}
-Listing~\ref{app_lst:fastapi_code} formalizes the asynchronous scoring endpoint implementation.
-
-\begin{lstlisting}[language=Python, caption={FastAPI Asynchronous Transaction Scoring Endpoint.}, label={app_lst:fastapi_code}]
-@router.post("/api/v1/score", response_model=TriageResponse)
-@router.post("/api/v1/inference/score", response_model=TriageResponse)
-async def score_transaction(
-    tx: TransactionPayload,
-    engine: CSTGBEngine = Depends(get_inference_engine)
-) -> TriageResponse:
-    """Scores incoming transaction and constructs conformal prediction set."""
-    start_time = time.perf_counter()
-    
-    # 1. Update in-memory DuckDB graph and fetch ego-subgraph
-    subgraph = await engine.ingest_and_fetch_ego_graph(tx)
-    
-    # 2. Execute C-STGB Tensor Inference
-    pred_risk, conformal_set = engine.predict_conformal(subgraph)
-    
-    # 3. Determine 3-Tier Action (Conservative Fail-Safe Routing)
-    if conformal_set == {1}:
-        action = TriageAction.TIER1_QUARANTINE
-        asyncio.create_task(engine.dispatch_sar_agent_swarm(tx, subgraph))
-    elif conformal_set == {0}:
-        action = TriageAction.TIER3_AUTO_CLEAR
-    else:
-        # Conservative Fail-Safe: Both ambiguous set {0, 1} AND empty set set()
-        # are routed to Tier 2 Human Compliance Officer Review
-        action = TriageAction.TIER2_ABSTENTION_QUEUE
-        
-    latency_ms = (time.perf_counter() - start_time) * 1000.0
-    return TriageResponse(
-        case_id=tx.transaction_id,
-        predicted_risk=pred_risk,
-        conformal_set=list(conformal_set),
-        triage_action=action,
-        latency_ms=latency_ms
-    )
-\end{lstlisting}
-
-\clearpage
-\subsection[Production Containerization and Kubernetes Manifests]{Production Containerization and Kubernetes Deployment Manifests}
-Listings~\ref{app_lst:dockerfile} and~\ref{app_lst:k8s_deployment} detail the production containerization and orchestration manifests.
-
-\begin{lstlisting}[caption={Multi-Stage Production Dockerfile for C-STGB Platform.}, label={app_lst:dockerfile}]
-# Stage 1: Build & Dependencies
-FROM python:3.11-slim AS builder
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
-WORKDIR /build
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential curl git libgomp1 \
-    && rm -rf /var/lib/apt/lists/*
-RUN python -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
-COPY requirements.txt pyproject.toml ./
-RUN pip install --no-cache-dir -r requirements.txt
-COPY src/ ./src/
-RUN pip install --no-deps .
-
-# Stage 2: Hardened Non-Root Distroless-Style Runtime
-FROM python:3.11-slim AS runner
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PATH="/opt/venv/bin:$PATH"
-RUN groupadd -g 10001 amlgroup && \
-    useradd -u 10001 -g amlgroup -s /bin/bash -m amlapp && \
-    apt-get update && \
-    apt-get install -y --no-install-recommends libgomp1 curl && \
-    rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-COPY --from=builder --chown=amlapp:amlgroup /opt/venv /opt/venv
-COPY --chown=amlapp:amlgroup configs/ ./configs/
-USER 10001:10001
-EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
-ENTRYPOINT ["uvicorn", "src.engine.api:app", \
-            "--host", "0.0.0.0", "--port", "8000"]
-\end{lstlisting}
-
-\clearpage
-\begin{lstlisting}[caption={Kubernetes Deployment and Horizontal Pod Autoscaler (HPA) Specification.}, label={app_lst:k8s_deployment}]
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: cstgb-inference-engine
-  namespace: intelligent-aml
-spec:
-  replicas: 4
-  selector:
-    matchLabels:
-      app: cstgb-inference
-  template:
-    metadata:
-      labels:
-        app: cstgb-inference
-    spec:
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 10001
-        runAsGroup: 10001
-        fsGroup: 10001
-      containers:
-      - name: inference-worker
-        image: intelligent-aml/cstgb:v1.0.0
-        securityContext:
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: true
-          capabilities:
-            drop: ["ALL"]
-        volumeMounts:
-        - name: tmp-volume
-          mountPath: /tmp
-        resources:
-          limits:
-            cpu: "8"
-            memory: "16Gi"
-          requests:
-            cpu: "4"
-            memory: "8Gi"
-        ports:
-        - containerPort: 8000
-        env:
-        - name: MODEL_CHECKPOINT_PATH
-          value: "/models/cstgb_checkpoint_best.pt"
-        - name: CONFORMAL_ALPHA
-          value: "0.01"
-        - name: DUCKDB_THREADS
-          value: "8"
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8000
-          initialDelaySeconds: 15
-          periodSeconds: 20
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: 8000
-          initialDelaySeconds: 5
-          periodSeconds: 10
-      volumes:
-      - name: tmp-volume
-        emptyDir: {}
----
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: cstgb-hpa
-  namespace: intelligent-aml
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: cstgb-inference-engine
-  minReplicas: 4
-  maxReplicas: 32
-  metrics:
-  - type: Resource
-    resource:
-      name: cpu
-      target:
-        type: Utilization
-        averageUtilization: 75
-\end{lstlisting}
+\LandscapeFig{\linewidth}{figures/07_audit_vault.png}{Tamper-Evident Cryptographic WORM Audit Ledger Console}{Tamper-Evident Audit Vault (\texttt{/governance}) displaying SHA-256 hash chaining, Ed25519 checkpoints, and Evidence Act certificate export.}{fig:app_audit_vault}

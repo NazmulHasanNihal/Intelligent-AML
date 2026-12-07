@@ -16,6 +16,7 @@
 \usepackage{ragged2e}
 \usepackage{pifont}
 \usepackage{pdflscape}
+\usepackage{afterpage}
 \usepackage{setspace}
 \onehalfspacing
 
@@ -77,6 +78,60 @@
 
 % Professional Running Headers & Footers
 \usepackage{fancyhdr}
+\input{student_meta}
+\definecolor{CoverBlue}{HTML}{4472C4}
+\definecolor{ByNavy}{HTML}{1F4E79}
+\definecolor{SecNavy}{HTML}{1B365D}
+\definecolor{WordHdrGray}{HTML}{555555}
+\fancypagestyle{docfront}{
+  \fancyhf{}
+  \fancyhead[R]{\fontsize{9}{11}\selectfont\itshape\color{WordHdrGray} Risk-Controlled Spatio-Temporal Graph Learning for Financial Forensics}
+  \fancyfoot[C]{\textbf{\thepage}}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+\newcommand{\LandscapeFig}[5]{%
+  \afterpage{%
+    \begin{landscape}
+    \begin{figure}[p]
+      \centering
+      \vspace*{-0.18in}
+      \includegraphics[width=#1,height=0.84\textheight,keepaspectratio]{#2}
+      \caption[#3]{#4}
+      \label{#5}
+    \end{figure}
+    \end{landscape}
+  }%
+}
+\newcommand{\LandscapeFigTrim}[6]{%
+  \afterpage{%
+    \begin{landscape}
+    \begin{figure}[p]
+      \centering
+      \vspace*{-0.18in}
+      \includegraphics[width=#1,height=0.84\textheight,keepaspectratio,trim=#6,clip]{#2}
+      \caption[#3]{#4}
+      \label{#5}
+    \end{figure}
+    \end{landscape}
+  }%
+}
+\newcommand{\FullPageFig}[5]{%
+  \begin{figure}[p]
+    \centering
+    \includegraphics[width=#1,height=0.84\textheight,keepaspectratio]{#2}
+    \caption[#3]{#4}
+    \label{#5}
+  \end{figure}
+}
+\newcommand{\FullPageFigTrim}[6]{%
+  \begin{figure}[p]
+    \centering
+    \includegraphics[width=#1,height=0.84\textheight,keepaspectratio,trim=#6,clip]{#2}
+    \caption[#3]{#4}
+    \label{#5}
+  \end{figure}
+}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\nouppercase{\leftmark}}
@@ -202,9 +257,11 @@
 % Front Matter (Roman Numerals)
 % -----------------------------------------------------------------------------
 \hypersetup{pageanchor=false}
+\newgeometry{top=0.85in,right=0.85in,bottom=0.85in,left=1.35in}
 \input{frontmatter/cover_page}
 \hypersetup{pageanchor=true}
 \pagenumbering{roman}
+\setcounter{page}{2}
 \pagestyle{plain}
 \input{frontmatter/certificate}
 \input{frontmatter/declaration}
@@ -256,6 +313,7 @@
 % -----------------------------------------------------------------------------
 % Appendices (Formal Appendix A - E)
 % -----------------------------------------------------------------------------
+\clearpage
 \appendix
 \input{chapters/ch10_appendices}
 

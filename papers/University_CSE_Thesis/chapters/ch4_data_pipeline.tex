@@ -3,82 +3,23 @@
 
 \begin{takeawaybox}{Chapter 4: Vectorized Streaming Systems \& Data Engineering}
 \begin{itemize}\setlength{\itemsep}{1pt}
-  \item \textbf{Embedded Analytical Kernel:} DuckDB embedded relational OLAP engine executes zero-lookahead time-causal ego-graph analytical queries in $0.11\,\text{ms}$.
-  \item \textbf{Zero-Copy Memory Management:} Apache Arrow columnar IPC streaming eliminates serialization overhead between streaming ingestion and PyTorch tensor buffers.
-  \item \textbf{Causal Index Architecture:} Composite $(u, t_{\text{timestamp}})$ and $(v, t_{\text{timestamp}})$ indexing strictly enforces causal non-leakage ($t_e \le t_{\text{eval}}$).
-  \item \textbf{LRU Ego-Graph Caching:} In-memory 2-hop topological cache achieves an 88.4\% hit rate, serving single-entity subgraphs in $0.18\,\text{ms}$.
+  \item \textbf{Embedded Analytical Kernel:} DuckDB embedded OLAP executes zero-lookahead causal ego-graph queries in $0.11\,\text{ms}$.
+  \item \textbf{Zero-Copy Memory:} Apache Arrow columnar IPC eliminates serialization between DuckDB and PyTorch Geometric ($44\times$ speedup).
+  \item \textbf{Causal Indexing \& LRU Cache:} Composite $(u, t)$ / $(v, t)$ B-tree indexes and an 88.4\%-hit 2-hop cache sustain $0.45\,\text{ms}$ Fast-Path SLAs.
 \end{itemize}
 \end{takeawaybox}
 
+\section{Vectorized Ingestion Architecture \& DuckDB Contracts}
+High-velocity payment switches generate tens of thousands of events per second under strict $<10\,\text{ms}$ authorization SLAs, making disk-bound PostgreSQL queries or network Spark round-trips infeasible. C-STGB embeds DuckDB in-process with PyTorch Geometric and streams columnar Apache Arrow \texttt{RecordBatch} memory pointers via the C Data Interface without heap duplication (Figure~\ref{fig:ch4_pipeline_architecture}), reducing 10,000-edge tensor ingestion from $14.2\,\text{ms}$ to $0.32\,\text{ms}$ ($44\times$ speedup).
 
-\section{Introduction and High-Velocity Ingestion Challenges}
-Financial transaction networks generate massive streaming volumes, requiring ingestion engines to process hundreds of thousands of events per second while maintaining strict temporal causality, dynamic schema flexibility, and sub-millisecond query latencies. Traditional relational databases (e.g., PostgreSQL) or distributed frameworks (e.g., Apache Spark) introduce severe serialization overheads, disk I/O bottlenecks, and network round-trip latencies that violate payment authorization service-level agreements (SLAs).
+The normalized relational schema (Figure~\ref{fig:ch4_database_erd}) comprises three tables: \texttt{entities\_master} (KYC tier 1--5, PEP status, ISO jurisdiction), \texttt{streaming\_transactions} (source/target FKs, microsecond UTC timestamp, USD amount, rail), and \texttt{high\_risk\_jurisdictions} (FATF status, Basel AML Index), feeding the materialized 12-D invariant view (\texttt{v\_canonical\_invariants\_12d}). Composite descending B-tree indexes \texttt{idx\_source\_time(source\_entity\_id, timestamp\_epoch DESC)} and \texttt{idx\_target\_time(target\_entity\_id, timestamp\_epoch DESC)} restrict 2-hop ego-graphs strictly to historical events ($t_e \le t_{\text{eval}}$) in $<0.18\,\text{ms}$ (full SQL query in Appendix~\ref{app:schemas}, Listing~\ref{app_lst:duckdb_ego_query}).
 
-To resolve these challenges, C-STGB incorporates a vectorized, zero-copy streaming ingestion engine built on embedded DuckDB, Apache Arrow in-memory columnar buffers, and Least Recently Used (LRU) topological subgraph caches.
+\LandscapeFig{\linewidth}{figures/fig4_1_duckdb_arrow_pipeline.pdf}{Vectorized Streaming Data Engineering Architecture}{Vectorized streaming data engineering architecture connecting omnichannel ingress, DuckDB dual-path causal queries, Apache Arrow zero-copy memory pointers, and an in-memory 2-hop LRU subgraph cache.}{fig:ch4_pipeline_architecture}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig4_1_duckdb_arrow_pipeline.pdf}
-\caption[Vectorized Streaming Data Engineering Architecture]{Vectorized streaming data engineering architecture, illustrating zero-copy Arrow ingestion, DuckDB SQL data contracts, dynamic schema discovery, and in-memory LRU causal subgraph caching.}
-\label{fig:ch4_pipeline_architecture}
-\end{figure}
+\LandscapeFig{\linewidth}{figures/fig4_2_database_erd.pdf}{Relational Database Schema and Causal Index Architecture}{Relational Entity-Relationship Diagram (ERD), composite time-causal B-tree indexes, and materialized 12-D canonical invariant view (\texttt{v\_canonical\_invariants\_12d}).}{fig:ch4_database_erd}
 
-\section{DuckDB Embedded Analytical Engine \& SQL Data Contracts}
-C-STGB deploys DuckDB as an in-process, columnar analytical execution engine. By operating entirely within the same memory address space as PyTorch Geometric, DuckDB eliminates inter-process communication (IPC) serialization penalties.
-
-\subsection{Relational Entity-Relationship Model \& Causal Index Architecture}
-Every incoming financial transaction payload and reference entity is structured into an optimized, normalized relational schema that directly maps into our directed multigraph representation space. Figure~\ref{fig:ch4_database_erd} illustrates the Crow's Foot Entity-Relationship Diagram (ERD), composite time-causal indexing structures, and the materialized 12-dimensional canonical invariant view (\texttt{v\_canonical\_invariants\_12d}).
-
-The database schema connects three primary relational tables:
-\begin{enumerate}
-    \item \textbf{\texttt{entities\_master} (Primary Key: \texttt{entity\_id}):} Stores core entity demographics, account risk profiles (KYC tiers 1--5), politically exposed person (PEP) status, and ISO 3166-1 alpha-3 jurisdiction references.
-    \item \textbf{\texttt{streaming\_transactions} (Primary Key: \texttt{transaction\_id}):} Captures high-frequency payment movements with foreign keys \texttt{source\_entity\_id} and \texttt{target\_entity\_id} referencing \texttt{entities\_master} (1-to-many cardinality). Each record maintains microsecond UTC timestamps, USD-normalized amounts, and payment rail identifiers.
-    \item \textbf{\texttt{high\_risk\_jurisdictions} (Primary Key: \texttt{country\_iso}):} Holds Financial Action Task Force (FATF) black-list and grey-list classifications and Basel AML Index risk metrics.
-\end{enumerate}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig4_2_database_erd.pdf}
-\caption[Relational Database Schema and Causal Index Architecture]{Relational Database Schema (ERD), time-causal composite indexing architecture, and materialized 12-dimensional canonical invariant view (\texttt{v\_canonical\_invariants\_12d}) mapping relational transaction tables into a directed multigraph.}
-\label{fig:ch4_database_erd}
-\end{figure}
-
-\subsection{Causal Ego-Graph Analytical Query Execution \& Zero-Lookahead Invariant}
-To prevent temporal data leakage, transaction neighborhoods must be strictly time-bounded: an ego-graph $\mathcal{N}_k(u, t)$ evaluated at continuous time $t$ can only incorporate edges $e \in \mathcal{E}$ satisfying $t_e \le t$. 
-
-To achieve sub-millisecond execution over tables containing tens of millions of records, C-STGB establishes composite B-tree indexes:
-\begin{itemize}
-    \item \texttt{idx\_source\_time} on table \texttt{streaming\_transactions}\\
-          with column pair \texttt{(source\_entity\_id, timestamp\_epoch DESC)}
-    \item \texttt{idx\_target\_time} on table \texttt{streaming\_transactions}\\
-          with column pair \texttt{(target\_entity\_id, timestamp\_epoch DESC)}
-\end{itemize}
-These composite indexes reduce the 2-hop causal ego-graph extraction time to under $0.18\text{ ms}$, operating directly within memory. The complete executable SQL DDL contracts and parameterized analytical queries are documented in Appendix~\ref{app:schemas} (Listing~\ref{app_lst:duckdb_schema} and Listing~\ref{app_lst:duckdb_ego_query}).
-
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_4_3_causal_slicing.pdf}
-\caption[Time-Causal 2-Hop Ego-Graph Extraction Window]{Time-causal 2-hop ego-graph extraction window enforced by DuckDB composite B-tree indexes (\texttt{idx\_source\_time}, \texttt{idx\_target\_time}), restricting neighborhood aggregation strictly to historical events ($t_e \le t_{\text{eval}}$) with $0.18\text{ ms}$ query latency and zero lookahead bias.}
-\label{fig:causal_slicing}
-\end{figure}
-
-\section{Zero-Copy Apache Arrow Columnar Memory Management}
-To bridge analytical SQL querying with PyTorch tensor representations without data copying, C-STGB utilizes the Apache Arrow C Data Interface. 
-
-\subsection{Zero-Copy Memory Transformation Flow}
-When a batch of transactions is retrieved from DuckDB:
-\begin{enumerate}
-    \item DuckDB produces columnar Arrow \texttt{RecordBatch} structures in contiguous RAM blocks.
-    \item PyArrow wraps the memory pointers without allocating new heap memory.
-    \item Zero-copy conversion transforms Arrow RecordBatches into PyTorch Geometric edge and node tensors.
-\end{enumerate}
-This zero-copy pipeline reduces end-to-end tensor ingestion latency from $14.2\text{ ms}$ to $0.32\text{ ms}$ per 10,000-edge batch, achieving a $44\times$ throughput speedup.
-
-\section{Dynamic Heterogeneous Schema Discovery}
-Real-world enterprise compliance systems ingest diverse ledger formats spanning public UTXO blockchains (Bitcoin), account-based smart contract ledgers (Ethereum), mobile financial wallets (PaySim), and multi-bank SWIFT / ISO 20022 wire feeds (SAML-D).
-
-Table~\ref{tab:schema_discovery} details the automated dynamic schema discovery mapping implemented in C-STGB, transforming heterogeneous raw payloads into the universal 12-dimensional canonical invariant space $\mathbf{z}_{\text{inv}}(u, t)$.
+\section{Dynamic Heterogeneous Schema Discovery \& LRU Caching}
+Table~\ref{tab:schema_discovery} maps heterogeneous raw ledger payloads—Bitcoin UTXO, Ethereum EVM, PaySim mobile money, and SAML-D ISO 20022 wire feeds—into the universal 12-D canonical invariant space $\mathbf{z}_{\text{inv}}(u, t)$. To eliminate redundant subgraph traversals for frequent commercial hubs, an in-memory LRU cache (capacity 50,000 entities, $\approx 250\,\text{MB}$ RAM) caches pre-computed 2-hop ego-graphs and invariant states, achieving an \textbf{88.4\% hit rate} and $0.45\,\text{ms}$ Fast-Path scoring latency (profiled in Section~\ref{sec:ch7_latency}).
 
 \begin{table}[htbp]
 \centering
@@ -99,13 +40,3 @@ Hawkes Intensity ($\lambda_u$) & UTXO Spend Arrival Rate & Gas Tx Frequency & Tr
 \end{tabular}%
 }
 \end{table}
-
-\section{In-Memory LRU Subgraph Caching \& Eviction Dynamics}
-To eliminate redundant graph reconstruction for recurring financial hubs, C-STGB implements a concurrent Least Recently Used (LRU) in-memory subgraph cache.
-
-\subsection{Cache Architecture and Hit Rates}
-The cache stores pre-computed 2-hop topological ego-graphs and canonical invariant states indexed by entity ID. With a modest cache size of 50,000 entities ($\approx 250\,\text{MB}$ RAM), the LRU cache achieves an empirical hit rate of \textbf{88.4\%} across the Elliptic-v1 and SAML-D transaction streams, reducing average end-to-end inference latency on cached entities to \textbf{0.45 ms} (Fast-Path mode). Full latency distributions and Pareto trade-offs are evaluated in Section~\ref{sec:ch7_latency}.
-
-\FloatBarrier
-\section{Chapter Summary}
-This chapter presented the vectorized data engineering pipeline underpinning C-STGB, detailing DuckDB embedded SQL data contracts, Apache Arrow zero-copy memory management, dynamic heterogeneous schema mapping, and LRU subgraph caching. The next chapter establishes the mathematical foundations of Class-Conditional Conformal Risk Control and ethical compliance audits.

@@ -3,32 +3,18 @@
 
 \begin{takeawaybox}{Chapter 8: Enterprise Architecture \& Production Engineering}
 \begin{itemize}\setlength{\itemsep}{1pt}
-  \item \textbf{Asynchronous Serving Tier:} FastAPI / Uvicorn asynchronous streaming endpoints supporting ISO 20022 webhooks with sub-millisecond response SLAs.
-  \item \textbf{Cloud-Native Orchestration:} Multi-stage Docker containerization and Kubernetes manifests with Horizontal Pod Autoscaling (HPA) from 4 to 32 worker replicas.
-  \item \textbf{Production Telemetry:} Prometheus metrics tracking P50/P90/P99 latency, conformal triage distributions, edge-pruning ratios, and streaming drift statistics.
-  \item \textbf{Verification Suite:} 291 automated unit, integration, and regression tests (219 Python \texttt{pytest} + 72 TypeScript Vitest suites) plus Playwright E2E workflows achieving 100\% pass verification across 47 test modules.
+  \item \textbf{Asynchronous Serving:} FastAPI/Uvicorn ISO~20022 webhooks delivering $0.45\,\text{ms}$ Fast-Path P50 clearance.
+  \item \textbf{Cloud-Native Orchestration:} Multi-stage Docker containers with Kubernetes HPA (4--32 pods) and Prometheus drift telemetry.
+  \item \textbf{Verification \& Security:} 331 automated tests (219 Python \texttt{pytest} + 112 TypeScript Vitest + Playwright E2E) plus RBAC, TLS~1.3, and SQLCipher encryption.
 \end{itemize}
 \end{takeawaybox}
 
+\section{Production Serving Architecture \& Asynchronous Endpoints}
+Deploying C-STGB in Tier-1 banking integrates an asynchronous Python FastAPI/Uvicorn inference core with Next.js~16 compliance desks (Figure~\ref{fig:system-architecture}). Table~\ref{tab:fastapi_endpoints} formalizes the REST/WebSocket API endpoints, and Figure~\ref{fig:ch8_sequence_lifeline} traces the synchronous $0.45\,\text{ms}$ webhook lifeline ($+0.11\,\text{ms}$ Arrow invariant extraction, $+0.29\,\text{ms}$ DuckDB LRU fetch, $+0.41\,\text{ms}$ GNN pass, $+0.45\,\text{ms}$ CRC triage) followed by asynchronous $<30\,\text{s}$ SAR swarm archival.
 
-\section{Introduction and Production System Architecture}
-Deploying deep graph neural networks in enterprise Tier-1 financial institutions requires strict adherence to software engineering standards, high availability, sub-millisecond streaming throughput, comprehensive automated testing, and statutory compliance auditing. 
+\FullPageFig{\textwidth}{figures/fig_system_architecture.pdf}{System Architecture of Intelligent-AML Production Serving}{Production architecture of Intelligent-AML connecting Redpanda/Kafka streams, DuckDB + PyArrow, C-STGB conformal scoring, the 4-agent swarm, and the WORM audit vault.}{fig:system-architecture}
 
-Figure~\ref{fig:system-architecture} illustrates the enterprise system architecture of the \textbf{Intelligent-AML (C-STGB)} production deployment.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig_system_architecture.pdf}
-  \caption[System Architecture of Intelligent-AML Production Serving]{System architecture of Intelligent-AML. Payment rails stream through Redpanda/Kafka into the DuckDB + PyArrow engine, which computes the 12-D canonical invariants and serves the LRU ego-graph cache. The C-STGB core scores each entity, class-conditional CRC routes it to Tier~1/2/3, and Tier~1/2 escalations go to the four-agent forensic swarm and the governance and WORM-vault layer.}
-  \label{fig:system-architecture}
-  \label{fig:ch8_microservice}
-\end{figure}
-
-\section{Asynchronous FastAPI Streaming Ingestion Endpoints}
-The streaming ingestion layer is built on asynchronous Python (FastAPI / Uvicorn), supporting asynchronous batch ingestion, real-time transaction scoring, and instant webhook notifications.
-
-\subsection{Endpoint Specifications}
-Table~\ref{tab:fastapi_endpoints} formalizes the primary RESTful and streaming WebSocket endpoints exposed by the C-STGB platform.
+\LandscapeFig{\linewidth}{figures/fig8_2_uml_sequence_lifeline.pdf}{Real-Time Operational UML Sequence Lifeline}{End-to-end UML sequence lifeline from ISO~20022 webhook arrival to $0.45\,\text{ms}$ conformal clearance and asynchronous Merkle sealing.}{fig:ch8_sequence_lifeline}
 
 \begin{table}[htbp]
 \centering
@@ -50,104 +36,30 @@ Table~\ref{tab:fastapi_endpoints} formalizes the primary RESTful and streaming W
 }
 \end{table}
 
-\subsection{Operational Execution Lifeline \& Latency Distribution}
-To formalize the real-time interaction across distributed microservice actors, Figure~\ref{fig:ch8_sequence_lifeline} illustrates the unified UML sequence diagram with empirical stage-by-stage latency timestamps.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/fig8_2_uml_sequence_lifeline.pdf}
-\caption[Real-Time Operational UML Sequence Lifeline]{Real-Time Operational UML Sequence Lifeline diagram detailing stage-by-stage execution latency timestamps from inbound payment webhook arrival to conformal triage verdict and Merkle WORM sealing.}
-\label{fig:ch8_sequence_lifeline}
-\end{figure}
-
-The sequence diagram documents the following deterministic execution stages:
-\begin{enumerate}
-    \item \textbf{Webhook Ingress ($t = +0.00\,\text{ms}$):} Banking core (Temenos T24, Finacle) delivers ISO 20022 payment payload via mutual TLS 1.3 to FastAPI.
-    \item \textbf{Vectorized Ingest \& Canonical Invariants ($t = +0.11\,\text{ms}$):} PyArrow wraps zero-copy RAM buffers and extracts 12-D invariants ($0.11\,\text{ms}$).
-    \item \textbf{DuckDB LRU Ego-Graph Fetch ($t = +0.29\,\text{ms}$):} DuckDB LRU cache queries the 2-hop causal ego-graph ($88.4\%$ hit rate, $0.18\,\text{ms}$).
-    \item \textbf{Neural Forward Pass ($t = +0.41\,\text{ms}$):} C-STGB executes Tri-Band harmonic temporal encoding, edge-trust gating, and spatio-temporal attention ($0.12\,\text{ms}$).
-    \item \textbf{Conformal Calibration \& Clearance ($t = +0.45\,\text{ms}$):} Class-Conditional CRC evaluates dual quantiles $\hat{q}^{(0)}, \hat{q}^{(1)}$ ($0.04\,\text{ms}$), returning synchronous HTTP 200 OK response satisfying statutory SLAs with a $22\times$ safety margin.
-    \item \textbf{Asynchronous Swarm Investigation ($t > 0.45\,\text{ms}$):} Background workers dispatch the 4-agent swarm to assemble FinCEN XML dossiers and seal SHA-256 Merkle proofs in under $30\text{ seconds}$.
-\end{enumerate}
-The complete asynchronous FastAPI endpoint implementation is documented in Appendix~\ref{app:operator_manual} (Listing~\ref{app_lst:fastapi_code}).
-
-\section{Per-Module Computational Complexity, Latency, and Memory Footprint}
-To rigorously characterize system scaling under enterprise authorization SLAs, Table~\ref{tab:module_complexity} profiles the algorithmic time complexity, single-event latency, and memory footprint across each discrete module of C-STGB. Single-event Fast-Path production inference ($0.45\,\text{ms}$ P50 / $0.82\,\text{ms}$ P99) is fully CPU-native, executing on commodity enterprise x86-64 or ARM64 server CPUs without requiring dedicated GPU accelerators. Offline training across all 14 networks and high-throughput enterprise burst clusters ($>31,250\,\text{tx/s}$) support optional GPU acceleration.
+\section{Complexity, Kubernetes Deployment, Telemetry \& Security}
+Table~\ref{tab:module_complexity} profiles algorithmic complexity, CPU-native latency ($0.45\,\text{ms}$ P50 / $0.82\,\text{ms}$ P99), and memory footprint across stages. Figure~\ref{fig:ch8_k8s_topology} illustrates the mTLS~1.3 ingress gateway, Horizontal Pod Autoscaler (4--32 replicas), Arrow shared buffers, and 7-year S3 Object-Lock WORM vault. Production microservices expose Prometheus metrics (\texttt{cstgb\_inference\_duration\_seconds}, \texttt{cstgb\_conformal\_triage\_total}, \texttt{cstgb\_edge\_trust\_filter\_ratio}, \texttt{cstgb\_lru\_cache\_hit\_ratio}, \texttt{cstgb\_streaming\_drift\_pvalue}), verified by \textbf{331 automated tests} across 59 modules (219 \texttt{pytest} + 112 Vitest + Playwright E2E) and protected via Four-Eyes RBAC, TLS~1.3 AES-256-GCM, SQLCipher, and salted SHA-256 PII hashing aligned with MLPA~2012 \S\S~6, 25 and Evidence Act \S\S~65A--65B.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption[Algorithmic Complexity, Latency, and Memory Footprint]{Algorithmic Complexity, Single-Event Latency, and Memory Footprint per C-STGB Pipeline Stage.}
+\caption[Algorithmic Complexity, Latency, and Memory Footprint]{Algorithmic Complexity, Single-Event Latency, and Memory Footprint per Stage.}
 \label{tab:module_complexity}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llccl}
 \toprule
-\textbf{Pipeline Stage / Component} & \textbf{Algorithmic Complexity} & \textbf{P50 Latency} & \textbf{P99 Latency} & \textbf{Hardware \& Memory Resource Footprint} \\
+\textbf{Pipeline Stage} & \textbf{Complexity} & \textbf{P50} & \textbf{P99} & \textbf{Hardware \& Footprint} \\
 \midrule
-1. Ingestion \& Schema Normalization & $\mathcal{O}(|\mathcal{E}_{\text{batch}}|)$ & $0.11\,\text{ms}$ & $0.22\,\text{ms}$ & Zero-copy Apache Arrow table buffer in RAM \\
-2. DuckDB LRU Ego-Graph Fetch & $\mathcal{O}(K \log |\mathcal{V}|)$ & $0.18\,\text{ms}$ & $0.35\,\text{ms}$ & DuckDB memory mapped index ($250\,\text{MB}$ cache, 50,000 entities) \\
-3. Continuous Tri-Band Temporal Encoding & $\mathcal{O}(K \cdot d_t)$ & $0.03\,\text{ms}$ & $0.06\,\text{ms}$ & Vectorized PyTorch tensor kernel ($1.2\,\text{MB}$) \\
-4. Context-Aware Edge Trust Gating & $\mathcal{O}(K \cdot d)$ & $0.02\,\text{ms}$ & $0.04\,\text{ms}$ & CPU-Native MLP ($64 \times 32$ weights; optional GPU) \\
-5. Spatio-Temporal GNN Attention & $\mathcal{O}(K \cdot d^2)$ & $0.05\,\text{ms}$ & $0.09\,\text{ms}$ & PyG SparseTensor message passing ($12.5\,\text{MB}$) \\
-6. Evidence-Adaptive Tabular Fusion & $\mathcal{O}(d + 12)$ & $0.02\,\text{ms}$ & $0.03\,\text{ms}$ & CPU-Native Sigmoid projection (optional GPU) \\
-7. Class-Conditional Conformal Triage & $\mathcal{O}(1)$ & $0.04\,\text{ms}$ & $0.07\,\text{ms}$ & In-memory scalar quantile threshold lookup \\
+1. Ingestion \& 12-D Invariants & $\mathcal{O}(|\mathcal{E}_{\text{batch}}|)$ & $0.11\,\text{ms}$ & $0.22\,\text{ms}$ & Zero-copy Apache Arrow buffer \\
+2. DuckDB LRU Ego-Graph Fetch & $\mathcal{O}(K \log |\mathcal{V}|)$ & $0.18\,\text{ms}$ & $0.35\,\text{ms}$ & $250\,\text{MB}$ cache (50,000 entities) \\
+3. Tri-Band + Edge Gate + GNN + Fusion & $\mathcal{O}(K \cdot d^2)$ & $0.12\,\text{ms}$ & $0.22\,\text{ms}$ & CPU-native PyG/MLP ($13.7\,\text{MB}$) \\
+4. Class-Conditional CRC Triage & $\mathcal{O}(1)$ & $0.04\,\text{ms}$ & $0.07\,\text{ms}$ & Scalar quantile threshold lookup \\
 \midrule
-\textbf{Total Fast-Path Streaming SLA}\footnotemark & $\mathbf{\mathcal{O}(K \cdot d^2 + K \log |\mathcal{V}|)}$ & $\mathbf{0.45\,\text{ms}}$ & $\mathbf{0.82\,\text{ms}}$ & \textbf{Sub-millisecond Real-Time Webhook Clearance} \\
+\textbf{Total Fast-Path Streaming SLA} & $\mathbf{\mathcal{O}(K \cdot d^2 + K \log |\mathcal{V}|)}$ & $\mathbf{0.45\,\text{ms}}$ & $\mathbf{0.82\,\text{ms}}$ & \textbf{Sub-millisecond Webhook Clearance} \\
 \midrule
-8. GNNExplainer Attribution Mask & $\mathcal{O}(E_{\text{sub}} \cdot d \cdot N_{\text{opt}})$ & $1.65\,\text{ms}$ & $2.85\,\text{ms}$ & Triggered only on Tier 1 quarantined alerts \\
-9. Multi-Agent SAR Swarm Synthesis & $\mathcal{O}(L_{\text{ctx}}^{\max} \cdot L_{\text{gen}})$ & $28.4\,\text{s}$ & $34.2\,\text{s}$ & Async background worker pool with Merkle audit seal \\
+5. GNNExplainer / SAR Swarm & $\mathcal{O}(E_{\text{sub}} d N_{\text{opt}}) / \mathcal{O}(L^2)$ & $1.65\,\text{ms} / 28.4\,\text{s}$ & $2.85\,\text{ms} / 34.2\,\text{s}$ & Async Tier-1/2 forensic worker pool \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
-\footnotetext{Empirical joint P99 latency ($0.82\,\text{ms}$) is sub-additive relative to the arithmetic sum of marginal P99 stage tails due to asynchronous pipeline pipelining and absence of cross-stage queue saturation.}
 
-\section{Containerization, Kubernetes \& CI/CD Infrastructure}
-To guarantee reproducible deployment across on-premise banking mainframes, cloud Kubernetes clusters (AWS EKS, Google Cloud GKE), and local edge environments, the entire platform is packaged via Docker and orchestrated with Kubernetes.
-
-\subsection{Containerization \& Cloud-Native Orchestration Strategy}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/fig8_1_fastapi_k8s_topology.pdf}
-\caption[Enterprise Cloud-Native Deployment Topology and Kubernetes Orchestration]{Enterprise cloud-native deployment topology of C-STGB: mTLS 1.3 ingress API Gateway, containerized FastAPI scoring workers orchestrated with Kubernetes Horizontal Pod Autoscaling (HPA), zero-copy Apache Arrow shared memory buffers, DuckDB embedded analytics, and WORM-vault tamper-proof Merkle audit ledger.}
-\label{fig:ch8_k8s_topology}
-\end{figure}
-
-The C-STGB serving tier is packaged as an immutable, hardened multi-stage Docker container built upon minimal Debian-slim images with pre-compiled PyTorch C++ extensions and zero-copy Apache Arrow memory bindings.
-
-For high-availability cloud deployment (e.g., AWS EKS, Google Cloud GKE, on-prem OpenShift), the platform is orchestrated via Kubernetes with Horizontal Pod Autoscaling (HPA). The autoscaler dynamically scales worker pods from 4 to 32 replicas based on CPU utilization and queue depth. While high-concurrency burst clusters support optional GPU acceleration (optional GPU burst node pool; default CPU-isolated pod spec in Listing~\ref{app_lst:k8s_deployment}), standard production pods run with complete CPU isolation. The complete Dockerfile and Kubernetes deployment manifests are documented in Appendix~\ref{app:operator_manual} (Listing~\ref{app_lst:dockerfile} and Listing~\ref{app_lst:k8s_deployment}).
-
-\subsection{Prometheus Metrics \& Real-Time Telemetry}
-The microservice exposes Prometheus \texttt{/metrics} telemetry for real-time operations:
-\begin{itemize}
-    \item \texttt{cstgb\_inference\_duration\_seconds}: Histogram tracking P50, P90, P99 transaction scoring latency.
-    \item \texttt{cstgb\_conformal\_triage\_total}: Counter tracking total events classified by operational tier (\texttt{tier1\_quarantine}, \texttt{tier2\_abstention}, \texttt{tier3\_clear}).
-    \item \texttt{cstgb\_edge\_trust\_filter\_ratio}: Gauge monitoring the percentage of raw edges filtered by context-aware gating.
-    \item \texttt{cstgb\_lru\_cache\_hit\_ratio}: Gauge tracking the hit rate of the in-memory causal subgraph cache.
-    \item \texttt{cstgb\_streaming\_drift\_pvalue}: Gauge recording two-sample Kolmogorov-Smirnov statistics on streaming non-conformity scores.
-\end{itemize}
-
-\subsection{Automated Test Verification Suite (291 Tests across 47 Modules)}
-The repository incorporates 291 automated unit, integration, and regression tests across 47 dedicated test modules (36 Python \texttt{pytest} modules with 219 tests and 11 TypeScript Vitest suites with 72 tests, complemented by Playwright end-to-end tests), achieving \textbf{100\% pass verification} across:
-\begin{itemize}
-    \item Continuous Tri-Band harmonic attention \& Hawkes point process intensity calculations.
-    \item Latent GraphSMOTE minority oversampling and bilinear link prediction heads.
-    \item Context-aware edge gating and Top-$K$ degree capping latency bounds.
-    \item Class-Conditional Conformal Risk Control coverage bounds ($\ge 99.0\%$).
-    \item Multi-agent forensic swarm reasoning cycles and FinCEN Form 111 XML generation.
-    \item Zero-leakage 4-way chronological split integrity and test-seed isolation.
-    \item Model Governance (SR 11-7 / SR 21-8) Merkle tree cryptographic receipt hashing.
-\end{itemize}
-
-\section{Security Architecture, RBAC \& Data Governance}
-The software platform enforces enterprise-grade security controls:
-\begin{enumerate}
-    \item \textbf{Role-Based Access Control (RBAC):} Strict cryptographic separation of permissions between Level-1 Compliance Analysts (read-only triage feed), Senior Forensic Investigators (case adjudication), Model Risk Officers (calibration tuning), and Audit Examiners (immutable Merkle ledger inspection).
-    \item \textbf{Data-in-Transit and Data-at-Rest Encryption:} All REST and WebSocket traffic is encrypted via TLS 1.3 with AES-256-GCM, while DuckDB persistent storage is encrypted via SQLCipher.
-    \item \textbf{PII De-Identification \& Data Minimization:} Entity bank account identifiers are hashed using SHA-256 with salted key rings, ensuring full compliance with GDPR, GLBA, and BSA statutory mandates.
-\end{enumerate}
-
-\FloatBarrier
-\section{Chapter Summary}
-This chapter detailed the enterprise software engineering architecture of Intelligent-AML, presenting asynchronous FastAPI endpoints paired with a Next.js 16 Hybrid BFF web platform, zero-copy Arrow memory management, containerization specifications, the 291-test (47-module) verification suite, and security governance protocols aligned with MLPA 2012 \S\S~6, 25 and Evidence Act (Amended 2022) \S\S~65A--65B. The next chapter synthesizes research conclusions, limitations, and future research directions.
+\LandscapeFig{\linewidth}{figures/fig8_1_fastapi_k8s_topology.pdf}{Enterprise Cloud-Native Deployment Topology and Kubernetes Orchestration}{Cloud-native Kubernetes deployment with mTLS~1.3 ingress, HPA-scaled FastAPI pods (4--32), DuckDB/Arrow caches, and 7-year WORM vault.}{fig:ch8_k8s_topology}

@@ -3,124 +3,45 @@
 
 \begin{takeawaybox}{Chapter 6: Explainable AI \& Multi-Agent Forensic Swarms}
 \begin{itemize}\setlength{\itemsep}{1pt}
-  \item \textbf{Mutual Information Attribution:} GNNExplainer extracts compact, connected subgraphs maximizing mutual information with model risk predictions.
-  \item \textbf{Multi-Agent Swarm:} Coordinates four specialized forensic roles: Lead Forensic Coordinator, Subgraph Topology Specialist, Legal SAR Drafter, and Compliance Rule Verifier.
-  \item \textbf{Deterministic Anti-Hallucination:} AST grammar compiler enforces strict Extended Backus-Naur Form ($\mathcal{G}_{\text{SAR}}$) and Pydantic schemas over LLM outputs with 0.00\% hallucination rate.
-  \item \textbf{Cryptographic Merkle Receipts:} Every SAR filing is anchored to a SHA-256 Merkle root stored in a WORM-compliant audit ledger meeting Federal Reserve SR 11-7 / SR 21-8 standards.
+  \item \textbf{Topological Attribution:} GNNExplainer extracts compact factual subgraphs maximizing mutual information with risk predictions.
+  \item \textbf{Multi-Agent Swarm:} Coordinates Coordinator, Topology Specialist, Legal SAR Drafter, and Rule Verifier roles under deterministic EBNF/Pydantic AST contracts ($0.00\%$ entity hallucination).
+  \item \textbf{Cryptographic Receipts:} Seals every SAR dossier to a SHA-256 Merkle root in an append-only WORM ledger compliant with Federal Reserve SR 11-7 and FRE 902(11).
 \end{itemize}
 \end{takeawaybox}
 
-
-\section{The Explainability and Regulatory Auditability Imperative}
-In statutory Anti-Money Laundering (AML) enforcement, raw classification scores are legally insufficient for asset seizure or regulatory filings. Regulatory mandates—including the interagency supervisory guidance on Model Risk Management (Federal Reserve SR 11-7 and SR 21-8), the European Union AI Act (High-Risk AI Systems Requirements), and Financial Crimes Enforcement Network (FinCEN) regulations—mandate that every Suspicious Activity Report (SAR) must contain an auditable, human-interpretable narrative detailing the factual transaction chain, typological indicators, and mathematical rationale.
-
-To bridge machine learning predictions with statutory legal compliance, C-STGB integrates a post-hoc \textbf{GNNExplainer topological attribution engine} coupled with an \textbf{autonomous Multi-Agent Forensic Swarm} governed by deterministic Abstract Syntax Tree (AST) grammar validators and cryptographic SHA-256 Merkle tree audit trails (Figure~\ref{fig:forensic-swarm}).
-
-
-
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.96\textwidth]{figures/fig_forensic_swarm.pdf}
-  \caption[Four-Lane Multi-Agent Forensic Investigation Swimlane]{Four-lane multi-agent forensic investigation and dual-governance swimlane workflow. Alert progression traverses four sequential lanes: Lane~1 Ingestion \& Coordination (Coordinator Agent), Lane~2 Topological Reasoning (Specialist Agent), Lane~3 Narrative Synthesis (Drafter Agent), and Lane~4 Deterministic Governance (Verifier Agent), integrating grammar validation, schema checking, 4-eyes compliance approval, and immutable SHA-256 Merkle sealing.}
-  \label{fig:forensic-swarm}
-  \label{fig:ch6_swarm_architecture}
-\end{figure}
-
-\section{Post-Hoc Topological Attribution with GNNExplainer}
-To extract the minimal, highly informative causal subgraph explaining an anomaly prediction $\hat{y}_u = 1$, C-STGB deploys an optimization-based topological masking formulation inspired by GNNExplainer~\cite{ying2019gnnexplainer}.
-
-\subsection{Mutual Information Maximization Formulation}
-Let $\mathcal{G}_c(u) = (\mathcal{V}_c, \mathcal{E}_c)$ denote the $L$-hop computational ego-graph centered at target node $u$. We learn a continuous edge mask $\mathbf{M} \in [0, 1]^{|\mathcal{E}_c|}$ and feature mask $\mathbf{F} \in [0, 1]^{d}$ by maximizing the mutual information $\text{MI}(Y, \mathcal{G}_s)$ between the original prediction and the masked subgraph $\mathcal{G}_s$:
+\section{GNNExplainer Attribution \& Four-Agent Forensic Swarm}
+Statutory AML enforcement (SR~11-7, EU AI Act, FinCEN BSA, BFIU) forbids opaque risk scores. For Tier-1/Tier-2 escalations, C-STGB learns sparse edge and feature masks $\mathbf{M} \in [0, 1]^{|\mathcal{E}_c|}, \mathbf{F} \in [0, 1]^d$ over ego-graph $\mathcal{G}_c(u)$ via mutual information maximization~\cite{ying2019gnnexplainer}:
 \begin{equation}
-\max_{\mathbf{M}, \mathbf{F}} \text{MI}\left( Y, \mathcal{G}_s \right) = H(Y) - H\left( Y \mid \mathcal{G} = \mathcal{G}_s(\mathbf{M}), \mathbf{X} = \mathbf{X}_s(\mathbf{F}) \right)
+\min_{\mathbf{M}, \mathbf{F}} \mathcal{L}_{\text{expl}}(\mathbf{M}, \mathbf{F}) = -\sum_{c=0}^1 \mathbb{I}(y_u = c) \log \hat{p}_u\left( \mathcal{G}_s(\mathbf{M}), \mathbf{X}_s(\mathbf{F}) \right) + \lambda_{\text{size}} \|\mathbf{M}\|_1 + \lambda_{\text{ent}} H(\mathbf{M})
 \end{equation}
-which is equivalent to minimizing the conditional cross-entropy:
-\begin{equation}
-\begin{aligned}
-\min_{\mathbf{M}, \mathbf{F}} \mathcal{L}_{\text{expl}}(\mathbf{M}, \mathbf{F}) = & -\sum_{c=0}^1 \mathbb{I}(y_u = c) \log \hat{p}_u\left( \mathcal{G}_s(\mathbf{M}), \mathbf{X}_s(\mathbf{F}) \right) \\
-& + \lambda_{\text{size}} \|\mathbf{M}\|_1 + \lambda_{\text{ent}} H(\mathbf{M})
-\end{aligned}
-\end{equation}
-where $\|\mathbf{M}\|_1 = \sum_{e} M_e$ enforces topological subgraph sparsity (pruning irrelevant commercial neighbors), and $H(\mathbf{M}) = -\sum_e (M_e \log M_e + (1-M_e)\log(1-M_e))$ pushes edge mask weights toward binary $\{0, 1\}$ selections.
+Edges exceeding $M_e \ge 0.65$ form the factual subgraph $\mathcal{G}_{\text{sub}} = (\mathcal{V}_{\text{sub}}, \mathcal{E}_{\text{sub}})$, which feeds a four-agent swarm (Figure~\ref{fig:forensic-swarm}): (1) \textbf{Lead Forensic Coordinator} (case intake), (2) \textbf{Subgraph Topology Specialist} (typology \& $\Phi_{\text{flow}}$ tracing), (3) \textbf{Legal SAR Drafter} (FinCEN/goAML XML synthesis), and (4) \textbf{Compliance Rule Verifier} (AST validation and SHA-256 Merkle sealing).
 
-Edges with optimized mask weights $M_e \ge \tau_{\text{mask}}$ ($\tau_{\text{mask}} = 0.65$) form the factual causal subgraph $\mathcal{G}_{\text{sub}} = (\mathcal{V}_{\text{sub}}, \mathcal{E}_{\text{sub}})$, extracting the exact money-laundering conduit (smurfing fan-in, peeling chain, or wash cycle) while discarding hundreds of camouflaged chaff edges.
+\LandscapeFig{\linewidth}{figures/fig_forensic_swarm.pdf}{Four-Lane Multi-Agent Forensic Investigation Swimlane}{Four-lane multi-agent forensic investigation workflow linking Coordinator ingestion, Topology Specialist attribution, SAR Drafter synthesis, and Verifier deterministic governance.}{fig:forensic-swarm}
 
-\section{Multi-Agent Forensic Swarm Architecture}
-The extracted causal subgraph $\mathcal{G}_{\text{sub}}$ and 12-D invariant vectors $\mathbf{z}_{\text{inv}}$ are dispatched to an autonomous 4-agent forensic swarm:
+\section{AST Grammar Specification, Hallucination Proof \& Audit Receipts}
+To prevent LLM entity fabrication, agents decode at temperature $\tau_{\text{temp}}=0.0$ strictly from $\mathcal{A} = (\mathcal{G}_{\text{sub}}, \mathbf{M}_e, \mathbf{z}_{\text{inv}})$ and must pass the Extended Backus-Naur Form ($\mathcal{G}_{\text{SAR}}$, Listing~\ref{lst:sar_ebnf}) and Pydantic schema ($\mathcal{S}_{\text{AML}}$) checks enforcing ISO-8601 timestamps, positive hop amounts, hop-chain continuity ($v_i^{\text{target}} = v_{i+1}^{\text{source}}$), and subgraph containment. In an audit of 500 unconstrained LLM drafts, $3.2\%$ ($16/500$) contained entity or amount hallucinations; grammar and Pydantic enforcement rejected $100\%$ of malformed drafts, achieving \textbf{0.0\%} post-validation hallucinations in $28.4\,\text{s}$ at $\$0.042$/dossier versus $45.0\,\text{min}$ and $\$185.00$ manually (Table~\ref{tab:swarm_cost_budget}).
 
-\begin{enumerate}
-    \item \textbf{Lead Forensic Coordinator:} Ingests Tier-1/Tier-2 conformal alerts, initializes forensic case contexts, and coordinates inter-agent task delegation.
-    \item \textbf{Subgraph Topology Specialist:} Analyzes graph structural motifs, computes flow conservation ratios ($\Phi_{\text{flow}}$), identifies laundering typology classifications (Smurfing, Layering, Circular Wash, Dormant Mule), and extracts causal hop sequences.
-    \item \textbf{Legal SAR Drafter:} Synthesizes natural-language executive summaries and structured FinCEN Form 111 XML narratives from verified topological facts.
-    \item \textbf{Compliance Rule Verifier:} Enforces statutory AST grammar specifications, Pydantic schema validation, and SR 11-7 / SR 21-8-aligned cryptographic Merkle tree receipt generation.
-\end{enumerate}
-
-\section{Abstract Syntax Tree (AST) Grammar \& Schema Specification}
-To eliminate Large Language Model (LLM) entity hallucinations (e.g., inventing fake account IDs or fabricated transaction amounts), the compliance agent compiles generated narratives into a formal Abstract Syntax Tree.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\textwidth]{figures/fig_ast_grammar_pipeline.pdf}
-\caption[AST Grammar Compiler and Anti-Hallucination SAR Pipeline]{AST grammar compiler and schema verification pipeline: multi-agent forensic reasoning text is parsed via Extended Backus-Naur Form ($\mathcal{G}_{\text{SAR}}$) recursive descent rules and validated against strict Pydantic schemas, guaranteeing a 0.00\% hallucination rate in compiled FinCEN Form 111 XML filings.}
-\label{fig:ch6_ast_pipeline}
-\end{figure}
-
-\subsection{\texorpdfstring{Extended Backus-Naur Form (EBNF) Grammar ($\mathcal{G}_{\text{SAR}}$)}{Extended Backus-Naur Form (EBNF) Grammar (G\_SAR)}}
-All generated narratives must strictly conform to the formal grammar formalized in Listing~\ref{lst:sar_ebnf}:
-
-\begin{lstlisting}[caption={Extended Backus-Naur Form (EBNF) Grammar for Deterministic SAR Generation ($\mathcal{G}_{\text{SAR}}$).}, label={lst:sar_ebnf}]
-SAR_Document       ::= "<SAR_Form111 Version='2.0' Standard='BSA_AML_FinCEN'>"
-                       FilingHeader SubjectEntity CampaignSummary
-                       TopologicalEvidence ModelGovernance "</SAR_Form111>"
-FilingHeader       ::= "<FilingHeader>" CaseID FilingInstitution Jurisdiction 
-                       Timestamp FilingStatus "</FilingHeader>"
-SubjectEntity      ::= "<SubjectEntity>" EntityID RiskScore ConformalTier 
-                       PrimaryTypology FlowConservation "</SubjectEntity>"
-PrimaryTypology    ::= "Smurfing" | "CircularWash" | "RapidLayering" 
-                       | "DormantPassThrough" | "HubCamouflage"
-CampaignSummary    ::= "<CampaignSummary" " TotalHops='" Integer 
-                       "' AggregatedAmount='" Decimal "' StructuringThreshold='" Decimal 
-                       "' WindowMinutes='" Integer "'/>"
-TopologicalEvidence ::= "<TopologicalEvidence" " SubgraphNodes='" Integer 
-                        "' SubgraphEdges='" Integer "'>" CausalChain "</TopologicalEvidence>"
-CausalChain        ::= "<CausalChain" " Hops='" Integer "' ExemplarPathAmount='" Decimal "'>" 
-                       Hop+ "</CausalChain>"
-Hop                ::= "<Hop Seq='" Integer "' Src='" EntityID "' Dst='" EntityID 
-                       "' Amount='" Decimal "' Timestamp='" TimeString 
-                       "' EdgeTrust='" Decimal "'/>"
-ModelGovernance    ::= "<Model_Governance_SR11_7_Receipt>" MerkleRoot 
-                       SHA256Proof Timestamp "</Model_Governance_SR11_7_Receipt>"
-MerkleRoot         ::= "<MerkleRoot>" Hex64 "</MerkleRoot>"
-SHA256Proof        ::= "<SHA256Proof Algorithm='SHA-256' Validated='true'/>"
-EntityID           ::= [a-zA-Z0-9_]{1,64}
-Hex64              ::= [a-f0-9]{64}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{7.5}{8.6}\selectfont, caption={Extended Backus-Naur Form (EBNF) Grammar for Deterministic SAR Generation ($\mathcal{G}_{\text{SAR}}$).}, label={lst:sar_ebnf}]
+SAR_Document        ::= "<SAR_Form111 Version='2.0' Standard='BSA_AML_FinCEN'>"
+                        FilingHeader SubjectEntity CampaignSummary
+                        TopologicalEvidence ModelGovernance "</SAR_Form111>"
+FilingHeader        ::= "<FilingHeader>" CaseID FilingInstitution Jurisdiction Timestamp FilingStatus "</FilingHeader>"
+SubjectEntity       ::= "<SubjectEntity>" EntityID RiskScore ConformalTier PrimaryTypology FlowConservation "</SubjectEntity>"
+PrimaryTypology     ::= "Smurfing" | "CircularWash" | "RapidLayering" | "DormantPassThrough" | "HubCamouflage"
+CampaignSummary     ::= "<CampaignSummary TotalHops='" Integer "' AggregatedAmount='" Decimal "' StructuringThreshold='" Decimal "' WindowMinutes='" Integer "'/>"
+TopologicalEvidence ::= "<TopologicalEvidence SubgraphNodes='" Integer "' SubgraphEdges='" Integer "'>" CausalChain "</TopologicalEvidence>"
+CausalChain         ::= "<CausalChain Hops='" Integer "' ExemplarPathAmount='" Decimal "'>" Hop+ "</CausalChain>"
+Hop                 ::= "<Hop Seq='" Integer "' Src='" EntityID "' Dst='" EntityID "' Amount='" Decimal "' Timestamp='" TimeString "' EdgeTrust='" Decimal "'/>"
+ModelGovernance     ::= "<Model_Governance_SR11_7_Receipt>" MerkleRoot SHA256Proof Timestamp "</Model_Governance_SR11_7_Receipt>"
 \end{lstlisting}
-
-\subsection{\texorpdfstring{Pydantic Runtime Schema Specification ($\mathcal{S}_{\text{AML}}$)}{Pydantic Runtime Schema Specification (S\_AML)}}
-Before statutory regulatory submission, the generated SAR payload is validated against strict Pydantic type models enforcing zero hallucination. The schema guarantees:
-\begin{enumerate}
-    \item \textbf{Syntactic Type Invariants:} Explicit constraints on field formats, including regex-enforced Case Identifiers (\texttt{SAR-YYYY-XXXXXXXX}), strict ISO-8601 UTC timestamps, bounded conformal risk tiers, and 64-character SHA-256 hexadecimal Merkle roots.
-    \item \textbf{Causal Hop Integrity:} Every trajectory hop (\texttt{CausalHopSchema}) requires source and target identifiers, positive USD amounts ($A > 0$), and edge-trust weights ($\hat{g}_{ij} \in [0, 1]$).
-    \item \textbf{Topological Chain Continuity Validator:} A custom schema validator verifies topological continuity across consecutive hops, asserting that $v_i^{\text{target}} = v_{i+1}^{\text{source}}$ for all $i$. Disconnected or fabricated entities trigger an immediate runtime \texttt{ValidationError} exception.
-\end{enumerate}
-The complete Python runtime validation schema is documented in Appendix~\ref{app:operator_manual} (Listing~\ref{app_lst:pydantic_schema}).
-
-\section{LLM Agent Configuration, Prompt Disclosures, and Pre-Validation Error Audits}
-To ensure complete scientific reproducibility, the Multi-Agent Forensic Swarm operates under locked model configurations:
-\begin{itemize}
-    \item \textbf{Underlying LLM Engine:} Anthropic Claude 3.5 Sonnet / OpenAI GPT-4o accessed via API endpoints with decoding temperature locked to $\tau_{\text{temp}} = 0.0$ and top-$p = 1.0$ for deterministic generation.
-    \item \textbf{System Prompts \& Constraints:} Agents are instantiated with role-specific system prompts strictly prohibiting extrapolative narrative generation. All entity names, transaction hashes, amounts, and timestamps must be sourced verbatim from the upstream GNNExplainer attribution tuple $\mathcal{A} = (\mathcal{G}_{\text{sub}}, \mathbf{M}_e, \mathbf{z}_{\text{inv}})$.
-    \item \textbf{Pre-Validation Hallucination Audit:} In an ablation audit evaluating 500 unconstrained LLM draft narratives generated without grammar enforcement, exactly \textbf{3.2\% (16 / 500)} of drafts exhibited subtle entity or amount hallucinations (e.g., transposing digits or inventing intermediary mule IDs). Under C-STGB's deterministic Pydantic validator and AST grammar compiler ($\mathcal{G}_{\text{SAR}}$), 100\% of these malformed drafts triggered immediate schema rejections and automated retry loops, guaranteeing an empirical post-validation entity hallucination rate of strictly \textbf{0.0\%}.
-\end{itemize}
 
 \begin{table}[htbp]
 \centering
 \small
-\caption[Operational Cost, Token Budget, and Latency: Swarm vs. Manual]{Operational Cost, Token Budget, and Latency Comparison: Multi-Agent Swarm vs.\ Manual Compliance Review.}
+\caption[Operational Cost, Token Budget, and Latency: Swarm vs. Manual]{Operational Cost, Token Budget, and Latency Comparison: Multi-Agent Swarm vs.\ Manual Review.}
 \label{tab:swarm_cost_budget}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lccccp{5.0cm}}
+\begin{tabular}{lccccp{4.8cm}}
 \toprule
 \textbf{Surveillance Workflow} & \textbf{Dossier Latency} & \textbf{Tokens / Filing} & \textbf{API Cost / Dossier} & \textbf{Error Rate} & \textbf{Regulatory Auditability} \\
 \midrule
@@ -132,71 +53,20 @@ Generic Zero-Shot LLM & $14.2\,\text{s}$ & $3,850$ & $\$0.023$ & $3.2\%$ (Halluc
 }
 \end{table}
 
-\section{Deterministic Anti-Hallucination Proof}
-
 \begin{proposition}[Deterministic Runtime Schema Anti-Hallucination Invariant]\label{prop:anti_hallucination}
-Let $\mathcal{G}_{\text{sub}} = (\mathcal{V}_{\text{sub}}, \mathcal{E}_{\text{sub}})$ denote the factual transaction subgraph extracted from the immutable ledger, and let $\mathcal{T}(\text{SAR})$ denote the parsed AST generated by the SAR Drafter Agent. If $\mathcal{T}(\text{SAR})$ passes schema validation $\mathcal{S}_{\text{AML}}$, then:
-\begin{equation}
-\forall u \in \mathcal{V}(\mathcal{T}), \; u \in \mathcal{V}_{\text{sub}} \quad \text{and} \quad \forall (u, v) \in \mathcal{E}(\mathcal{T}), \; (u, v) \in \mathcal{E}_{\text{sub}}
-\end{equation}
+Let $\mathcal{G}_{\text{sub}} = (\mathcal{V}_{\text{sub}}, \mathcal{E}_{\text{sub}})$ be the factual ledger subgraph and $\mathcal{T}(\text{SAR})$ the parsed AST. If $\mathcal{T}(\text{SAR})$ passes validation $\mathcal{S}_{\text{AML}}$, then $\forall u \in \mathcal{V}(\mathcal{T}), u \in \mathcal{V}_{\text{sub}}$ and $\forall (u,v) \in \mathcal{E}(\mathcal{T}), (u,v) \in \mathcal{E}_{\text{sub}}$.
 \end{proposition}
-
 \begin{proof}
-The Pydantic schema validator executes a deterministic set-membership assertion $\mathcal{V}(\mathcal{T}) \subseteq \mathcal{V}_{\text{sub}}$. Any entity ID generated in the LLM narrative that does not strictly map to an index in the causal adjacency tensor $\mathbf{A}_{\text{sub}}$ raises an immediate runtime \texttt{ValidationError}, triggering automatic constraint retry under greedy decoding ($T=0.0$). Thus, hallucinated entities cannot enter the finalized compliance record.
+The Pydantic validator asserts $\mathcal{V}(\mathcal{T}) \subseteq \mathcal{V}_{\text{sub}}$ and $\mathcal{E}(\mathcal{T}) \subseteq \mathcal{E}_{\text{sub}}$ against $\mathbf{A}_{\text{sub}}$, raising \texttt{ValidationError} and forcing greedy retry if any ungrounded symbol appears. (Note: this is a compiler-enforced deterministic guard, not an unconstrained LLM guarantee.)
 \end{proof}
 
-\textbf{Remark (Compiler-Enforced Invariant):} We emphasize that Proposition~6.1 represents a deterministic software compiler and AST schema-enforced verification invariant rather than an analytical mathematical guarantee inherent to unconstrained autoregressive neural language models.
+Each validated SAR JSON payload is hashed into $h_{\text{leaf}} = \text{SHA-256}(\text{JSON}(\text{SAR\_Payload}))$ and anchored into a binary Merkle root $h_{\text{root}} = \text{MerkleTree}(\{h_1, \dots, h_N\})$ stored in WORM storage (Figure~\ref{fig:merkle_audit_tree}).
 
-\section{Model Governance (SR 11-7 / SR 21-8) Cryptographic Merkle Tree Receipts}
-To satisfy interagency model risk management guidance (Federal Reserve SR 11-7 and SR 21-8) and evidentiary legal chain-of-custody standards, every generated SAR payload is committed to a cryptographic Merkle Tree:
-\begin{equation}
-h_{\text{leaf}} = \text{SHA-256}\left( \text{JSON}(\text{SAR\_Payload}) \right)
-\end{equation}
-\begin{equation}
-h_{\text{root}} = \text{MerkleTree}(\{h_1, h_2, \dots, h_N\})
-\end{equation}
-The resulting root hash $h_{\text{root}}$ and cryptographic proof are logged to an append-only ledger, guaranteeing tamper-proof audit trails for statutory banking examiners.
+\section{Forensic Case Studies: 15-Node Smurfing \& BFIU MFS}
+In \texttt{saml\_d} incident \texttt{SAR-2026-B8F91A04} (Figure~\ref{fig:ch6_case_study_subgraph}), entity \texttt{ACC\_9941} structures $\$485{,}000$ across 49 sub-$\$10{,}000$ transfers through mules $M_1$--$M_5$ within 12 minutes ($\lambda_u = 74.2\,\text{ev/h} \gg 1.2$, $\Phi_{\text{flow}} = 0.9942$, risk score $0.9620$). GNNExplainer prunes $65.9\%$ of benign merchant chaff edges to isolate the 3-hop path \texttt{ACC\_9941} $\to$ \texttt{ACC\_MULE\_02} $\to$ \texttt{ACC\_MULE\_08} $\to$ \texttt{ACC\_OFFSHORE\_08} and seals a FinCEN Form 111 XML filing (Merkle root \texttt{9c72f16e...}). A companion localized Bangladesh MFS/BFIU incident (Figure~\ref{fig:single_alert_timeline}) similarly interdicts BDT 5.0M structured across bKash/Nagad wallets within 13\,min 12\,s prior to offshore settlement.
 
-\section{Case Study: Forensic Dissection of a 15-Node Smurfing Ring}
-To demonstrate the end-to-end operation of C-STGB and the Multi-Agent Forensic Swarm, we present a real-world case study extracted from the \texttt{saml\_d} multi-bank financial network.
+\LandscapeFig{\linewidth}{figures/fig_15node_forensic_progression.pdf}{Worked 3-Stage Forensic Progression of a 15-Node Incident}{Worked 3-stage forensic progression of incident \texttt{SAR-2026-B8F91A04}: (a) raw camouflaged graph; (b) GNNExplainer pruning $65.9\%$ of benign noise; (c) AST-verified FinCEN Form 111 SAR dossier sealed under SR 11-7.}{fig:ch6_case_study_subgraph}
 
-\subsection{Topological Anomaly Profile}
-Figure~\ref{fig:ch6_case_study_subgraph} and Figure~\ref{fig:single_alert_timeline} illustrate the 3-stage forensic progression and chronological execution timeline for this incident. An originating illicit source entity $S_0$ (\texttt{ACC\_9941}) initiates a high-velocity smurfing campaign totaling $\$485,000\,\text{USD}$ structured across 49 micro-transfers (each below the $\$10,000$ CTR statutory reporting threshold) across intermediary mule accounts $M_1$--$M_5$ within a 12-minute window (Hawkes arrival intensity $\lambda_u = 74.2\,\text{events/h} \gg \mu_0 = 1.2$). Listing~\ref{app_lst:fincen_xml_sample} details the verified XML SAR payload documenting the primary 3-hop exemplar path totaling $\$29,350\,\text{USD}$ traversing mule account \texttt{ACC\_MULE\_02} ($\$9,850 + \$9,800 + \$9,700$) before consolidating at offshore holding sink $C_4$ (\texttt{ACC\_OFFSHORE\_08}).
+\LandscapeFig{\linewidth}{figures/fig_single_alert_timeline.pdf}{Companion Localized Bangladesh MFS/BFIU Case Timeline (BDT 5M, 13m 12s)}{Localized Bangladesh MFS/BFIU case study (BDT 5M across 13\,m 12\,s) tracking corporate placement, bKash/Nagad structuring, Chattogram wash routing, and real-time Tier-1 quarantine.}{fig:single_alert_timeline}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\textwidth]{figures/fig_15node_forensic_progression.pdf}
-\caption[Worked 3-Stage Forensic Progression of a 15-Node Incident]{Worked 3-stage forensic progression of a 15-node smurfing and peeling incident: (a) Raw ingested transaction graph showing 24 transactions contaminated by heavy camouflage chaff; (b) GNNExplainer topological mask pruning 65.9\% of spurious links ($M_e \ge 0.65$), isolating the true criminal fan-out and wash cycle; and (c) Certified FinCEN Form 111 SAR dossier autonomously generated with SHA-256 Merkle root verification under Federal Reserve SR 11-7 and SR 21-8 model risk governance.}
-\label{fig:ch6_case_study_subgraph}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\textwidth]{figures/fig_single_alert_timeline.pdf}
-\caption[Companion Localized Bangladesh MFS/BFIU Case Timeline (BDT 5M, 13m 12s)]{Companion localized Bangladesh MFS/BFIU case timeline (BDT 5M, 13m 12s) illustrating multi-stage smurfing, layering washes, offshore aggregation, and automated Tier 1 Conformal Quarantine alert generation.}
-\label{fig:single_alert_timeline}
-\end{figure}
-
-\subsection{Compiled FinCEN Form 111 Regulatory Compliance Filing}
-The finalized Suspicious Activity Report dossier generated by the assisted compliance swarm is compiled into a schema-validated XML document structured under the FinCEN Form 111 electronic filing standard. 
-
-The generated document encapsulates:\nopagebreak
-\begin{itemize}
-    \item \textbf{Filing Header:} Case ID \texttt{SAR-2026-B8F91A04}, reporting institution ID, UTC timestamp, and triage status (\texttt{TIER\_1\_HOLD}).
-    \item \textbf{Subject Profile:} Target node \texttt{ACC\_9941}, calibrated risk score ($0.9620$), saliency ($0.9841$), typology (\textit{Smurfing}), and mass-balance flow conservation ratio ($\Phi_{\text{flow}} = 0.9942$).
-    \item \textbf{Topological Evidence:} Complete 3-hop causal transaction trail with verified timestamps, exact currency amounts, and edge-trust gating scores ($\hat{g}_{ij} \ge 0.91$).
-    \item \textbf{Cryptographic Audit Receipt (SR 11-7 / SR 21-8):} SHA-256 Merkle root hash anchoring the factual evidentiary dossier into the bank's immutable audit vault.
-\end{itemize}
-The complete compiled XML filing artifact is provided in Appendix~\ref{app:operator_manual} (Listing~\ref{app_lst:fincen_xml_sample}).
-
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_6_5_merkle_audit_tree.pdf}
-\caption[Tamper-Evident SHA-256 Merkle Tree and WORM Archival Ledger]{Tamper-evident SHA-256 Merkle tree and append-only WORM archival ledger architecture, linking autonomous SAR dossiers up to the root digest (\texttt{9c72f16e...}) in compliance with Federal Reserve SR 11-7 model risk governance and Federal Rule of Evidence 902(11) self-authenticating record admissibility.}
-\label{fig:merkle_audit_tree}
-\end{figure}
-
-\FloatBarrier
-\section{Chapter Summary}
-This chapter detailed the explainable AI architecture of C-STGB, presenting GNNExplainer topological extraction, the autonomous multi-agent forensic swarm, formal EBNF grammar specifications, Pydantic runtime schema validation, the deterministic anti-hallucination proof, SR 11-7 / SR 21-8-aligned Merkle tree receipts, and an end-to-end case study on a 15-node smurfing ring. The next chapter presents the comprehensive experimental evaluation across all 14 financial benchmark networks.
+\LandscapeFig{\linewidth}{figures/fig_6_5_merkle_audit_tree.pdf}{Tamper-Evident SHA-256 Merkle Tree and WORM Archival Ledger}{Tamper-evident SHA-256 Merkle tree and WORM archival ledger sealing transaction payloads, subgraphs, scores, and Four-Eyes signoffs under Federal Reserve SR 11-7 and FRE 902(11).}{fig:merkle_audit_tree}

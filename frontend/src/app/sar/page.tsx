@@ -79,6 +79,7 @@ function SarWorkbenchInner() {
     activeJurisdiction,
     setFourEyesModalOpen,
     addAuditEntry,
+    draftAndSubmitSar,
     signOffCase,
   } = useAppStore();
 
@@ -287,18 +288,29 @@ function SarWorkbenchInner() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              const res = draftAndSubmitSar(caseId, narrative, false);
+              if (res.ok) setStepIdx(3);
+            }}
+          >
+            Save SAR Draft
+          </Button>
+          <Button
             variant="danger"
             size="sm"
             icon={Lock}
             onClick={() =>
               setFourEyesModalOpen(true, {
                 actionType: 'SAR_FILING_4EYES',
-                actionTitle: `Certify ${templateMode} Filing: ${caseId}`,
+                actionTitle: `Certify Simulated ${templateMode} Submission: ${caseId}`,
                 targetId: caseId,
                 onApproved: async () => {
+                  const resApproval = signOffCase(caseId, 'CLOSED');
+                  if (!resApproval.ok) return;
                   setFourEyesSigned(true);
                   setStepIdx(4);
-                  signOffCase(caseId, 'CLOSED');
                   const filingType =
                     templateMode === 'FINCEN_111'
                       ? 'FINCEN_FORM_111'
@@ -325,7 +337,7 @@ function SarWorkbenchInner() {
                   if (data?.filingId) {
                     setFilingReceipt({
                       filingId: data.filingId,
-                      schema: data.schema || 'goAML v4.2 XML',
+                      schema: `${data.schema || 'goAML v4.2 XML'} (Simulated Submission Only)`,
                       submittedAt: data.submittedAt || new Date().toISOString(),
                     });
                   }

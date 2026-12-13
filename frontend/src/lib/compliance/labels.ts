@@ -120,7 +120,90 @@ const DISPLAY_LABELS: Record<string, string> = {
   TBML_OVER_INVOICE_TRIGGER: 'Trade Price Gap Alert',
   JAFZA_CORRIDOR_SCREEN: 'Free-Zone Corridor Check',
   SUB_CTR_STRUCTURING: 'Split Cash Below Limit',
+
+  // Payment Rails & Corridors
+  RTGS: 'BD-RTGS',
+  BEFTN: 'BEFTN',
+  NPSB: 'NPSB',
+  INTERNAL: 'Internal Book Transfer',
+  CHEQUE: 'Clearing Cheque',
+  ATM_SETTLEMENT: 'ATM Settlement',
+  MFS_BKASH: 'bKash MFS',
+  MFS_NAGAD: 'Nagad MFS',
+  AGENT_BANKING: 'Agent Banking',
+  SWIFT_MT103: 'SWIFT MT103',
+  SWIFT_MT202: 'SWIFT MT202',
+  SWIFT_MT202_COV: 'SWIFT MT202 COV',
+  ISO20022_PACS008: 'ISO 20022 pacs.008',
+  ISO20022_PACS009: 'ISO 20022 pacs.009',
+
+  // Account Types
+  SAVINGS: 'Savings Account',
+  CURRENT: 'Current Account',
+  SALARY: 'Salary Account',
+  CORPORATE: 'Corporate Account',
+  FIXED_DEPOSIT: 'Fixed Deposit',
+  FOREIGN_CURRENCY: 'Foreign Currency Account',
+  NON_RESIDENT: 'Non-Resident Account',
+  WALLET: 'Mobile Wallet',
+  MERCHANT: 'Merchant Settlement Account',
+  CORRESPONDENT_NOSTRO: 'Correspondent Nostro',
+  INTERNAL_GL: 'Internal GL Control Account',
+
+  // Payment Channels
+  BRANCH: 'Branch Teller',
+  INTERNET: 'Internet Banking',
+  MOBILE_APP: 'Mobile Banking App',
+  ATM: 'ATM Terminal',
+  POS: 'POS Terminal',
+  QR: 'QR Merchant',
+  CORPORATE_PORTAL: 'Corporate Portal',
+  MERCHANT_SETTLEMENT: 'Merchant Settlement',
+  BATCH_PAYMENT: 'Batch Clearing',
+  STANDING_INSTRUCTION: 'Standing Instruction',
+  SCHEDULED_PAYMENT: 'Scheduled Payment',
+
+  // Transaction Lifecycle States
+  INITIATED: 'Initiated',
+  VALIDATED: 'Validated',
+  AUTHORIZED: 'Authorized',
+  SCREENING: 'AML Screening',
+  APPROVED: 'Approved',
+  SETTLEMENT_PENDING: 'Pending Settlement',
+  SETTLED: 'Settled',
+  REJECTED: 'Rejected',
+  CANCELLED: 'Cancelled',
+  FAILED: 'Failed',
+  REVERSED: 'Reversed',
+  ON_HOLD: 'On Hold (Blocked)',
+
+  // Canonical Module Names (One Vocabulary Everywhere)
+  MODULE_RULES: 'Rules Studio & Thresholds',
+  MODULE_RECOURSE: 'Recourse & Sensitivity Lab',
+  MODULE_GOVERNANCE: 'Governance & WORM Audit',
+  MODULE_STRESS_LAB: 'AML Stress Testing & Research',
 };
+
+/**
+ * Formats operational SLA urgency explicitly in words for grayscale & screen-reader clarity (Rule 14).
+ */
+export function formatSlaUrgency(tierCode: 1 | 2 | 3, slaMinutesLeft: number): string {
+  if (tierCode === 3) {
+    return 'Cleared automatically via straight-through processing';
+  }
+  const absMins = Math.abs(Math.round(slaMinutesLeft));
+  const hours = Math.floor(absMins / 60);
+  const mins = absMins % 60;
+  const durationText = hours > 0 ? `${hours} h${mins > 0 ? ` ${mins} m` : ''}` : `${mins} m`;
+
+  if (slaMinutesLeft < 0) {
+    return `Overdue by ${durationText} — immediate supervisor review required`;
+  }
+  if (tierCode === 1) {
+    return `Urgent: payment held — decide within ${durationText}`;
+  }
+  return `Priority review — decide within ${durationText}`;
+}
 
 export function formatEnumLabel(raw: string | undefined | null): string {
   if (!raw) return '—';

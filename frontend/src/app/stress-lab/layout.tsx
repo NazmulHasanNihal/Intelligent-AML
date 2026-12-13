@@ -1,16 +1,11 @@
 import type { Metadata } from 'next';
+import { buildRouteMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
-  title: 'AML Stress Testing & Threshold Lab',
-  description: 'Evaluate rule & risk thresholds across synthetic typology mixes measuring Precision, Recall, F1, PR-AUC, and ROC-AUC.',
-  alternates: { canonical: '/stress-lab' },
-  openGraph: {
-    title: 'AML Stress Testing Lab | Intelligent-AML',
-    description: 'Evaluate rule & risk thresholds across synthetic typology mixes measuring Precision, Recall, F1, PR-AUC, and ROC-AUC.',
-    url: 'https://intelligent-aml.vercel.app/stress-lab',
-  },
-  robots: { index: false, follow: false, noarchive: true },
-};
+export const metadata: Metadata = buildRouteMetadata({
+  path: '/stress-lab',
+  title: 'AML Stress Testing & Research',
+  description: 'Benchmark class-imbalanced AML thresholds with bootstrap confidence intervals, PR curves, and saved runs.',
+});
 
 export default function StressLabLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

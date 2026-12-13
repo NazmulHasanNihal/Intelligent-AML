@@ -35,6 +35,54 @@ export function canTransitionState(from: TxLifecycleState, to: TxLifecycleState)
   return VALID_TX_TRANSITIONS[from]?.includes(to) ?? false;
 }
 
+export const DOMESTIC_BDT_ONLY_RAILS: ReadonlySet<PaymentRail> = new Set([
+  'RTGS',
+  'BEFTN',
+  'NPSB',
+  'MFS_BKASH',
+  'MFS_NAGAD',
+  'AGENT_BANKING',
+  'ATM_SETTLEMENT',
+  'CHEQUE',
+]);
+
+export const CROSS_BORDER_FX_RAILS: ReadonlySet<PaymentRail> = new Set([
+  'SWIFT_MT103',
+  'SWIFT_MT202',
+  'SWIFT_MT202_COV',
+  'ISO20022_PACS008',
+  'ISO20022_PACS009',
+]);
+
+export const DEFAULT_MFS_SINGLE_TX_LIMIT_BDT = 500000;
+
+/**
+ * Validates clearing rail currency and Bangladesh Bank regulatory limits.
+ * Source: Bangladesh Bank Payment Systems Department (PSD) BD-RTGS / BEFTN / NPSB rules
+ * and Bangladesh Bank MFS Regulations (domestic retail/commercial clearing strictly in BDT;
+ * cross-border FX settlement restricted to SWIFT MT103/202 and ISO 20022 pacs.008/009).
+ */
+export function validateRailCurrencyAndLimits(
+  rail: PaymentRail,
+  currency: TwinCurrency,
+  amountBdt: number,
+  mfsLimitBdt = DEFAULT_MFS_SINGLE_TX_LIMIT_BDT
+): { ok: true } | { ok: false; error: string } {
+  if (DOMESTIC_BDT_ONLY_RAILS.has(rail) && currency !== 'BDT') {
+    return {
+      ok: false,
+      error: `Domestic clearing rail ${rail} settles strictly in BDT per Bangladesh Bank PSD rules; ${currency} must route over SWIFT MT103 or ISO 20022 pacs.008.`,
+    };
+  }
+  if ((rail === 'MFS_BKASH' || rail === 'MFS_NAGAD') && amountBdt > mfsLimitBdt) {
+    return {
+      ok: false,
+      error: `${rail} single transfer (৳${Math.round(amountBdt).toLocaleString('en-IN')}) exceeds configured MFS wallet ceiling of ৳${Math.round(mfsLimitBdt).toLocaleString('en-IN')}.`,
+    };
+  }
+  return { ok: true };
+}
+
 export function computeRailFee(amount: number, currency: TwinCurrency, rail: PaymentRail): number {
   const usdEq = (amount * BDT_PER_UNIT[currency]) / 120.0;
   let feeUsd = 0;
@@ -99,10 +147,24 @@ export class DoubleEntryLedgerEngine {
   /**
    * Reserves pending funds or rejects invalid source/destination accounts before screening.
    */
-  public authorizeAndReserve(tx: TwinTransaction): { ok: boolean; error?: string; hold?: AccountHold } {
+  public authorizeAndReserve(
+    tx: TwinTransaction,
+    mfsLimitBdt = DEFAULT_MFS_SINGLE_TX_LIMIT_BDT
+  ): { ok: boolean; error?: string; hold?: AccountHold } {
     if ((tx.rail as string).includes('MT700')) {
       tx.lifecycleState = 'REJECTED';
       return { ok: false, error: 'MT700 documentary credits must be processed by Trade Finance desk.' };
+    }
+
+    const railCheck = validateRailCurrencyAndLimits(
+      tx.rail,
+      tx.currency,
+      tx.convertedAmountBdt,
+      mfsLimitBdt
+    );
+    if (!railCheck.ok) {
+      tx.lifecycleState = 'REJECTED';
+      return { ok: false, error: railCheck.error };
     }
 
     const src = this.accounts.get(tx.sourceAccountId);

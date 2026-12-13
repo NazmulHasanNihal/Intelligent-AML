@@ -17,6 +17,57 @@ import type {
   TwinTransaction,
 } from './types';
 
+export const PURPOSE_CATALOG_BY_ACCOUNT_TYPE: Record<AccountType, string[]> = {
+  SAVINGS: [
+    'Personal family remittance & household transfer',
+    'Education tuition & residential rent payment',
+    'Individual savings transfer & utility settlement',
+  ],
+  CURRENT: [
+    'Local working-capital vendor disbursement',
+    'Commercial logistics & freight settlement',
+    'Trade counter settlement & office lease payment',
+  ],
+  SALARY: [
+    'Monthly staff payroll batch credit',
+    'Employee allowance & bonus disbursement',
+    'Corporate benefits & provident settlement',
+  ],
+  CORPORATE: [
+    'Industrial raw-material invoice settlement',
+    'B2B distributor supply-chain payment',
+    'Factory equipment & customs duty clearing',
+  ],
+  FIXED_DEPOSIT: [
+    'Term deposit interest payout credit',
+    'Maturity proceeds transfer to linked current account',
+  ],
+  FOREIGN_CURRENCY: [
+    'ERQ export retention supplier wire',
+    'Approved FX service remittance (MT103)',
+  ],
+  NON_RESIDENT: [
+    'NITA portfolio custody dividend remittance',
+    'Non-resident Bangladesh wage earner credit',
+  ],
+  WALLET: [
+    'MFS agent cash-in & retail QR payment',
+    'Peer-to-peer wallet disbursement & bill pay',
+  ],
+  MERCHANT: [
+    'POS card acquiring settlement (T+1)',
+    'E-commerce checkout batch clearing',
+  ],
+  CORRESPONDENT_NOSTRO: [
+    'Correspondent Nostro liquidity funding',
+    'Documentary trade settlement cover (pacs.008)',
+  ],
+  INTERNAL_GL: [
+    'Internal general ledger fee accrual',
+    'Branch cash vault balancing entry',
+  ],
+};
+
 export const SIMULATION_PROFILES: Record<
   SimulationProfileId,
   {
@@ -25,45 +76,50 @@ export const SIMULATION_PROFILES: Record<
     activeCustomers: number;
     activeAccounts: number;
     batchSize: number;
+    targetTps: number;
     internationalRatioPct: number;
     suspiciousRatioPct: number;
   }
 > = {
   SMALL_BANK: {
     label: 'Small Regional Bank',
-    targetScaleLabel: '10k customers / 25 branches / 50k monthly tx scale',
+    targetScaleLabel: '10k customers / 25 branches / 20 tx/s reference profile',
     activeCustomers: 45,
     activeAccounts: 75,
     batchSize: 12,
+    targetTps: 20,
     internationalRatioPct: 12,
-    suspiciousRatioPct: 4,
+    suspiciousRatioPct: 0.5,
   },
   MEDIUM_BANK: {
     label: 'Medium Commercial Bank',
-    targetScaleLabel: '50k individuals + 10k corporates / 100 branches / 600k tx target',
+    targetScaleLabel: '50k individuals + 10k corporates / 100 branches / 60 tx/s profile',
     activeCustomers: 80,
     activeAccounts: 130,
     batchSize: 25,
+    targetTps: 60,
     internationalRatioPct: 22,
-    suspiciousRatioPct: 5,
+    suspiciousRatioPct: 0.5,
   },
   LARGE_BANK: {
     label: 'Large Universal Bank',
-    targetScaleLabel: '250k customers / 400 branches / 3M monthly tx scale',
+    targetScaleLabel: '250k customers / 400 branches / 240 tx/s institutional profile',
     activeCustomers: 120,
     activeAccounts: 200,
     batchSize: 40,
+    targetTps: 240,
     internationalRatioPct: 28,
-    suspiciousRatioPct: 6,
+    suspiciousRatioPct: 0.5,
   },
   INTERNATIONAL_BANK: {
     label: 'International Trade & Correspondent Bank',
-    targetScaleLabel: 'Multi-corridor Nostro/Vostro / SWIFT MT103 & pacs.008 focus',
+    targetScaleLabel: 'Multi-corridor Nostro/Vostro / 150 tx/s cross-border profile',
     activeCustomers: 90,
     activeAccounts: 160,
     batchSize: 30,
+    targetTps: 150,
     internationalRatioPct: 55,
-    suspiciousRatioPct: 7,
+    suspiciousRatioPct: 0.5,
   },
 };
 
@@ -429,17 +485,17 @@ export function buildSyntheticBankWorld(partial?: Partial<SimulationConfig>): Ba
     },
   ];
 
-  // Expand remaining accounts across all 10 account types + currencies
-  const currencies: TwinCurrency[] = ['BDT', 'BDT', 'BDT', 'USD', 'EUR', 'GBP'];
+  // Expand remaining accounts across all 10 account types + Bangladesh Bank FX/BDT conventions
+  const fxCurrencies: TwinCurrency[] = ['USD', 'EUR', 'GBP'];
   const targetAccounts = Math.max(accounts.length, config.activeAccounts);
   for (let idx = accounts.length; idx < targetAccounts; idx++) {
     const cust = customers[idx % customers.length]!;
     const br = branches[idx % branches.length]!;
     const acctType = ACCOUNT_TYPES_CYCLE[idx % ACCOUNT_TYPES_CYCLE.length]!;
     const ccy: TwinCurrency =
-      acctType === 'FOREIGN_CURRENCY' || acctType === 'CORRESPONDENT_NOSTRO'
-        ? 'USD'
-        : currencies[idx % currencies.length]!;
+      acctType === 'FOREIGN_CURRENCY' || acctType === 'CORRESPONDENT_NOSTRO' || acctType === 'NON_RESIDENT'
+        ? fxCurrencies[idx % fxCurrencies.length]!
+        : 'BDT';
 
     const baseBalance =
       ccy === 'BDT'
@@ -504,21 +560,68 @@ export function buildSyntheticBankWorld(partial?: Partial<SimulationConfig>): Ba
   const transactions: TwinTransaction[] = [];
 
   const channels: PaymentChannel[] = ['INTERNET', 'MOBILE_APP', 'BRANCH', 'CORPORATE_PORTAL', 'POS', 'AGENT_BANKING'];
-  const rails: PaymentRail[] = ['RTGS', 'BEFTN', 'NPSB', 'MFS_BKASH', 'SWIFT_MT103', 'ISO20022_PACS008'];
+  const domesticRails: PaymentRail[] = ['RTGS', 'BEFTN', 'NPSB', 'MFS_BKASH'];
+  const crossBorderRails: PaymentRail[] = ['SWIFT_MT103', 'ISO20022_PACS008'];
   const nonGlAccounts = accounts.filter((a) => a.type !== 'INTERNAL_GL');
 
-  const nowMs = Date.UTC(2026, 11, 6, 7, 15, 0);
+  // Anchor virtual clock dynamically to current UTC day rather than a frozen historical date
+  const today = new Date();
+  const nowMs = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate(), 7, 15, 0);
+
+  const hubBdtAcc = nonGlAccounts.find((a) => a.id === 'SUR-0115-77124410') ?? nonGlAccounts[0]!;
+  const mfsBdtAcc = nonGlAccounts.find((a) => a.id === 'MFS-BKASH-0171-8840') ?? nonGlAccounts[1]!;
+  const fxCorpAcc = nonGlAccounts.find((a) => a.id === 'BDM-0104-48291092') ?? nonGlAccounts[0]!;
+  const offshoreAcc = nonGlAccounts.find((a) => a.id === 'AE-EBIL-4412-8819-3301') ?? nonGlAccounts[2 % nonGlAccounts.length]!;
+
   for (let i = 0; i < 64; i++) {
-    const src = nonGlAccounts[i % nonGlAccounts.length]!;
-    const dst = nonGlAccounts[(i + 5) % nonGlAccounts.length]!;
+    const isSeededAlert = i === 18 || i === 33 || i === 49 || i === 61;
+    const src = isSeededAlert
+      ? i === 61
+        ? fxCorpAcc
+        : i === 49
+          ? mfsBdtAcc
+          : hubBdtAcc
+      : nonGlAccounts[i % nonGlAccounts.length]!;
+    const dst = isSeededAlert
+      ? i === 61
+        ? offshoreAcc
+        : nonGlAccounts[(i + 5) % nonGlAccounts.length]!
+      : nonGlAccounts[(i + 5) % nonGlAccounts.length]!;
     if (src.id === dst.id) continue;
 
-    const rail = rails[i % rails.length]!;
+    const isCrossBorder = i === 61 || (!isSeededAlert && i % 6 === 5);
+    const rail: PaymentRail = isCrossBorder
+      ? crossBorderRails[i % crossBorderRails.length]!
+      : i === 18 || i === 33
+        ? 'BEFTN'
+        : i === 49
+          ? 'MFS_BKASH'
+          : domesticRails[i % domesticRails.length]!;
     const channel = channels[i % channels.length]!;
-    const currency: TwinCurrency = rail.startsWith('SWIFT') || rail.startsWith('ISO20022') ? 'USD' : src.currency;
-    const rawAmt = currency === 'BDT' ? Math.round(8500 + rng() * 340000) : Math.round(350 + rng() * 14500);
+    const currency: TwinCurrency = isCrossBorder
+      ? (src.currency !== 'BDT' ? src.currency : 'USD')
+      : 'BDT';
+    const rawAmt = isSeededAlert
+      ? i === 18
+        ? 954000
+        : i === 33
+          ? 942000
+          : i === 49
+            ? 435000
+            : 29400
+      : currency === 'BDT'
+        ? Math.round(8500 + rng() * 340000)
+        : Math.round(350 + rng() * 14500);
     const fee = computeRailFee(rawAmt, currency, rail);
     const tsIso = new Date(nowMs - (64 - i) * 360000).toISOString();
+    const purposes = PURPOSE_CATALOG_BY_ACCOUNT_TYPE[src.type] ?? PURPOSE_CATALOG_BY_ACCOUNT_TYPE.CURRENT;
+    const purpose = isSeededAlert
+      ? i === 18 || i === 33
+        ? 'Sub-CTR split cash vendor clearing'
+        : i === 49
+          ? 'Rapid MFS pass-through consolidation burst'
+          : 'Free-zone offshore trade advance settlement'
+      : purposes[i % purposes.length]!;
 
     const tx: TwinTransaction = {
       id: `TX-SEED-${String(1000 + i)}`,
@@ -536,27 +639,72 @@ export function buildSyntheticBankWorld(partial?: Partial<SimulationConfig>): Ba
       timestamp: tsIso,
       channel,
       rail,
-      txType: rail.startsWith('SWIFT') || rail.startsWith('ISO20022') ? 'CROSS_BORDER_WIRE' : 'DOMESTIC_TRANSFER',
+      txType: isCrossBorder ? 'CROSS_BORDER_WIRE' : 'DOMESTIC_TRANSFER',
       originCountry: 'BGD',
-      destinationCountry: rail.startsWith('SWIFT') ? 'SGP' : 'BGD',
+      destinationCountry: i === 61 ? 'ARE' : isCrossBorder ? 'SGP' : 'BGD',
       branchId: src.branchId,
-      counterpartyBankBic: rail.startsWith('SWIFT') ? 'DBSSSGSG' : 'BDMKBDDH',
-      paymentPurpose: 'Routine commercial / salary vendor settlement',
+      counterpartyBankBic: i === 61 ? 'EBILAEAD' : isCrossBorder ? 'DBSSSGSG' : 'BDMKBDDH',
+      paymentPurpose: purpose,
       paymentReference: `INV-${202600 + i}`,
       lifecycleState: 'INITIATED',
-      riskClassification: 'LOW',
-      riskScore: Number((0.03 + rng() * 0.14).toFixed(3)),
-      decisionTier: 3,
-      triggeredRules: [],
-      explanationSummary: 'Normal customer profile velocity and amount within expected range.',
+      riskClassification: isSeededAlert ? (i === 49 || i === 61 ? 'CRITICAL' : 'HIGH') : 'LOW',
+      riskScore: isSeededAlert
+        ? i === 61
+          ? 0.96
+          : i === 49
+            ? 0.91
+            : 0.79
+        : Number((0.03 + rng() * 0.14).toFixed(3)),
+      decisionTier: isSeededAlert ? (i === 49 || i === 61 ? 1 : 2) : 3,
+      triggeredRules: isSeededAlert
+        ? [
+            {
+              ruleId: i === 61 ? 'RULE-GEO-04' : i === 49 ? 'RULE-VEL-02' : 'RULE-BFIU-CTR-01',
+              ruleName:
+                i === 61
+                  ? 'High-Risk Free-Zone & Secrecy Corridor'
+                  : i === 49
+                    ? 'Rapid Multi-Hop Drain Velocity'
+                    : 'Sub-CTR Cash Structuring Band',
+              version: '2.4.0',
+              severity: i === 49 || i === 61 ? 'CRITICAL' : 'HIGH',
+              category: 'RULE',
+              scoreContribution: 0.45,
+              reason:
+                i === 61
+                  ? 'Cross-border SWIFT MT103 corridor into high-risk free-zone entity.'
+                  : i === 49
+                    ? 'MFS burst near agent cash-out ceiling inside 15m rolling window.'
+                    : 'Domestic transfer clustered at 94%-96% of ৳10,00,000 BFIU CTR limit.',
+            },
+          ]
+        : [],
+      explanationSummary: isSeededAlert
+        ? `${i === 49 || i === 61 ? 'Tier 1 Urgent Hold' : 'Tier 2 Officer Review'}: ${purpose}.`
+        : 'Normal customer profile velocity and amount within expected range.',
       relatedTxIds: [],
-      groundTruthLabel: 0,
-      latencyMs: Number((0.35 + rng() * 0.35).toFixed(2)),
+      groundTruthLabel: isSeededAlert ? 1 : 0,
+      typology: isSeededAlert
+        ? i === 61
+          ? 'HIGH_RISK_JURISDICTION'
+          : i === 49
+            ? 'SMURFING'
+            : 'STRUCTURING'
+        : undefined,
+      latencyMs: Number((0.42 + rng() * 0.32).toFixed(2)),
     };
 
-    const res = ledger.settleTransaction(tx, journals);
-    if (res.ok) {
-      transactions.unshift(res.transaction);
+    if (tx.decisionTier === 1) {
+      const auth = ledger.authorizeAndReserve(tx);
+      if (auth.ok) {
+        tx.lifecycleState = 'ON_HOLD';
+        transactions.unshift(tx);
+      }
+    } else {
+      const res = ledger.settleTransaction(tx, journals);
+      if (res.ok) {
+        transactions.unshift(res.transaction);
+      }
     }
   }
 

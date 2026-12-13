@@ -2,9 +2,22 @@
 
 import { create } from 'zustand';
 import { createSeededRng, convertCurrency, BDT_PER_UNIT } from '@/lib/twin/prng';
-import { DoubleEntryLedgerEngine, computeRailFee, type ReconciliationSummary } from '@/lib/twin/doubleEntryLedger';
-import { buildSyntheticBankWorld, SIMULATION_PROFILES } from '@/lib/twin/worldBuilder';
+import {
+  DEFAULT_MFS_SINGLE_TX_LIMIT_BDT,
+  DoubleEntryLedgerEngine,
+  computeRailFee,
+  validateRailCurrencyAndLimits,
+  type ReconciliationSummary,
+} from '@/lib/twin/doubleEntryLedger';
+import {
+  PURPOSE_CATALOG_BY_ACCOUNT_TYPE,
+  buildSyntheticBankWorld,
+  SIMULATION_PROFILES,
+} from '@/lib/twin/worldBuilder';
 import { generateTypologyScenario } from '@/lib/twin/typologyEngine';
+import type { CommercialAlert } from '@/lib/data/commercialSeed';
+import { twinTransactionToAlert } from '@/lib/telemetry/unifiedMetrics';
+import { useAppStore } from './aml-store';
 import {
   DEFAULT_TWIN_RULES,
   evaluateTransactionAml,
@@ -67,6 +80,10 @@ export interface TwinState {
   ruleChangeHistory: TwinRuleAuditRecord[];
   lastReconciliation: ReconciliationSummary | null;
   lastStressResult: StressExperimentResult | null;
+  savedStressRuns: Array<{ id: string; label: string; cfg: Omit<StressExperimentConfig, 'rules'>; result: StressExperimentResult }>;
+  mfsSingleTxLimitBdt: number;
+  lastScenarioId: string | null;
+  setMfsSingleTxLimitBdt: (limitBdt: number) => void;
 
   configureProfile: (profileId: SimulationProfileId) => void;
   updateConfig: (partial: Partial<SimulationConfig>) => void;
@@ -108,7 +125,7 @@ function createInitialTwinSlice(seedOrConfig?: Partial<SimulationConfig>) {
       failedEvents: 0,
       duplicateEvents: 0,
       reversedEvents: 0,
-      avgLatencyMs: 0.32,
+      avgLatencyMs: 0.82,
     },
     branches: world.branches,
     customers: world.customers,
@@ -123,11 +140,18 @@ function createInitialTwinSlice(seedOrConfig?: Partial<SimulationConfig>) {
     ruleChangeHistory: [] as TwinRuleAuditRecord[],
     lastReconciliation: DoubleEntryLedgerEngine.verifyAllJournals(world.journals),
     lastStressResult: null as StressExperimentResult | null,
+    savedStressRuns: [] as Array<{ id: string; label: string; cfg: Omit<StressExperimentConfig, 'rules'>; result: StressExperimentResult }>,
+    mfsSingleTxLimitBdt: DEFAULT_MFS_SINGLE_TX_LIMIT_BDT,
+    lastScenarioId: null as string | null,
   };
 }
 
 export const useTwinStore = create<TwinState>()((set, get) => ({
   ...createInitialTwinSlice(),
+
+  setMfsSingleTxLimitBdt: (limitBdt) => {
+    set({ mfsSingleTxLimitBdt: Math.max(10000, Math.round(limitBdt)) });
+  },
 
   configureProfile: (profileId) => {
     const profile = SIMULATION_PROFILES[profileId];
@@ -155,6 +179,14 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
     const seed = newSeed ?? get().config.seed;
     const fresh = createInitialTwinSlice({ ...get().config, seed });
     set(fresh);
+    const tier3Count = fresh.transactions.filter((t) => t.decisionTier === 3 && t.lifecycleState === 'SETTLED').length;
+    const flaggedAlerts = fresh.transactions
+      .filter((t) => t.decisionTier === 1 || t.decisionTier === 2)
+      .map((t) => twinTransactionToAlert(t, fresh.customers));
+    useAppStore.setState((s) => ({
+      alerts: flaggedAlerts.length > 0 ? flaggedAlerts : s.alerts,
+      baselineTier3Cleared: tier3Count,
+    }));
   },
 
   stepSimulationBatch: () => {
@@ -226,7 +258,7 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
         ? intlRails[Math.floor(rng() * intlRails.length)]!
         : domRails[Math.floor(rng() * domRails.length)]!;
       const channel = channels[Math.floor(rng() * channels.length)]!;
-      const ccy: TwinCurrency = isIntl ? 'USD' : src.currency;
+      const ccy: TwinCurrency = rail.startsWith('SWIFT') || rail.startsWith('ISO20022') ? 'USD' : 'BDT';
 
       const cust = custMap.get(src.customerId);
       const baseTicketUsd = cust ? Math.max(40, (cust.expectedMonthlyActivityUsd / 30) * (0.3 + rng() * 1.4)) : 450;
@@ -261,7 +293,7 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
         destinationCountry: isIntl ? (rng() > 0.5 ? 'SGP' : 'GBR') : 'BGD',
         branchId: src.branchId,
         counterpartyBankBic: isIntl ? 'DBSSSGSG' : 'BDMKBDDH',
-        paymentPurpose: isIntl ? 'Import vendor invoice settlement' : 'Domestic commerce & salary payout',
+        paymentPurpose: (PURPOSE_CATALOG_BY_ACCOUNT_TYPE[src.type] ?? PURPOSE_CATALOG_BY_ACCOUNT_TYPE.CURRENT)[i % (PURPOSE_CATALOG_BY_ACCOUNT_TYPE[src.type]?.length || 1)]!,
         paymentReference: `PAY-${tick}${i}`,
         lifecycleState: 'INITIATED',
         riskClassification: 'LOW',
@@ -281,10 +313,21 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
       tx.triggeredRules = evalRes.triggeredRules;
       tx.explanationSummary = evalRes.explanationSummary;
 
-      const res = ledger.settleTransaction(tx, journals);
-      if (res.ok) settledDelta++;
-      else failedDelta++;
-      createdTxs.push(res.transaction);
+      if (tx.decisionTier === 1) {
+        const auth = ledger.authorizeAndReserve(tx, state.mfsSingleTxLimitBdt);
+        if (auth.ok) {
+          tx.lifecycleState = 'ON_HOLD';
+          pendingDelta++;
+        } else {
+          failedDelta++;
+        }
+        createdTxs.push(tx);
+      } else {
+        const res = ledger.settleTransaction(tx, journals);
+        if (res.ok) settledDelta++;
+        else failedDelta++;
+        createdTxs.push(res.transaction);
+      }
     }
 
     const nextTxs = [...createdTxs.reverse(), ...state.transactions].slice(0, 600);
@@ -302,14 +345,34 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
         settledEvents: state.metrics.settledEvents + settledDelta,
         pendingEvents: state.metrics.pendingEvents + pendingDelta,
         failedEvents: state.metrics.failedEvents + failedDelta,
-        avgLatencyMs: Number((0.22 + rng() * 0.20).toFixed(2)),
+        avgLatencyMs: Number((0.76 + rng() * 0.14).toFixed(2)),
       },
+    });
+
+    const batchAlerts = createdTxs
+      .filter((t) => t.decisionTier === 1 || t.decisionTier === 2)
+      .map((t) => twinTransactionToAlert(t, state.customers));
+    const batchTier3 = createdTxs.filter((t) => t.decisionTier === 3).length;
+    const batchVolUsd = createdTxs.reduce((acc, t) => acc + t.convertedAmountUsd, 0);
+    useAppStore.setState((s) => {
+      const existingIds = new Set(s.alerts.map((a) => a.id));
+      const newOnes = batchAlerts.filter((a) => !existingIds.has(a.id));
+      return {
+        alerts: newOnes.length > 0 ? [...newOnes, ...s.alerts] : s.alerts,
+        baselineTier3Cleared: s.baselineTier3Cleared + batchTier3,
+        totalVolumeUsd24h: Number((s.totalVolumeUsd24h + batchVolUsd).toFixed(2)),
+      };
     });
 
     return createdTxs;
   },
 
   injectScenario: (typology) => {
+    const appState = useAppStore.getState();
+    if (appState.currentBanker.role === 'AUDITOR' || appState.currentBanker.role === 'MODEL_AUDITOR') {
+      appState.addToast('Read-Only Auditor Role', 'Auditors cannot inject synthetic scenarios.', 'critical');
+      return { scenarioId: 'BLOCKED-AUDITOR', transactions: [] };
+    }
     const state = get();
     const accounts = state.accounts.map((a) => ({ ...a }));
     const acctMap = new Map(accounts.map((a) => [a.id, a]));
@@ -320,6 +383,7 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
     const bundle = generateTypologyScenario(typology, accounts, Date.now());
     let settledDelta = 0;
     let pendingDelta = 0;
+    const syncedAlerts: CommercialAlert[] = [];
 
     for (const tx of bundle.transactions) {
       const evalRes = evaluateTransactionAml(tx, state.transactions, acctMap, custMap, state.rules);
@@ -330,7 +394,7 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
       tx.explanationSummary = evalRes.explanationSummary;
 
       if (evalRes.decisionTier === 1) {
-        const auth = ledger.authorizeAndReserve(tx);
+        const auth = ledger.authorizeAndReserve(tx, state.mfsSingleTxLimitBdt);
         if (auth.ok) {
           tx.lifecycleState = 'ON_HOLD';
           pendingDelta++;
@@ -338,6 +402,10 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
       } else {
         const postRes = ledger.settleTransaction(tx, journals);
         if (postRes.ok) settledDelta++;
+      }
+
+      if (tx.decisionTier === 1 || tx.decisionTier === 2) {
+        syncedAlerts.push(twinTransactionToAlert(tx, state.customers));
       }
     }
 
@@ -348,6 +416,7 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
       accounts,
       journals: nextJournals,
       transactions: nextTxs,
+      lastScenarioId: bundle.scenarioId,
       lastReconciliation: DoubleEntryLedgerEngine.verifyAllJournals(nextJournals),
       metrics: {
         ...state.metrics,
@@ -357,10 +426,32 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
       },
     });
 
+    if (syncedAlerts.length > 0) {
+      useAppStore.setState((s) => {
+        const existing = new Set(s.alerts.map((a) => a.id));
+        const uniqueNew = syncedAlerts.filter((a) => !existing.has(a.id));
+        return {
+          alerts: [...uniqueNew, ...s.alerts],
+          totalVolumeUsd24h: Number(
+            (s.totalVolumeUsd24h + bundle.transactions.reduce((acc, t) => acc + t.convertedAmountUsd, 0)).toFixed(2)
+          ),
+        };
+      });
+      void appState.logAuditAction(
+        'SCENARIO_INJECTED',
+        `Injected ${typology} (${bundle.scenarioId}) yielding ${syncedAlerts.length} synchronized alert(s).`,
+        bundle.transactions[0]?.sourceAccountId || 'SIMULATION'
+      );
+    }
+
     return { scenarioId: bundle.scenarioId, transactions: bundle.transactions };
   },
 
   postManualTransfer: (params) => {
+    const appState = useAppStore.getState();
+    if (appState.currentBanker.role === 'AUDITOR' || appState.currentBanker.role === 'MODEL_AUDITOR') {
+      return { ok: false, error: 'Read-only Auditor role cannot initiate ledger transfers.' };
+    }
     const state = get();
     const idemKey = params.idempotencyKey?.trim() || `IDEM-MAN-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
@@ -375,6 +466,16 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
         duplicate: true,
         tx: { ...dupTx, isDuplicateAttempt: true },
       };
+    }
+
+    const railCheck = validateRailCurrencyAndLimits(
+      params.rail,
+      params.currency,
+      Math.round(params.amount * BDT_PER_UNIT[params.currency]),
+      state.mfsSingleTxLimitBdt
+    );
+    if (!railCheck.ok) {
+      return { ok: false, error: railCheck.error };
     }
 
     const accounts = state.accounts.map((a) => ({ ...a }));
@@ -480,6 +581,10 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
   },
 
   reverseSettledTransaction: (txId, reason) => {
+    const appState = useAppStore.getState();
+    if (appState.currentBanker.role === 'AUDITOR' || appState.currentBanker.role === 'MODEL_AUDITOR') {
+      return { ok: false, error: 'Read-only Auditor role cannot reverse ledger transactions.' };
+    }
     const state = get();
     const target = state.transactions.find((t) => t.id === txId);
     if (!target) return { ok: false, error: 'Transaction not found.' };
@@ -539,7 +644,16 @@ export const useTwinStore = create<TwinState>()((set, get) => ({
   executeStressExperiment: (cfg) => {
     const state = get();
     const res = runStressTestExperiment({ ...cfg, rules: state.rules }, state.accounts, state.customers);
-    set({ lastStressResult: res });
+    const runEntry = {
+      id: `RUN-${cfg.seed}-${cfg.suspiciousPrevalencePct}-${cfg.decisionThreshold}`,
+      label: `Seed ${cfg.seed} · ${cfg.suspiciousPrevalencePct}% prev · τ=${cfg.decisionThreshold.toFixed(2)}`,
+      cfg,
+      result: res,
+    };
+    set((s) => ({
+      lastStressResult: res,
+      savedStressRuns: [runEntry, ...s.savedStressRuns.filter((r) => r.id !== runEntry.id)].slice(0, 6),
+    }));
     return res;
   },
 }));

@@ -1,17 +1,28 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { type ColumnDef } from '@tanstack/react-table';
-import { FileCheck2 } from 'lucide-react';
+import { FileCheck2, X } from 'lucide-react';
 import { useTwinStore } from '@/store/twin-store';
+import { useAppStore } from '@/store/aml-store';
 import { formatEnumLabel } from '@/lib/compliance/labels';
+import { formatNativeMoney } from '@/lib/i18n/money';
 import type { TwinTransaction } from '@/lib/twin/types';
-import { Badge, DataTable, Drawer, PageHeader, RiskPill, type DataTableFacet } from '@/components/ui';
+import { Badge, Button, DataTable, Drawer, PageHeader, RiskPill, Skeleton, type DataTableFacet } from '@/components/ui';
 
-export default function TransactionExplorerPage() {
+function TransactionExplorerInner() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const scenarioFilter = searchParams.get('scenario') || '';
   const { transactions } = useTwinStore();
-  const [search, setSearch] = useState('');
+  const { language } = useAppStore();
+  const [search, setSearch] = useState(scenarioFilter);
   const [selectedTx, setSelectedTx] = useState<TwinTransaction | null>(null);
+
+  useEffect(() => {
+    if (scenarioFilter) setSearch(scenarioFilter);
+  }, [scenarioFilter]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -22,6 +33,7 @@ export default function TransactionExplorerPage() {
         t.sourceAccountId.toLowerCase().includes(q) ||
         t.destinationAccountId.toLowerCase().includes(q) ||
         t.rail.toLowerCase().includes(q) ||
+        (t.scenarioId || '').toLowerCase().includes(q) ||
         (t.typology || '').toLowerCase().includes(q)
     );
   }, [transactions, search]);
@@ -49,7 +61,7 @@ export default function TransactionExplorerPage() {
         header: 'Rail / Channel',
         cell: ({ row }) => (
           <div className="text-xs">
-            <span className="font-medium text-fg block">{row.original.rail}</span>
+            <span className="font-medium text-fg block">{formatEnumLabel(row.original.rail)}</span>
             <span className="text-muted">{formatEnumLabel(row.original.channel)}</span>
           </div>
         ),
@@ -60,9 +72,9 @@ export default function TransactionExplorerPage() {
         cell: ({ row }) => (
           <div className="font-mono tabular-aml">
             <span className="font-semibold text-fg block">
-              {row.original.currency} {row.original.amount.toLocaleString()}
+              {formatNativeMoney(row.original.amount, row.original.currency, language)}
             </span>
-            <span className="text-muted">${row.original.convertedAmountUsd.toFixed(2)} USD</span>
+            <span className="text-muted">{formatNativeMoney(row.original.convertedAmountUsd, 'USD', language)} USD</span>
           </div>
         ),
       },
@@ -123,7 +135,22 @@ export default function TransactionExplorerPage() {
       <PageHeader
         title="Transaction Explorer"
         subtitle="Inspect end-to-end payment lifecycle transitions, FX conversions, fee postings, and rule attribution."
-        badge={<Badge variant="accent" dot>{transactions.length.toLocaleString()} Ledger Records</Badge>}
+        badge={<Badge variant="accent" dot>{filtered.length.toLocaleString()} of {transactions.length.toLocaleString()} Records</Badge>}
+        actions={
+          scenarioFilter ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={X}
+              onClick={() => {
+                setSearch('');
+                router.replace('/transactions');
+              }}
+            >
+              Clear Filter ({scenarioFilter})
+            </Button>
+          ) : undefined
+        }
       />
 
       <DataTable
@@ -175,5 +202,13 @@ export default function TransactionExplorerPage() {
         )}
       </Drawer>
     </div>
+  );
+}
+
+export default function TransactionExplorerPage() {
+  return (
+    <Suspense fallback={<div className="p-4 max-w-[1440px] mx-auto space-y-3"><Skeleton className="h-14 w-full" /><Skeleton className="h-96 w-full" /></div>}>
+      <TransactionExplorerInner />
+    </Suspense>
   );
 }

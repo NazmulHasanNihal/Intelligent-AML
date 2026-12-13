@@ -1,20 +1,11 @@
 import type { Metadata } from 'next';
+import { buildRouteMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
-  title: 'UI Design System & Styleguide',
-  description: 'Internal component reference for Intelligent-AML Night Ledger and Federal Paper themes.',
-  alternates: { canonical: '/styleguide' },
-  openGraph: {
-    title: 'UI Design System & Styleguide | Intelligent-AML',
-    description: 'Internal component reference for Intelligent-AML Night Ledger and Federal Paper themes.',
-    url: 'https://intelligent-aml.vercel.app/styleguide',
-  },
-  robots: {
-    index: false,
-    follow: false,
-    noarchive: true,
-  },
-};
+export const metadata: Metadata = buildRouteMetadata({
+  path: '/styleguide',
+  title: 'Institutional Design System',
+  description: 'OKLCH single-hue design tokens, accessible UI primitives, typography scale, and contrast benchmarks.',
+});
 
 export default function StyleguideLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

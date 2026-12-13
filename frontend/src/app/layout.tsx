@@ -27,9 +27,10 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://intelligent-aml.vercel.app'),
   title: {
     default: 'Intelligent-AML | Banking Fraud & Compliance Console',
-    template: '%s | Intelligent-AML'
+    template: '%s | Intelligent-AML',
   },
-  description: 'Simple, fast anti-money laundering monitoring and alert triage for banks and payment networks.',
+  description:
+    'Conformal AML triage, double-entry ledger simulation, and regulator-ready compliance workflows for Bangladesh and international banks.',
   alternates: { canonical: '/' },
   keywords: ['AML', 'Anti-Money Laundering', 'Bank Compliance', 'Fraud Monitoring', 'KYC', 'Sanctions Screening'],
   authors: [{ name: 'Intelligent-AML Engineering & Research' }],
@@ -43,21 +44,39 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Intelligent-AML | Banking Fraud & Compliance Console',
-    description: 'Cut false AML alerts by 84% without missing real financial crime.',
+    description:
+      'Conformal AML triage, double-entry ledger simulation, and regulator-ready compliance workflows for Bangladesh and international banks.',
     url: 'https://intelligent-aml.vercel.app',
     siteName: 'Intelligent-AML',
     locale: 'en_US',
     type: 'website',
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        alt: 'Intelligent-AML | Banking Fraud & Compliance Console',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Intelligent-AML | Banking Fraud & Compliance Console',
-    description: 'Cut false AML alerts by 84% without missing real financial crime.',
+    description:
+      'Conformal AML triage, double-entry ledger simulation, and regulator-ready compliance workflows for Bangladesh and international banks.',
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        alt: 'Intelligent-AML | Banking Fraud & Compliance Console',
+      },
+    ],
   },
   robots: {
     index: true,
     follow: true,
-  }
+  },
 };
 
 export default function RootLayout({
@@ -90,7 +109,7 @@ export default function RootLayout({
       lang="en"
       data-theme="dark"
       suppressHydrationWarning
-      className={`dark ${inter.variable} ${ibmPlexMono.variable} ${notoSansBengali.variable} overflow-x-hidden w-full max-w-full`}
+      className={`dark ${inter.variable} ${ibmPlexMono.variable} ${notoSansBengali.variable} w-full max-w-full`}
     >
       <head>
         <script
@@ -98,7 +117,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-canvas text-fg font-sans antialiased selection:bg-accent/25 selection:text-fg overflow-x-hidden w-full max-w-full">
+      <body className="min-h-screen-safe bg-canvas text-fg font-sans antialiased selection:bg-accent/25 selection:text-fg w-full max-w-full">
         <AppProviders>
           <AppShellWrapper>
             {children}

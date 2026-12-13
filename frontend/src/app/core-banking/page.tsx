@@ -8,7 +8,9 @@ import { useAppStore } from '@/store/aml-store';
 import { formatEnumLabel } from '@/lib/compliance/labels';
 import { DoubleEntryLedgerEngine } from '@/lib/twin/doubleEntryLedger';
 import type { PaymentChannel, PaymentRail, TwinCurrency } from '@/lib/twin/types';
-import { Badge, Button, Input, KpiTile, PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
+import { AmountInput, Badge, Button, Input, KpiTile, PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
+import { DOMESTIC_BDT_ONLY_RAILS } from '@/lib/twin/doubleEntryLedger';
+import { formatNativeMoney } from '@/lib/i18n/money';
 
 export default function CoreBankingLedgerPage() {
   const {
@@ -32,27 +34,49 @@ export default function CoreBankingLedgerPage() {
 
   const [srcAcc, setSrcAcc] = useState(customerAccounts[0]?.id || 'BDM-0104-48291092');
   const [dstAcc, setDstAcc] = useState(customerAccounts[1]?.id || 'MTC-0208-99123341');
-  const [amount, setAmount] = useState('1250');
-  const [currency, setCurrency] = useState<TwinCurrency>('USD');
+  const [amount, setAmount] = useState('150000');
+  const [currency, setCurrency] = useState<TwinCurrency>('BDT');
   const [rail, setRail] = useState<PaymentRail>('RTGS');
   const [channel, setChannel] = useState<PaymentChannel>('CORPORATE_PORTAL');
   const [purpose, setPurpose] = useState('Invoice settlement batch');
   const [idemKey, setIdemKey] = useState('IDEM-2026-1001');
   const [holdPending, setHoldPending] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [idempotencyReceipt, setIdempotencyReceipt] = useState<string | null>(null);
+  const { mfsSingleTxLimitBdt } = useTwinStore();
+  const { language } = useAppStore();
+
+  const glAccounts = useMemo(() => accounts.filter((a) => a.type === 'INTERNAL_GL'), [accounts]);
+
+  const railCurrencyMismatch = useMemo(
+    () =>
+      DOMESTIC_BDT_ONLY_RAILS.has(rail) && currency !== 'BDT'
+        ? `Domestic rail ${formatEnumLabel(rail)} settles strictly in BDT per Bangladesh Bank PSD rules; ${currency} must route over SWIFT MT103 or ISO 20022 pacs.008.`
+        : null,
+    [rail, currency]
+  );
 
   const handleSubmitTransfer = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
+    setIdempotencyReceipt(null);
     if (isReadOnlyAuditor) {
-      toast.error('Read-only auditor role cannot initiate ledger transfers.');
+      const msg = 'Read-only auditor role cannot initiate ledger transfers.';
+      setFormError(msg);
+      toast.error(msg);
       return;
     }
     const amtNum = Number(amount);
     if (!Number.isFinite(amtNum) || amtNum <= 0) {
-      toast.error('Enter a valid positive amount.');
+      const msg = 'Enter a valid positive amount.';
+      setFormError(msg);
+      toast.error(msg);
       return;
     }
     if (srcAcc === dstAcc) {
-      toast.error('Source and destination accounts must differ.');
+      const msg = 'Source and destination accounts must differ.';
+      setFormError(msg);
+      toast.error(msg);
       return;
     }
 
@@ -69,11 +93,15 @@ export default function CoreBankingLedgerPage() {
     });
 
     if (res.duplicate) {
-      toast.info(`Idempotent replay blocked duplicate posting (Journal ${res.tx?.journalId || 'existing'}).`);
+      const msg = `Same idempotency key (${idemKey}) returned existing Journal ${res.tx?.journalId || res.tx?.id} without double debiting.`;
+      setIdempotencyReceipt(msg);
+      toast.info(msg);
       return;
     }
     if (!res.ok) {
-      toast.error(res.error || 'Transfer rejected by ledger.');
+      const msg = res.error || 'Transfer rejected by ledger.';
+      setFormError(msg);
+      toast.error(msg);
       return;
     }
 
@@ -125,8 +153,17 @@ export default function CoreBankingLedgerPage() {
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 tabular-aml">
-        <KpiTile title="Total Customer Accounts" value={customerAccounts.length.toLocaleString()} helper="10 product types" />
-        <KpiTile title="Balanced Journals" value={journals.length.toLocaleString()} tone="tier-3" />
+        <KpiTile
+          title="Registry Accounts"
+          value={accounts.length.toLocaleString()}
+          helper={`${customerAccounts.length} Customer + ${glAccounts.length} Internal GL Control`}
+        />
+        <KpiTile
+          title="Balanced Journals"
+          value={journals.length.toLocaleString()}
+          tone="tier-3"
+          helper={`MFS Ceiling ${formatNativeMoney(mfsSingleTxLimitBdt, 'BDT', language)}`}
+        />
         <KpiTile
           title="Settled vs Reversed"
           value={`${transactions.filter((t) => t.lifecycleState === 'SETTLED').length} / ${transactions.filter((t) => t.lifecycleState === 'REVERSED').length}`}
@@ -150,59 +187,84 @@ export default function CoreBankingLedgerPage() {
           </div>
 
           <label className="block space-y-1">
-            <span className="text-muted">Source Account</span>
+            <span className="text-muted">Source Account (Top 25 active of {customerAccounts.length})</span>
             <select
               aria-label="Source account"
               value={srcAcc}
               onChange={(e) => setSrcAcc(e.target.value)}
-              className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-fg font-mono"
+              className="h-10 w-full rounded-lg border border-line bg-surface px-2.5 text-base text-fg font-mono"
             >
               {customerAccounts.slice(0, 25).map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.id} ({a.currency} {a.availableBalance.toLocaleString()})
+                  {a.id} ({formatNativeMoney(a.availableBalance, a.currency, language)})
                 </option>
               ))}
             </select>
           </label>
 
           <label className="block space-y-1">
-            <span className="text-muted">Destination Account</span>
+            <span className="text-muted">Destination Account (Top 25 active of {customerAccounts.length})</span>
             <select
               aria-label="Destination account"
               value={dstAcc}
               onChange={(e) => setDstAcc(e.target.value)}
-              className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-fg font-mono"
+              className="h-10 w-full rounded-lg border border-line bg-surface px-2.5 text-base text-fg font-mono"
             >
               {customerAccounts.slice(0, 25).map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.id} ({a.type})
+                  {a.id} ({formatEnumLabel(a.type)})
                 </option>
               ))}
             </select>
           </label>
 
           <div className="grid grid-cols-2 gap-2">
-            <Input
+            <AmountInput
               label="Amount"
-              type="number"
+              currency={currency}
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onValueChange={(v) => {
+                setFormError(null);
+                setAmount(v);
+              }}
             />
             <label className="block space-y-1">
               <span className="text-muted font-medium">Currency</span>
               <select
                 aria-label="Currency"
                 value={currency}
-                onChange={(e) => setCurrency(e.target.value as TwinCurrency)}
-                className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-fg"
+                onChange={(e) => {
+                  setFormError(null);
+                  setCurrency(e.target.value as TwinCurrency);
+                }}
+                className="h-10 w-full rounded-lg border border-line bg-surface px-2.5 text-base text-fg"
               >
-                <option value="USD">USD</option>
-                <option value="BDT">BDT</option>
-                <option value="EUR">EUR</option>
-                <option value="GBP">GBP</option>
+                <option value="BDT">BDT (Bangladesh Taka)</option>
+                <option value="USD">USD (US Dollar)</option>
+                <option value="EUR">EUR (Euro)</option>
+                <option value="GBP">GBP (British Pound)</option>
               </select>
             </label>
           </div>
+
+          {(railCurrencyMismatch || formError) && (
+            <div
+              role="alert"
+              className="rounded-lg border border-tier1-crimson-border bg-tier1-crimson-bg px-3 py-2 text-xs text-tier-1"
+            >
+              {formError || railCurrencyMismatch}
+            </div>
+          )}
+
+          {idempotencyReceipt && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-lg border border-tier2-amber-border bg-tier2-amber-bg px-3 py-2 text-xs text-tier-2"
+            >
+              {idempotencyReceipt}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-2">
             <label className="block space-y-1">
@@ -243,7 +305,7 @@ export default function CoreBankingLedgerPage() {
           <Input label="Purpose / Reference" value={purpose} onChange={(e) => setPurpose(e.target.value)} />
 
           <div className="flex items-end gap-2">
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <Input label="Idempotency Key" value={idemKey} onChange={(e) => setIdemKey(e.target.value)} />
             </div>
             <Button
@@ -255,6 +317,9 @@ export default function CoreBankingLedgerPage() {
               New Key
             </Button>
           </div>
+          <p className="text-xs text-muted">
+            Submit twice with the same key to verify idempotent replay returns the original journal without double debiting.
+          </p>
 
           <label className="flex items-center gap-2 text-muted cursor-pointer">
             <input

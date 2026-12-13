@@ -1,20 +1,11 @@
 import type { Metadata } from 'next';
+import { buildRouteMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
-  title: 'Alert Queue & Decision Reasons',
-  description: 'Prioritized alert queue showing clear risk reasons and supervisor approval controls.',
-  alternates: { canonical: '/triage' },
-  openGraph: {
-    title: 'Alert Queue & Decision Reasons | Intelligent-AML',
-    description: 'Prioritized alert queue showing clear risk reasons and supervisor approval controls.',
-    url: 'https://intelligent-aml.vercel.app/triage',
-  },
-  robots: {
-    index: false,
-    follow: false,
-    noarchive: true,
-  },
-};
+export const metadata: Metadata = buildRouteMetadata({
+  path: '/triage',
+  title: 'Alert Queue',
+  description: 'Prioritized analyst triage workspace with conformal holds, burst timeline analysis, and 4-eyes escalation.',
+});
 
 export default function TriageLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

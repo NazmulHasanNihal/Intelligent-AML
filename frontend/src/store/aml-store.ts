@@ -34,7 +34,9 @@ import { screenWatchlistCandidate } from '@/lib/screening/watchlistRegistry';
 import { Language, DisplayCurrency, TRANSLATIONS } from '@/lib/i18n/translations';
 import { formatCurrencyAmount } from '@/lib/i18n/formatters';
 import { streamService } from '@/lib/streamGenerator';
+import { buildUnifiedInitialAlerts } from '@/lib/telemetry/unifiedMetrics';
 import { indexedDbStorage } from './aml-idb-storage';
+import { canApproveCase } from '@/lib/auth/session';
 
 export interface LiveTransactionItem {
   id: string;
@@ -130,6 +132,7 @@ export interface UnifiedBankingState {
   fourEyesTargetAccount: string | null;
   fourEyesDetails: any;
   fourEyesOnApproved: (() => void) | null;
+  fourEyesApprovedChecker: BankerProfile | null;
   openFourEyesModal: (action: string, account: string, onApproved?: () => void) => void;
   closeFourEyesModal: () => void;
   setFourEyesModalOpen: (open: boolean, config?: any) => void;
@@ -232,7 +235,8 @@ export interface UnifiedBankingState {
     caseId: string,
     evidence: { name: string; type: string; sha256: string; size: string }
   ) => void;
-  signOffCase: (caseId: string, status?: CommercialCase['status']) => void;
+  signOffCase: (caseId: string, status?: CommercialCase['status']) => { ok: boolean; error?: string };
+  draftAndSubmitSar: (caseId: string, narrative: string, submit?: boolean) => { ok: boolean; error?: string };
   dispositionScreening: (
     recordId: string,
     disposition: WatchlistScreeningRecord['disposition'],
@@ -446,12 +450,14 @@ export const useAppStore = create<UnifiedBankingState>()(
       fourEyesTargetAccount: null,
       fourEyesDetails: null,
       fourEyesOnApproved: null,
+      fourEyesApprovedChecker: null,
       openFourEyesModal: (action, account, onApproved) =>
         set({
           isFourEyesModalOpen: true,
           fourEyesTargetAction: action,
           fourEyesTargetAccount: account,
           fourEyesOnApproved: onApproved || null,
+          fourEyesApprovedChecker: null,
         }),
       closeFourEyesModal: () =>
         set({
@@ -460,6 +466,7 @@ export const useAppStore = create<UnifiedBankingState>()(
           fourEyesTargetAccount: null,
           fourEyesDetails: null,
           fourEyesOnApproved: null,
+          fourEyesApprovedChecker: null,
         }),
       setFourEyesModalOpen: (open, config) =>
         set({
@@ -961,9 +968,9 @@ export const useAppStore = create<UnifiedBankingState>()(
         })),
       clearAllNotifications: () => set({ notifications: [] }),
 
-      // Collections Initial State (2,028 Multi-Rail Alerts + 146,284 Baseline Tier 3 Cleared)
-      baselineTier3Cleared: BASELINE_TIER3_CLEARED,
-      alerts: generateFullAlertQueue(),
+      // Collections Initial State (Synchronized 1:1 with seeded Digital Twin simulation)
+      baselineTier3Cleared: 60,
+      alerts: buildUnifiedInitialAlerts(),
       cases: INITIAL_CASES,
       customers: INITIAL_CUSTOMERS,
       screeningRecords: INITIAL_SCREENING_RECORDS,
@@ -1549,6 +1556,22 @@ export const useAppStore = create<UnifiedBankingState>()(
       },
 
       signOffCase: (caseId, status = 'CLOSED') => {
+        const approver = get().fourEyesApprovedChecker ?? get().currentBanker;
+        if (!canApproveCase(approver.role)) {
+          const msg = `Role '${approver.role}' lacks 4-Eyes supervisor ratification permission.`;
+          get().addToast('Permission Denied', msg, 'critical');
+          return { ok: false, error: msg };
+        }
+        const target = get().cases.find((c) => c.id === caseId);
+        if (!target) return { ok: false, error: 'Case not found.' };
+        const cleanMaker = target.leadInvestigator.replace(/\s*\(Demo\)\s*/i, '').trim().toLowerCase();
+        const cleanChecker = approver.name.replace(/\s*\(Demo\)\s*/i, '').trim().toLowerCase();
+        if (cleanMaker && cleanMaker === cleanChecker) {
+          const msg = `Maker-Checker Conflict: Case creator (${target.leadInvestigator}) cannot approve their own case.`;
+          get().addToast('Dual Control Blocked', msg, 'critical');
+          return { ok: false, error: msg };
+        }
+
         set((s) => ({
           cases: s.cases.map((c) => {
             if (c.id !== caseId) return c;
@@ -1565,6 +1588,65 @@ export const useAppStore = create<UnifiedBankingState>()(
             };
           }),
         }));
+        void get().logAuditAction(
+          'CASE_4EYES_SIGN_OFF',
+          `Case ${caseId} ratified (${status}) under dual control by ${approver.name}.`,
+          target.targetAccount,
+          target.leadInvestigator,
+          approver.name
+        );
+        get().addToast('Case Ratified (4-Eyes)', `${caseId} approved by ${approver.name}.`, 'success');
+        return { ok: true };
+      },
+
+      draftAndSubmitSar: (caseId, narrative, submit = false) => {
+        const banker = get().currentBanker;
+        if (banker.role === 'AUDITOR' || banker.role === 'MODEL_AUDITOR') {
+          const msg = 'Auditors are read-only and cannot draft or submit STRs/SARs.';
+          get().addToast('Read-Only Auditor Role', msg, 'critical');
+          return { ok: false, error: msg };
+        }
+        const target = get().cases.find((c) => c.id === caseId);
+        if (!target) return { ok: false, error: 'Case not found.' };
+
+        if (submit) {
+          const signRes = get().signOffCase(caseId, 'CLOSED');
+          if (!signRes.ok) return signRes;
+        } else {
+          set((s) => ({
+            cases: s.cases.map((c) => {
+              if (c.id !== caseId) return c;
+              const nextMs = c.milestones.map((m, idx) =>
+                idx <= 4
+                  ? { ...m, status: 'COMPLETE' as const, time: m.time || new Date().toISOString() }
+                  : m
+              );
+              return {
+                ...c,
+                status: 'PENDING_FOUR_EYES',
+                milestonesCompleted: Math.max(c.milestonesCompleted, 5),
+                milestones: nextMs,
+                notes: [
+                  {
+                    id: `SAR-DRAFT-${Date.now()}`,
+                    author: banker.name,
+                    role: banker.role,
+                    timestamp: new Date().toISOString(),
+                    content: `SAR/STR Draft Prepared (awaiting 4-Eyes approval): ${narrative.slice(0, 220)}`,
+                  },
+                  ...c.notes,
+                ],
+              };
+            }),
+          }));
+          void get().logAuditAction(
+            'SAR_STR_DRAFTED',
+            `Prepared STR/SAR draft for ${caseId} by ${banker.name}; awaiting supervisor ratification.`,
+            target.targetAccount
+          );
+          get().addToast('SAR Draft Saved', `${caseId} moved to Pending Dual Approval.`, 'accent');
+        }
+        return { ok: true };
       },
 
       dispositionScreening: (recordId, disposition) => {
@@ -1744,7 +1826,7 @@ export const useAppStore = create<UnifiedBankingState>()(
         }
         restoreAuditChain();
         set({
-          alerts: generateFullAlertQueue(),
+          alerts: buildUnifiedInitialAlerts(),
           cases: INITIAL_CASES,
           customers: INITIAL_CUSTOMERS,
           screeningRecords: INITIAL_SCREENING_RECORDS,
@@ -1753,6 +1835,7 @@ export const useAppStore = create<UnifiedBankingState>()(
           whitelistedEntities: [],
           mergedClusters: [],
           piiRevealedUntil: 0,
+          baselineTier3Cleared: 60,
           totalVolumeUsd24h: 18429400,
         });
         get().addToast(

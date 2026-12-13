@@ -1,20 +1,11 @@
 import type { Metadata } from 'next';
+import { buildRouteMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
-  title: 'Bank Requests (RFI) & Document Vault',
-  description: 'Audited requests for information, document verification, and correspondent bank escalation.',
-  alternates: { canonical: '/rfi' },
-  openGraph: {
-    title: 'Bank Requests (RFI) & Document Vault | Intelligent-AML',
-    description: 'Audited requests for information, document verification, and correspondent bank escalation.',
-    url: 'https://intelligent-aml.vercel.app/rfi',
-  },
-  robots: {
-    index: false,
-    follow: false,
-    noarchive: true,
-  },
-};
+export const metadata: Metadata = buildRouteMetadata({
+  path: '/rfi',
+  title: 'Request for Information Vault',
+  description: 'Anti-tipping customer document request workspace with drag-and-drop SHA-256 verification and deadline tracking.',
+});
 
 export default function RfiLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

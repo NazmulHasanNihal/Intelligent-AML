@@ -161,7 +161,7 @@ export function generateTypologyScenario(
       break;
     default:
       transactions = [
-        makeTx(1, muleA, hub, 14200, 'USD', 'RTGS', 'CORPORATE_PORTAL', `${catalog.label} — primary trigger leg`),
+        makeTx(1, muleA, hub, 1704000, 'BDT', 'RTGS', 'CORPORATE_PORTAL', `${catalog.label} — primary trigger leg`),
         makeTx(2, hub, dubai, 13900, 'USD', 'ISO20022_PACS008', 'CORPORATE_PORTAL', `${catalog.label} — cross-border dispersion`, 'ARE'),
       ];
       break;

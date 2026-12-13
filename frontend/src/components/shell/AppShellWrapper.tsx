@@ -29,21 +29,36 @@ export function AppShellWrapper({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isStandalone || !isStreamRunning) return;
-    // Top-tier commercial clearing cadence: continuous real-time feed
+    // Top-tier commercial clearing cadence batched via requestAnimationFrame; paused when hidden (Rule 3)
     const intervalMs =
       streamSpeed >= 10 ? 60 : streamSpeed >= 5 ? 110 : streamSpeed >= 2 ? 210 : 400;
+    let rafId = 0;
     const timer = setInterval(() => {
-      processSimulatedTick();
+      if (typeof document !== 'undefined' && document.hidden) return;
+      rafId = requestAnimationFrame(() => {
+        processSimulatedTick();
+      });
     }, intervalMs);
-    return () => clearInterval(timer);
+
+    const onVisibility = () => {
+      if (document.hidden && rafId) {
+        cancelAnimationFrame(rafId);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(timer);
+      if (rafId) cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [isStandalone, isStreamRunning, streamSpeed, processSimulatedTick]);
 
   if (isStandalone) {
-    return <main className="min-h-screen bg-canvas text-fg">{children}</main>;
+    return <main className="min-h-screen-safe bg-canvas text-fg min-w-0">{children}</main>;
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-fg overflow-x-clip">
+    <div className="min-h-screen-safe flex flex-col bg-canvas text-fg min-w-0">
       <div className="sticky top-0 left-0 right-0 z-40 bg-panel/95 border-b border-line">
         <DemoDisclaimerBanner />
         <Suspense fallback={<div className="h-12 bg-panel" />}>

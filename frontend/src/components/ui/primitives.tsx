@@ -6,6 +6,7 @@ import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
   AlertTriangle,
   Check,
@@ -13,10 +14,12 @@ import {
   ChevronDown,
   Inbox,
   Loader2,
+  MoreHorizontal,
   ShieldAlert,
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { MOTION_EASE, MOTION_TIMINGS } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 /* -------------------------------------------------------------------------- */
@@ -73,8 +76,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || loading}
         aria-busy={loading || undefined}
         className={cn(
-          'inline-flex items-center justify-center select-none transition-[transform,colors,opacity] duration-150 active:scale-[0.985] cursor-pointer',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-canvas',
+          'inline-flex items-center justify-center whitespace-nowrap shrink-0 select-none transition-[transform,colors,opacity] duration-150 active:scale-[0.985] cursor-pointer',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
           'disabled:opacity-50 disabled:pointer-events-none',
           sizes[size],
           variants[variant],
@@ -532,10 +535,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           id={inputId}
           aria-invalid={Boolean(error) || undefined}
           className={cn(
-            'h-9 w-full rounded-lg bg-panel border border-line px-3 text-xs text-fg placeholder:text-muted',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent',
+            'h-10 w-full rounded-lg bg-panel border border-line px-3 text-base text-fg placeholder:text-muted',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:border-accent',
             'disabled:opacity-50 disabled:cursor-not-allowed',
-            error && 'border-tier-1 focus-visible:ring-tier-1',
+            error && 'border-tier-1 focus-visible:outline-tier-1',
             className
           )}
           {...props}
@@ -690,11 +693,11 @@ export function DialogContent({
 }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-canvas/75 backdrop-blur-xs" />
       <DialogPrimitive.Content
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2',
-          'rounded-xl bg-panel border border-line p-5 text-fg shadow-2xl focus:outline-none',
+          'isolate fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2',
+          'rounded-xl bg-panel border border-line p-5 text-fg shadow-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
           className
         )}
       >
@@ -744,11 +747,11 @@ export function Drawer({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-canvas/75 backdrop-blur-xs" />
         <DialogPrimitive.Content
           className={cn(
-            'fixed right-0 top-0 bottom-0 z-50 w-full max-w-lg bg-panel border-l border-line text-fg shadow-2xl',
-            'flex flex-col focus:outline-none'
+            'isolate fixed right-0 top-0 bottom-0 z-50 w-full max-w-lg bg-panel border-l border-line text-fg shadow-elevated',
+            'flex flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
           )}
         >
           <div className="px-5 py-4 border-b border-line bg-surface flex items-start justify-between gap-3">
@@ -794,7 +797,7 @@ export const PopoverContent = React.forwardRef<
       align={align}
       sideOffset={sideOffset}
       className={cn(
-        'z-50 w-72 rounded-xl bg-panel border border-line p-3 text-fg shadow-xl outline-none',
+        'isolate z-50 w-72 rounded-xl bg-panel border border-line p-3 text-fg shadow-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
         className
       )}
       {...props}
@@ -901,20 +904,24 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        'flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-line',
+        'flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-4 border-b border-line',
         className
       )}
     >
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2.5 flex-wrap">
-          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-fg truncate">
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-fg leading-snug">
             {title}
           </h1>
           {badge}
         </div>
-        <p className="text-xs text-muted mt-0.5 truncate">{subtitle}</p>
+        <p className="text-xs text-muted mt-0.5 leading-relaxed">{subtitle}</p>
       </div>
-      {actions && <div className="flex items-center gap-2 shrink-0 flex-wrap">{actions}</div>}
+      {actions && (
+        <div className="flex items-center gap-2 min-w-0 max-w-full flex-wrap shrink-0">
+          {actions}
+        </div>
+      )}
     </div>
   );
 }
@@ -970,5 +977,230 @@ export function Stepper({
         );
       })}
     </ol>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Rule 8: OverlayGroup (Single Composite Isolation Layer)                    */
+/* -------------------------------------------------------------------------- */
+
+export function OverlayGroup({
+  open = true,
+  children,
+  className,
+}: {
+  open?: boolean;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const reduced = useReducedMotion();
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={reduced ? { opacity: 1 } : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={reduced ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: reduced ? 0.01 : MOTION_TIMINGS.modal, ease: MOTION_EASE.standard }}
+          className={cn('overlay-group isolate', className)}
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Rule 5: ButtonRow (No-Wrap Actions + Mobile Overflow Menu < 480px)         */
+/* -------------------------------------------------------------------------- */
+
+export interface ButtonRowAction {
+  id: string;
+  label: string;
+  onClick: () => void;
+  variant?: ButtonProps['variant'];
+  icon?: LucideIcon;
+  disabled?: boolean;
+  title?: string;
+}
+
+export function ButtonRow({
+  primary,
+  secondary = [],
+  className,
+}: {
+  primary: ButtonRowAction[];
+  secondary?: ButtonRowAction[];
+  className?: string;
+}) {
+  return (
+    <div className={cn('flex items-center gap-2 flex-nowrap shrink-0', className)}>
+      {primary.map((action) => (
+        <Button
+          key={action.id}
+          variant={action.variant ?? 'primary'}
+          size="sm"
+          icon={action.icon}
+          disabled={action.disabled}
+          title={action.title ?? action.label}
+          onClick={action.onClick}
+        >
+          {action.label}
+        </Button>
+      ))}
+      {secondary.length > 0 && (
+        <>
+          <div className="hidden min-[480px]:flex items-center gap-2 flex-nowrap">
+            {secondary.map((action) => (
+              <Button
+                key={action.id}
+                variant={action.variant ?? 'secondary'}
+                size="sm"
+                icon={action.icon}
+                disabled={action.disabled}
+                title={action.title ?? action.label}
+                onClick={action.onClick}
+              >
+                {action.label}
+              </Button>
+            ))}
+          </div>
+          <div className="min-[480px]:hidden">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="secondary" size="sm" icon={MoreHorizontal} aria-label="More actions">
+                  More
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-48 p-1.5">
+                <div className="flex flex-col gap-1">
+                  {secondary.map((action) => {
+                    const Icon = action.icon;
+                    return (
+                      <button
+                        key={action.id}
+                        type="button"
+                        disabled={action.disabled}
+                        onClick={action.onClick}
+                        className="w-full flex items-center gap-2 px-2.5 py-2 text-xs text-fg hover:bg-surface rounded-md text-left cursor-pointer whitespace-nowrap disabled:opacity-50"
+                      >
+                        {Icon && <Icon className="w-3.5 h-3.5 text-muted shrink-0" strokeWidth={1.5} />}
+                        <span>{action.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Rule 17: QuotedText (Hanging Curly Quotes)                                 */
+/* -------------------------------------------------------------------------- */
+
+export function QuotedText({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <q className={cn('hang-quote block text-sm text-fg-secondary leading-relaxed', className)}>
+      {children}
+    </q>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Numeric Currency AmountInput (Keypad + Currency-Aware Decimals)            */
+/* -------------------------------------------------------------------------- */
+
+export function validateAmountInput(raw: string, currency: 'BDT' | 'USD' | 'EUR' | 'GBP' | 'SGD' | 'AED'): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return 'Amount is required.';
+  if (!/^\d+(\.\d+)?$/.test(trimmed)) return 'Enter a valid positive number.';
+  const decimals = trimmed.split('.')[1];
+  if (currency === 'BDT' && decimals && decimals.length > 2) {
+    return 'BDT supports up to 2 decimal places (poisha).';
+  }
+  if (currency !== 'BDT' && decimals && decimals.length > 2) {
+    return `${currency} supports up to 2 decimal places (cents).`;
+  }
+  const num = Number(trimmed);
+  if (!Number.isFinite(num) || num <= 0) return 'Amount must be greater than zero.';
+  return null;
+}
+
+export function AmountInput({
+  value,
+  onValueChange,
+  currency = 'BDT',
+  label,
+  error: externalError,
+  id,
+  className,
+  ...props
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'> & {
+  value: string;
+  onValueChange: (val: string) => void;
+  currency?: 'BDT' | 'USD' | 'EUR' | 'GBP' | 'SGD' | 'AED';
+  label?: string;
+  error?: string;
+}) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const [touched, setTouched] = React.useState(false);
+  const inlineError = externalError ?? (touched ? validateAmountInput(value, currency) ?? undefined : undefined);
+
+  return (
+    <div className="flex flex-col gap-1 w-full">
+      {label && (
+        <label htmlFor={inputId} className="text-xs font-medium text-muted">
+          {label}
+        </label>
+      )}
+      <div className="relative flex items-center">
+        <span className="pointer-events-none absolute left-3 text-xs font-mono text-muted select-none">
+          {currency}
+        </span>
+        <input
+          id={inputId}
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          value={value}
+          onBlur={(e) => {
+            setTouched(true);
+            props.onBlur?.(e);
+          }}
+          onChange={(e) => {
+            const sanitized = e.target.value.replace(/[^0-9.]/g, '');
+            const parts = sanitized.split('.');
+            const normalized = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join('')}` : sanitized;
+            onValueChange(normalized);
+          }}
+          aria-invalid={Boolean(inlineError) || undefined}
+          className={cn(
+            'h-10 w-full rounded-lg bg-panel border border-line pl-12 pr-3 text-base font-mono tabular-aml text-fg placeholder:text-muted',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:border-accent',
+            inlineError && 'border-tier-1 focus-visible:outline-tier-1',
+            className
+          )}
+          {...props}
+        />
+      </div>
+      {inlineError && (
+        <span role="alert" className="text-xs text-tier-1">
+          {inlineError}
+        </span>
+      )}
+    </div>
   );
 }

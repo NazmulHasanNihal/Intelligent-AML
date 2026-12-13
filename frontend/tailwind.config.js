@@ -1,87 +1,68 @@
 /** @type {import('tailwindcss').Config} */
-const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
-
 export default {
+  darkMode: 'class',
   content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
+    './src/**/*.{js,ts,jsx,tsx,mdx}',
   ],
-  darkMode: ['class', '[data-theme="dark"]'],
   theme: {
     extend: {
       colors: {
-        background: token('background'),
-        bg: token('background'),
-        surface: token('surface'),
-        surfaceRaised: token('surface-raised'),
-        surfaceHover: token('surface-hover'),
-        popover: token('popover'),
-        border: token('border'),
-        borderSubtle: token('border-subtle'),
-        borderStrong: token('border-strong'),
-        foreground: token('foreground'),
-        
-        text: {
-          DEFAULT: token('foreground'),
-          2: token('muted-foreground'),
-          muted: token('muted-foreground'),
-        },
-
-        muted: {
-          DEFAULT: token('muted-foreground'),
-          foreground: token('muted-foreground'),
-        },
-        
+        background: 'var(--theme-canvas)',
+        surface: 'var(--theme-surface)',
+        'surface-raised': 'var(--theme-panel-raised)',
+        'surface-hover': 'var(--surface-hover)',
+        popover: 'var(--popover)',
+        border: 'var(--theme-line)',
+        'border-subtle': 'var(--theme-line-subtle)',
+        'border-strong': 'var(--border-strong)',
+        foreground: 'var(--theme-fg)',
+        'muted-foreground': 'var(--theme-muted)',
         accent: {
-          DEFAULT: token('accent'),
-          hover: "var(--accent-hover)",
-          subtle: "var(--accent-subtle)",
-          text: token('accent'),
+          DEFAULT: 'var(--theme-accent)',
+          hover: 'var(--accent-hover)',
+          subtle: 'var(--accent-subtle)',
+          text: 'var(--accent-text)',
         },
-        
         critical: {
-          DEFAULT: token('critical'),
-          bg: "var(--critical-bg)",
-          border: "var(--critical-border)",
-          text: token('critical'),
+          DEFAULT: 'var(--theme-tier-1)',
+          bg: 'var(--theme-tier-1-bg)',
+          border: 'var(--theme-tier-1-border)',
+          text: 'var(--critical-text)',
         },
-        
         review: {
-          DEFAULT: token('review'),
-          bg: "var(--review-bg)",
-          border: "var(--review-border)",
-          text: token('review'),
+          DEFAULT: 'var(--theme-tier-2)',
+          bg: 'var(--theme-tier-2-bg)',
+          border: 'var(--theme-tier-2-border)',
+          text: 'var(--review-text)',
         },
-        
         cleared: {
-          DEFAULT: token('cleared'),
-          bg: "var(--cleared-bg)",
-          border: "var(--cleared-border)",
-          text: token('cleared'),
+          DEFAULT: 'var(--theme-tier-3)',
+          bg: 'var(--theme-tier-3-bg)',
+          border: 'var(--theme-tier-3-border)',
+          text: 'var(--cleared-text)',
         },
       },
       fontFamily: {
-        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+        sans: ['var(--font-inter)', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['var(--font-ibm-plex-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       borderRadius: {
-        DEFAULT: "var(--radius)",
-        sm: "var(--radius-sm)",
-        md: "var(--radius-md)",
-        lg: "var(--radius-lg)",
-        full: "var(--radius-full)",
+        sm: 'var(--radius-sm)',
+        DEFAULT: 'var(--radius-md)',
+        md: 'var(--radius-md)',
+        lg: 'var(--radius-lg)',
       },
       boxShadow: {
-        sm: "var(--shadow-sm)",
-        DEFAULT: "var(--shadow)",
-        md: "var(--shadow-md)",
-        lg: "var(--shadow-lg)",
-        drawer: "var(--shadow-drawer)",
+        sm: 'var(--shadow-sm)',
+        DEFAULT: 'var(--shadow-card)',
+        md: 'var(--shadow-md)',
+        lg: 'var(--shadow-elevated)',
+        drawer: 'var(--shadow-drawer)',
       },
-      transitionDuration: {
-        DEFAULT: "150ms",
+      transitionTimingFunction: {
+        ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
       },
     },
   },
   plugins: [],
-}
+};

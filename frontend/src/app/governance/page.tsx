@@ -28,6 +28,7 @@ import { useAppStore } from '@/store/aml-store';
 import { verifyAuditChain } from '@/lib/audit/hashChain';
 import { CHANNEL_LATENCY_SERIES, formatEnumLabel } from '@/lib/compliance/labels';
 import { BFIU_GUIDANCE_MAPPING, REGULATORY_CONFIG } from '@/lib/config/regulatory';
+import { RESEARCH_RESULTS } from '@/lib/research/results';
 import { useGovernanceTabQueryState } from '@/hooks/use-aml-url-sync';
 import {
   Badge,
@@ -84,7 +85,7 @@ const BENCHMARK_ROWS: BenchmarkRow[] = [
 export default function ModelGovernancePage() {
   const { auditLedger, simulateTamperTest, restoreValidChain, currentBanker } = useAppStore();
   const [urlTab, setUrlTab] = useGovernanceTabQueryState();
-  const activeTab = ['overview', 'calibration', 'audit', 'bfiu'].includes(urlTab) ? urlTab : 'overview';
+  const activeTab = ['overview', 'calibration', 'audit', 'bfiu', 'research'].includes(urlTab) ? urlTab : 'overview';
 
   const [shiftActive, setShiftActive] = useState(false);
   const [chartAsTable, setChartAsTable] = useState(false);
@@ -209,8 +210,8 @@ export default function ModelGovernancePage() {
   return (
     <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
-        title="System Health & Audit Trail"
-        subtitle="Simulated detection safety checks, channel speeds, and SR 11-7-aligned & Bangladesh Bank / BFIU-aligned audit history."
+        title={formatEnumLabel('MODULE_GOVERNANCE')}
+        subtitle="System health observability, simulated channel speeds, SR 11-7-aligned & Bangladesh Bank BFIU controls, and verifiable audit history."
         badge={<Badge variant="accent" dot>Audit Verified</Badge>}
         actions={
           <>
@@ -273,6 +274,7 @@ export default function ModelGovernancePage() {
           <TabsTrigger value="calibration">Safety Controls</TabsTrigger>
           <TabsTrigger value="audit">Audit Trail ({auditLedger.length})</TabsTrigger>
           <TabsTrigger value="bfiu">Compliance Rules ({BFIU_GUIDANCE_MAPPING.length})</TabsTrigger>
+          <TabsTrigger value="research">Research Lab ({RESEARCH_RESULTS.datasets.length} Datasets)</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-5">
@@ -581,6 +583,104 @@ export default function ModelGovernancePage() {
                     <td className="px-4 py-2.5 font-medium text-fg">{m.frameworkName}</td>
                     <td className="px-4 py-2.5 font-mono text-muted">{m.appModule}</td>
                     <td className="px-4 py-2.5 text-muted">{m.operationalRequirements}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="research" className="space-y-4">
+          <div className="rounded-xl border border-accent/40 bg-panel p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <span className="font-semibold text-fg block">
+                {RESEARCH_RESULTS.metadata.title} ({RESEARCH_RESULTS.metadata.model})
+              </span>
+              <span className="text-muted">
+                {RESEARCH_RESULTS.metadata.disclaimer}
+              </span>
+            </div>
+            <Badge variant="info">Empirical Research Results (Offline Benchmarks)</Badge>
+          </div>
+
+          <BentoGrid>
+            <KpiTile
+              title="Macro F1 (14 Networks)"
+              value={`${RESEARCH_RESULTS.headlineMetrics.macroAverageF1Pct}%`}
+              helper={`Rank ${RESEARCH_RESULTS.headlineMetrics.globalMeanRank} across 5 seeds`}
+              tone="accent"
+            />
+            <KpiTile
+              title="Macro PR-AUC"
+              value={RESEARCH_RESULTS.headlineMetrics.macroAveragePrAuc.toFixed(4)}
+              helper={`Trees ${RESEARCH_RESULTS.headlineMetrics.bestTreeMacroF1Pct}% · GNN ${RESEARCH_RESULTS.headlineMetrics.bestGnnMacroF1Pct}%`}
+            />
+            <KpiTile
+              title="Conformal Illicit / Benign"
+              value={`${RESEARCH_RESULTS.headlineMetrics.macroIllicitCoveragePct}% / ${RESEARCH_RESULTS.headlineMetrics.macroBenignCoveragePct}%`}
+              helper={`Bound α = ${RESEARCH_RESULTS.metadata.conformalAlpha}`}
+              tone="tier-3"
+            />
+            <KpiTile
+              title="Mean Workload Cut"
+              value={`${RESEARCH_RESULTS.headlineMetrics.macroWorkloadCutPct}%`}
+              helper={`Calibrated FP ${RESEARCH_RESULTS.headlineMetrics.calibratedFalsePositiveRatePct}% · Scorer ${RESEARCH_RESULTS.headlineMetrics.scorerP50LatencyMs} ms`}
+            />
+          </BentoGrid>
+
+          <div className="rounded-xl border border-line bg-panel overflow-x-auto">
+            <div className="px-4 py-3 border-b border-line flex items-center justify-between text-xs">
+              <h2 className="text-sm font-semibold text-fg">14-Dataset Empirical Portfolio &amp; Conformal Coverage</h2>
+              <span className="font-mono text-muted">Source: data/research-results.json</span>
+            </div>
+            <table className="w-full text-left text-xs">
+              <thead className="bg-surface border-b border-line font-mono text-muted">
+                <tr>
+                  <th className="px-3 py-2">Dataset</th>
+                  <th className="px-3 py-2">Archetype</th>
+                  <th className="px-3 py-2 text-right">Illicit %</th>
+                  <th className="px-3 py-2 text-right">C-STGB F1</th>
+                  <th className="px-3 py-2 text-right">PR-AUC</th>
+                  <th className="px-3 py-2 text-right">Illicit Cov</th>
+                  <th className="px-3 py-2 text-right">Workload Cut</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line font-mono tabular-aml">
+                {RESEARCH_RESULTS.datasets.map((ds) => (
+                  <tr key={ds.id} className="hover:bg-surface/60">
+                    <td className="px-3 py-2 text-accent font-semibold">{ds.id}</td>
+                    <td className="px-3 py-2 font-sans text-fg">{ds.archetype}</td>
+                    <td className="px-3 py-2 text-right text-muted">{ds.illicitRatioPct.toFixed(2)}%</td>
+                    <td className="px-3 py-2 text-right text-fg">{ds.cstgbF1Pct.toFixed(2)}% ± {ds.cstgbF1StdPct.toFixed(2)}</td>
+                    <td className="px-3 py-2 text-right text-tier-3">{ds.prAuc.toFixed(4)}</td>
+                    <td className="px-3 py-2 text-right text-fg">{ds.conformal.illicitCovPct.toFixed(2)}%</td>
+                    <td className="px-3 py-2 text-right text-accent">{ds.conformal.workloadCutPct.toFixed(2)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="rounded-xl border border-line bg-panel overflow-x-auto">
+            <div className="px-4 py-3 border-b border-line text-sm font-semibold text-fg">
+              6-Module Stepwise Ablation Study (Empirical)
+            </div>
+            <table className="w-full text-left text-xs">
+              <thead className="bg-surface border-b border-line font-mono text-muted">
+                <tr>
+                  <th className="px-3 py-2">Configuration</th>
+                  <th className="px-3 py-2 text-right">Elliptic-v1 F1</th>
+                  <th className="px-3 py-2 text-right">PaySim F1</th>
+                  <th className="px-3 py-2 text-right">AMLSim-HI F1</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line font-mono tabular-aml">
+                {RESEARCH_RESULTS.ablations.map((row) => (
+                  <tr key={row.step} className="hover:bg-surface/60">
+                    <td className="px-3 py-2 font-sans text-fg">{row.step}</td>
+                    <td className="px-3 py-2 text-right text-accent">{row.ellipticF1Pct.toFixed(2)}%</td>
+                    <td className="px-3 py-2 text-right text-tier-3">{row.paysimF1Pct.toFixed(2)}%</td>
+                    <td className="px-3 py-2 text-right text-fg">{row.amlsimF1Pct.toFixed(2)}%</td>
                   </tr>
                 ))}
               </tbody>

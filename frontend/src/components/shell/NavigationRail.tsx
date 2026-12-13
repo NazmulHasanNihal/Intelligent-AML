@@ -171,7 +171,7 @@ export const NavigationRail: React.FC = () => {
                 Workspaces
               </span>
             ) : (
-              <Link href="/app" className="mx-auto focus:outline-none" title="Intelligent-AML Overview">
+              <Link href="/app" className="mx-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" title="Intelligent-AML Overview">
                 <BrandLogo variant="symbol" size={24} />
               </Link>
             )}

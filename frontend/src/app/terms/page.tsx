@@ -5,7 +5,7 @@ import { Badge, PageHeader } from '@/components/ui';
 
 export default function TermsDraftPage() {
   return (
-    <div className="min-h-screen bg-canvas text-fg p-6 sm:p-10 max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen-safe bg-canvas text-fg p-6 sm:p-10 max-w-4xl mx-auto space-y-6">
       <PageHeader
         title="Terms of Institutional Evaluation"
         subtitle="Draft — requires counsel review before commercial licensing."

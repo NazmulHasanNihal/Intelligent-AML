@@ -302,8 +302,8 @@ function MoneyFlowMapInner() {
         edgeTrustDelta: t.riskScore,
         isCamouflage: t.decisionTier === 3,
       }));
-      setRawNodes(twinNodes);
-      setRawEdges(twinEdges);
+      setRawNodes(twinNodes.slice(0, 36));
+      setRawEdges(twinEdges.slice(0, 64));
       setHawkesTime(100);
       setSelectedNode(twinNodes[0] || null);
       setLoading(false);
@@ -317,8 +317,8 @@ function MoneyFlowMapInner() {
       .then((r) => r.json())
       .then((d) => {
         if (!active) return;
-        const nodes: SubgraphNode[] = d.nodes || [];
-        const edges: SubgraphEdge[] = d.edges || [];
+        const nodes: SubgraphNode[] = (d.nodes || []).slice(0, 36);
+        const edges: SubgraphEdge[] = (d.edges || []).slice(0, 64);
         setRawNodes(nodes);
         setRawEdges(edges);
         setHawkesTime(100);
@@ -338,7 +338,7 @@ function MoneyFlowMapInner() {
     };
   }, [rootNode, hops, graphSource, minAmountUsd, twinTxs, twinAccounts, twinCustomers]);
 
-  // 60fps requestAnimationFrame smooth playback
+  // 60fps requestAnimationFrame smooth playback, paused when tab is hidden or offscreen (Rule 3)
   useEffect(() => {
     if (!isPlaying) {
       lastFrameRef.current = null;
@@ -346,9 +346,14 @@ function MoneyFlowMapInner() {
     }
 
     let rafId = 0;
+    let isTabVisible = typeof document === 'undefined' ? true : !document.hidden;
     const pctPerSec = playSpeed === '2' ? 16 : playSpeed === '0.5' ? 4.5 : 8.5;
 
     const frame = (ts: number) => {
+      if (!isTabVisible) {
+        lastFrameRef.current = null;
+        return;
+      }
       if (lastFrameRef.current !== null) {
         const dt = Math.min(0.1, (ts - lastFrameRef.current) / 1000);
         setHawkesTime((prev) => {
@@ -360,8 +365,21 @@ function MoneyFlowMapInner() {
       rafId = requestAnimationFrame(frame);
     };
 
+    const onVisibility = () => {
+      isTabVisible = !document.hidden;
+      if (!isTabVisible && rafId) {
+        cancelAnimationFrame(rafId);
+        lastFrameRef.current = null;
+      } else if (isTabVisible) {
+        rafId = requestAnimationFrame(frame);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     rafId = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [isPlaying, playSpeed]);
 
   const handleTogglePlay = () => {

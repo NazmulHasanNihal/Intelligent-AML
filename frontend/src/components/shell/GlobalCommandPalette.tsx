@@ -99,7 +99,7 @@ export function GlobalCommandPalette() {
             <Command.Input
               autoFocus
               placeholder="Search transactions, accounts, alerts, cases, customers, rules, or routes..."
-              className="w-full h-12 bg-transparent text-xs text-fg placeholder:text-muted focus:outline-none"
+              className="w-full h-12 bg-transparent text-base text-fg placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             />
             <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-xs font-mono text-muted bg-panel border border-line rounded">
               ESC

@@ -71,6 +71,7 @@ export const FourEyesApprovalModal: React.FC = () => {
     );
 
     if (fourEyesOnApproved) {
+      useAppStore.setState({ fourEyesApprovedChecker: checkerProfile });
       fourEyesOnApproved();
     }
     setMfaCode('');
@@ -82,9 +83,9 @@ export const FourEyesApprovalModal: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="four-eyes-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 select-none"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/75 backdrop-blur-xs p-4 select-none"
     >
-      <div className="w-full max-w-lg rounded-xl bg-panel border border-line shadow-2xl overflow-hidden text-fg">
+      <div className="isolate w-full max-w-lg rounded-xl bg-panel border border-line shadow-elevated overflow-hidden text-fg">
         <div className="p-4 bg-tier1-crimson-bg border-b border-tier1-crimson-border flex items-center justify-between">
           <div className="flex items-center gap-2.5 text-tier-1">
             <Lock className="w-5 h-5 shrink-0" strokeWidth={1.5} />
@@ -135,7 +136,7 @@ export const FourEyesApprovalModal: React.FC = () => {
                 id="checker-select"
                 value={checkerRole}
                 onChange={(e) => setCheckerRole(e.target.value as 'CCO_L3' | 'SUPERVISOR')}
-                className="w-full rounded bg-panel border border-line px-2 py-1 text-xs font-mono font-semibold text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="w-full h-10 rounded bg-panel border border-line px-2 py-1 text-base font-mono font-semibold text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <option value="CCO_L3">{BANKER_PERSONAS.CCO_L3.name}</option>
                 <option value="SUPERVISOR">{BANKER_PERSONAS.SUPERVISOR.name}</option>
@@ -151,7 +152,7 @@ export const FourEyesApprovalModal: React.FC = () => {
               id="statutory-reason-code"
               value={justificationCode}
               onChange={(e) => setJustificationCode(e.target.value)}
-              className="w-full h-9 px-3 rounded-lg bg-surface border border-line text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent text-xs font-mono cursor-pointer"
+              className="w-full h-10 px-3 rounded-lg bg-surface border border-line text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent text-base font-mono cursor-pointer"
             >
               {activeJurisdiction === 'BD_BFIU' && (
                 <>
@@ -186,7 +187,7 @@ export const FourEyesApprovalModal: React.FC = () => {
               rows={2}
               value={statutoryJustification}
               onChange={(e) => setStatutoryJustification(e.target.value)}
-              className="w-full p-2.5 rounded-lg bg-surface border border-line text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent text-xs font-mono resize-none"
+              className="w-full p-2.5 rounded-lg bg-surface border border-line text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent text-base font-mono resize-none"
             />
           </div>
 
@@ -207,7 +208,7 @@ export const FourEyesApprovalModal: React.FC = () => {
                 placeholder="Enter 6-digit MFA (e.g. 482910)"
                 value={mfaCode}
                 onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className="w-full h-9 pl-9 pr-3 rounded-lg bg-surface border border-line text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent text-xs font-mono tabular-aml"
+                className="w-full h-10 pl-9 pr-3 rounded-lg bg-surface border border-line text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent text-base font-mono tabular-aml"
               />
             </div>
           </div>

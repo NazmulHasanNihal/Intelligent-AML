@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Lock, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import Link from 'next/link';
+import { Lock, Plus, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { formatEnumLabel } from '@/lib/compliance/labels';
 import { useAppStore } from '@/store/aml-store';
 import { useTwinStore } from '@/store/twin-store';
 import {
@@ -82,14 +84,20 @@ export default function RuleStudioPage() {
   return (
     <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
-        title="Rules & Trusted List"
-        subtitle="Test new alert rules safely before turning them on for all traffic."
-        badge={<Badge variant="info" dot>Safe Test Mode</Badge>}
+        title={formatEnumLabel('MODULE_RULES')}
+        subtitle="Configure live detection thresholds, BFIU cash caps, and trusted allowlists in safe test mode."
+        badge={<Badge variant="info" dot>Rule Governance Studio</Badge>}
         actions={
-          <Button
-            variant="danger"
-            size="sm"
-            icon={Lock}
+          <div className="flex items-center gap-2 flex-nowrap">
+            <Link href="/recourse">
+              <Button variant="secondary" size="sm" icon={SlidersHorizontal}>
+                Recourse Lab
+              </Button>
+            </Link>
+            <Button
+              variant="danger"
+              size="sm"
+              icon={Lock}
             onClick={() =>
               setFourEyesModalOpen(true, {
                 actionType: 'PUBLISH_CHALLENGER_RULE',
@@ -130,9 +138,10 @@ export default function RuleStudioPage() {
                 },
               })
             }
-          >
-            Approve Rule Changes (Dual Sign-Off)
-          </Button>
+            >
+              Approve Rule Changes (Dual Sign-Off)
+            </Button>
+          </div>
         }
       />
 

@@ -6,47 +6,50 @@
 
 @layer base {
   * {
-    border-color: rgb(var(--border));
+    border-color: var(--border);
   }
 
   html {
     color-scheme: light dark;
+    scroll-padding-top: 6rem;
   }
 
   body {
-    background-color: rgb(var(--background));
-    color: rgb(var(--foreground));
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 400;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     letter-spacing: -0.011em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
+    min-height: 100svh;
   }
 
-  /* Monospace figures always tabular for financial clarity */
   .font-mono,
   code,
+  pre,
   kbd,
   samp {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-feature-settings: 'tnum' 1;
-    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+    font-feature-settings: 'tnum' 1, 'zero' 1;
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
-/* ==========================================================================
-   MINIMALIST UI PRIMITIVES
-   Clean, quiet enterprise fintech aesthetic (Linear / Stripe / Vercel)
-   ========================================================================== */
-
-/* Clean Card: Flat surface with hairline 1px border and subtle elevation */
 .ui-card,
 .skeuo-card,
 .clay-card,
 .minimal-card {
-  background-color: rgb(var(--surface));
-  border: 1px solid rgb(var(--border));
+  background-color: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   transition: border-color 150ms ease, box-shadow 150ms ease;
@@ -55,20 +58,18 @@
 .ui-card:hover,
 .skeuo-card:hover,
 .minimal-card:hover {
-  border-color: rgb(var(--border-strong));
+  border-color: var(--border-strong);
 }
 
-/* Recessed Well / Sub-container */
 .ui-well,
 .skeuo-well,
 .clay-well,
 .minimal-well {
-  background-color: rgb(var(--background));
-  border: 1px solid rgb(var(--border-subtle));
+  background-color: var(--background);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
 }
 
-/* Standard Button */
 .ui-btn,
 .skeuo-btn,
 .clay-btn,
@@ -82,20 +83,21 @@
   line-height: 1.25;
   padding: 0.375rem 0.75rem;
   border-radius: var(--radius);
-  border: 1px solid rgb(var(--border));
-  background-color: rgb(var(--surface));
-  color: rgb(var(--foreground));
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--foreground);
+  white-space: nowrap;
   cursor: pointer;
   user-select: none;
   box-shadow: var(--shadow-sm);
-  transition: all 150ms ease;
+  transition: transform 150ms ease, opacity 150ms ease, border-color 150ms ease;
 }
 
 .ui-btn:hover,
 .skeuo-btn:hover,
 .minimal-btn:hover {
-  background-color: rgb(var(--surface-hover));
-  border-color: rgb(var(--border-strong));
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
 }
 
 .ui-btn:active,
@@ -104,17 +106,11 @@
   transform: translateY(1px);
 }
 
-.ui-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Primary Button */
 .ui-btn-primary,
 .skeuo-btn-primary,
 .clay-btn-primary {
   background-color: var(--accent) !important;
-  color: #FFFFFF !important;
+  color: var(--theme-accent-fg) !important;
   border: 1px solid var(--accent-hover) !important;
 }
 
@@ -124,37 +120,28 @@
   background-color: var(--accent-hover) !important;
 }
 
-/* Secondary Button */
 .ui-btn-secondary,
 .skeuo-btn-secondary,
 .clay-btn-secondary {
-  background-color: rgb(var(--surface-raised));
-  border: 1px solid rgb(var(--border));
-  color: rgb(var(--foreground));
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--foreground);
 }
 
 .ui-btn-secondary:hover,
 .skeuo-btn-secondary:hover,
 .clay-btn-secondary:hover {
-  background-color: rgb(var(--surface-hover));
+  background-color: var(--surface-hover);
 }
 
-/* Danger Button */
 .ui-btn-danger,
 .skeuo-btn-danger,
 .clay-btn-danger {
   background-color: var(--critical) !important;
-  color: #FFFFFF !important;
+  color: var(--theme-tier-1-fg) !important;
   border: 1px solid var(--critical-text) !important;
 }
 
-.ui-btn-danger:hover,
-.skeuo-btn-danger:hover,
-.clay-btn-danger:hover {
-  filter: brightness(0.92);
-}
-
-/* Semantic Badges */
 .badge-tier1 {
   display: inline-flex;
   align-items: center;
@@ -164,9 +151,9 @@
   border: 1px solid var(--critical-border);
   border-radius: var(--radius-full);
   padding: 0.125rem 0.5rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
 }
 
 .badge-tier2 {
@@ -178,9 +165,9 @@
   border: 1px solid var(--review-border);
   border-radius: var(--radius-full);
   padding: 0.125rem 0.5rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
 }
 
 .badge-tier3 {
@@ -192,103 +179,31 @@
   border: 1px solid var(--cleared-border);
   border-radius: var(--radius-full);
   padding: 0.125rem 0.5rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
 }
 
-/* Form Inputs */
 .ui-input {
-  background-color: rgb(var(--surface));
-  border: 1px solid rgb(var(--border));
+  background-color: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  color: rgb(var(--foreground));
-  font-size: 0.8125rem;
+  color: var(--foreground);
+  font-size: 1rem;
   padding: 0.4375rem 0.625rem;
-  outline: none;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.ui-input:focus {
-  border-color: rgb(var(--accent));
-  box-shadow: 0 0 0 1px rgb(var(--accent));
+.ui-input:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .ui-input::placeholder {
-  color: rgb(var(--muted-foreground));
+  color: var(--muted-foreground);
 }
 
-/* Minimalist Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgb(var(--border));
-  border-radius: var(--radius-full);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--border-strong));
-}
-
-/* Explicit Solid Token Utilities for Overlays and Surfaces */
-.bg-popover {
-  background-color: rgb(var(--popover)) !important;
-}
-
-.bg-surface {
-  background-color: rgb(var(--surface)) !important;
-}
-
-.bg-surface-raised,
-.bg-surfaceRaised {
-  background-color: rgb(var(--surface-raised)) !important;
-}
-
-.bg-background,
-.bg-bg {
-  background-color: rgb(var(--background)) !important;
-}
-
-.text-foreground {
-  color: rgb(var(--foreground)) !important;
-}
-
-.text-muted {
-  color: rgb(var(--muted-foreground)) !important;
-}
-
-.border-border {
-  border-color: rgb(var(--border)) !important;
-}
-
-/* Smooth Page & View Transitions */
-@keyframes viewFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.view-transition {
-  animation: viewFadeIn 180ms ease-out forwards;
-}
-
-@keyframes microPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(0.98); }
-}
-
-.micro-pulse {
-  animation: microPulse 1.8s ease-in-out infinite;
-}
-
-/* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

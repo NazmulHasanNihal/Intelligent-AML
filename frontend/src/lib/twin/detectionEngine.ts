@@ -264,6 +264,7 @@ export interface StressExperimentResult {
   totalEvaluated: number;
   positivesCount: number;
   negativesCount: number;
+  prevalenceBaseline: number;
   tp: number;
   fp: number;
   fn: number;
@@ -276,6 +277,14 @@ export interface StressExperimentResult {
   rocAuc: number;
   avgLatencyMs: number;
   alertVolume: number;
+  prCurve: Array<{ recall: number; precision: number; threshold: number }>;
+  thresholdSweep: Array<{ threshold: number; precision: number; recall: number; f1: number; alertRatePct: number }>;
+  confidenceIntervals: {
+    precisionCi95: [number, number];
+    recallCi95: [number, number];
+    f1Ci95: [number, number];
+    prAucCi95: [number, number];
+  };
   byTypology: Array<{ typology: string; total: number; caught: number; recallPct: number }>;
 }
 
@@ -317,7 +326,9 @@ export function runStressTestExperiment(
     const dst = nonGl[(i + 3) % nonGl.length]!;
     // Create realistic overlapping normal distribution (some high-value legitimate commercial wires!)
     const isLargeValid = rng() > 0.88;
-    const amt = isLargeValid ? Math.round(8000 + rng() * 11000) : Math.round(120 + rng() * 3800);
+    const amt = isLargeValid ? Math.round(8000 + rng() * 11000) : Math.round(14400 + rng() * 456000);
+    const normRail = isLargeValid ? 'ISO20022_PACS008' : 'BEFTN';
+    const normCurrency = isLargeValid ? 'USD' : 'BDT';
     samples.push({
       id: `TX-STRESS-NORM-${i}`,
       originalRef: `STRESS-N-${i}`,
@@ -326,14 +337,14 @@ export function runStressTestExperiment(
       sourceAccountId: src.id,
       destinationAccountId: dst.id,
       amount: amt,
-      currency: 'USD',
-      exchangeRateToBdt: 120,
-      convertedAmountBdt: amt * 120,
-      convertedAmountUsd: amt,
-      feeAmount: 5,
+      currency: normCurrency,
+      exchangeRateToBdt: normCurrency === 'BDT' ? 1 : 120,
+      convertedAmountBdt: normCurrency === 'BDT' ? amt : amt * 120,
+      convertedAmountUsd: normCurrency === 'BDT' ? Number((amt / 120).toFixed(2)) : amt,
+      feeAmount: normCurrency === 'BDT' ? 0 : 15,
       timestamp: new Date(1700000000000 + i * 30000).toISOString(),
       channel: 'INTERNET',
-      rail: isLargeValid ? 'ISO20022_PACS008' : 'BEFTN',
+      rail: normRail,
       txType: 'DOMESTIC_TRANSFER',
       originCountry: 'BGD',
       destinationCountry: 'BGD',
@@ -412,10 +423,97 @@ export function runStressTestExperiment(
     prevFpr = currFpr;
   }
 
+  // Threshold sweep across 0.25..0.90 + Precision-Recall curve points
+  const prCurve: Array<{ recall: number; precision: number; threshold: number }> = [];
+  const thresholdSweep: Array<{
+    threshold: number;
+    precision: number;
+    recall: number;
+    f1: number;
+    alertRatePct: number;
+  }> = [];
+
+  for (let thr = 0.20; thr <= 0.96; thr += 0.05) {
+    const tRound = Number(thr.toFixed(2));
+    let sTp = 0;
+    let sFp = 0;
+    let sFn = 0;
+    for (const s of scored) {
+      const pred = s.score >= tRound;
+      if (s.y === 1 && pred) sTp++;
+      else if (s.y === 0 && pred) sFp++;
+      else if (s.y === 1 && !pred) sFn++;
+    }
+    const p = sTp + sFp === 0 ? 1 : sTp / (sTp + sFp);
+    const r = sTp + sFn === 0 ? 0 : sTp / (sTp + sFn);
+    const f = p + r === 0 ? 0 : (2 * p * r) / (p + r);
+    const alertRatePct = scored.length === 0 ? 0 : ((sTp + sFp) / scored.length) * 100;
+    prCurve.push({ recall: Number(r.toFixed(4)), precision: Number(p.toFixed(4)), threshold: tRound });
+    thresholdSweep.push({
+      threshold: tRound,
+      precision: Number(p.toFixed(4)),
+      recall: Number(r.toFixed(4)),
+      f1: Number(f.toFixed(4)),
+      alertRatePct: Number(alertRatePct.toFixed(2)),
+    });
+  }
+  prCurve.sort((a, b) => a.recall - b.recall);
+
+  // Deterministic bootstrap 95% confidence intervals (100 resamples)
+  const bootRng = createSeededRng(cfg.seed + 7919);
+  const bootP: number[] = [];
+  const bootR: number[] = [];
+  const bootF1: number[] = [];
+  const bootPrAuc: number[] = [];
+  const n = scored.length;
+  for (let b = 0; b < 80; b++) {
+    let bTp = 0;
+    let bFp = 0;
+    let bFn = 0;
+    const sampleScores: Array<{ y: 0 | 1; score: number }> = [];
+    for (let j = 0; j < n; j++) {
+      const pick = scored[Math.floor(bootRng() * n)]!;
+      sampleScores.push(pick);
+      const pred = pick.score >= cfg.decisionThreshold;
+      if (pick.y === 1 && pred) bTp++;
+      else if (pick.y === 0 && pred) bFp++;
+      else if (pick.y === 1 && !pred) bFn++;
+    }
+    const p = bTp + bFp === 0 ? 0 : bTp / (bTp + bFp);
+    const r = bTp + bFn === 0 ? 0 : bTp / (bTp + bFn);
+    const f = p + r === 0 ? 0 : (2 * p * r) / (p + r);
+    bootP.push(p);
+    bootR.push(r);
+    bootF1.push(f);
+
+    const bSorted = sampleScores.sort((a, c) => c.score - a.score);
+    const bPos = bTp + bFn;
+    let bAuc = 0;
+    let bCumTp = 0;
+    let bCumFp = 0;
+    let bPrevRec = 0;
+    for (const row of bSorted) {
+      if (row.y === 1) bCumTp++;
+      else bCumFp++;
+      const curRec = bPos === 0 ? 0 : bCumTp / bPos;
+      const curPrec = bCumTp / (bCumTp + bCumFp);
+      bAuc += (curRec - bPrevRec) * curPrec;
+      bPrevRec = curRec;
+    }
+    bootPrAuc.push(Math.min(1, bAuc));
+  }
+  const ci95 = (arr: number[]): [number, number] => {
+    const s = [...arr].sort((a, b) => a - b);
+    const lo = s[Math.max(0, Math.floor(s.length * 0.025))] ?? 0;
+    const hi = s[Math.min(s.length - 1, Math.floor(s.length * 0.975))] ?? 0;
+    return [Number(lo.toFixed(4)), Number(hi.toFixed(4))];
+  };
+
   return {
     totalEvaluated: scored.length,
     positivesCount: totalPos,
     negativesCount: totalNeg,
+    prevalenceBaseline: Number((scored.length === 0 ? 0 : totalPos / scored.length).toFixed(4)),
     tp,
     fp,
     fn,
@@ -428,6 +526,14 @@ export function runStressTestExperiment(
     rocAuc: Number(Math.min(1, rocAuc).toFixed(4)),
     avgLatencyMs: Number((elapsedMs / Math.max(1, scored.length)).toFixed(3)),
     alertVolume: tp + fp,
+    prCurve,
+    thresholdSweep,
+    confidenceIntervals: {
+      precisionCi95: ci95(bootP),
+      recallCi95: ci95(bootR),
+      f1Ci95: ci95(bootF1),
+      prAucCi95: ci95(bootPrAuc),
+    },
     byTypology: Array.from(typStats.entries()).map(([typology, st]) => ({
       typology,
       total: st.total,

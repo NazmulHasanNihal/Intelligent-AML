@@ -199,8 +199,12 @@ test.describe('Phase 4.2 End-to-End Compliance Workflows & Link Crawl', () => {
 
     // 2) Overview vs Alert Queue count parity & Peak >= P99
     await page.goto('/app');
-    await expect(page.getByText(/View All \(2,028\)/)).toBeVisible();
-    await expect(page.getByText(/Peak: 0\.94 ms \(Simulated\)/)).toBeVisible();
+    const viewAllText = await page.getByText(/View All \(\d+\)/).textContent();
+    const matchCount = viewAllText?.match(/\d+/)?.[0];
+    expect(Number(matchCount)).toBeGreaterThan(0);
+    await expect(page.getByText(/Peak 0\.94/)).toBeVisible();
+    await page.goto('/triage');
+    await expect(page.getByText(new RegExp(`${matchCount} Active`))).toBeVisible();
 
     await page.goto('/governance');
     await expect(page.getByText(/0\.85 ms/)).toBeVisible();
@@ -269,7 +273,7 @@ test.describe('Phase 4.2 End-to-End Compliance Workflows & Link Crawl', () => {
     // Transaction Explorer
     await page.goto('/transactions');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/Transaction Explorer/i);
-    await expect(page.getByText(/Ledger Records/i).first()).toBeVisible();
+    await expect(page.getByText(/of \d+ Records/i).first()).toBeVisible();
 
     // Transaction Time Machine
     await page.goto('/time-machine');
@@ -280,8 +284,8 @@ test.describe('Phase 4.2 End-to-End Compliance Workflows & Link Crawl', () => {
     // AML Stress Testing Lab
     await page.goto('/stress-lab');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/AML Stress Testing Lab/i);
-    await page.getByRole('button', { name: /Run Stress Experiment/i }).click();
-    await expect(page.getByText(/Detection Breakdown by Typology/i)).toBeVisible();
+    await page.getByRole('button', { name: /Run Experiment/i }).click();
+    await expect(page.getByText(/Precision-Recall Curve/i)).toBeVisible();
 
     // Case Investigation Brief Assistant
     await page.goto('/cases/CASE-2026-0881');
@@ -302,7 +306,7 @@ test.describe('Phase 4.2 End-to-End Compliance Workflows & Link Crawl', () => {
     // Breadcrumb & Date Range window switching
     await expect(page.getByRole('navigation', { name: 'Workspace Breadcrumb' })).toBeVisible();
     await page.getByRole('button', { name: '7D', exact: true }).click();
-    await expect(page.getByText(/7D Checked Transfers/i)).toBeVisible();
+    await expect(page.getByText(/Simulation Checks \(7D\)/i)).toBeVisible();
 
     // Collapsible Sidebar Rail toggle
     const collapseBtn = page.getByRole('button', { name: /Collapse Navigation Rail/i });

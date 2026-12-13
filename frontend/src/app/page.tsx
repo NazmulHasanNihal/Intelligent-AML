@@ -23,13 +23,14 @@ import { ConformalLivePreviewWidget } from '@/components/landing/ConformalLivePr
 import { InstitutionalInquiryModal } from '@/components/landing/InstitutionalInquiryModal';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { Badge, BentoGrid, BentoTile, Button, GlassPanel, MobileSheet } from '@/components/ui';
+import { RESEARCH_RESULTS } from '@/lib/research/results';
 
 const BENTO_MODULES = [
   {
     title: 'Alert Queue',
     href: '/triage',
     icon: ShieldAlert,
-    metric: '2,028 Alerts',
+    metric: 'Live Seeded Queue',
     desc: 'Sort, filter, and escalate flagged payments fast.',
   },
   {
@@ -57,7 +58,7 @@ const BENTO_MODULES = [
     title: 'System Health',
     href: '/governance',
     icon: Scale,
-    metric: '99.2% Safe',
+    metric: `${RESEARCH_RESULTS.headlineMetrics.empiricalBoundCoveragePct}% Target Bound`,
     desc: 'Track detection accuracy, missed-risk limits, and rule compliance.',
   },
   {
@@ -123,18 +124,19 @@ export default function EnterpriseLandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-fg flex flex-col">
-      {/* Subtle Aurora Backdrop (Public Route Only) */}
+    <div className="min-h-screen-safe bg-canvas text-fg flex flex-col">
+      {/* Subtle Eased OKLab Hero Wash (Public Route Only) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[420px] bg-gradient-to-b from-accent/10 via-accent-2/5 to-transparent blur-3xl -z-10"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[420px] bg-eased-hero -z-10"
       />
 
       {/* Sticky Glass Navigation */}
       <header className="sticky top-0 z-40 h-14 border-b border-line bg-glass backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center shrink-0" aria-label="Intelligent-AML Home">
-            <BrandLogo variant="primary" animated showDescriptor={false} />
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-full flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+          <Link href="/" className="flex items-center shrink-0 min-w-0" aria-label="Intelligent-AML Home">
+            <BrandLogo variant="compact" size={22} showDescriptor={false} className="sm:hidden" />
+            <BrandLogo variant="primary" animated showDescriptor={false} className="hidden sm:inline-flex" />
           </Link>
 
           <nav className="hidden lg:flex items-center gap-5 text-xs font-medium text-muted">
@@ -238,11 +240,11 @@ export default function EnterpriseLandingPage() {
             </Badge>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-fg leading-tight">
-              Cut false AML alerts by 84% without missing real financial crime.
+              Conformal AML triage built for extreme-imbalance banking networks.
             </h1>
 
             <p className="text-sm sm:text-base text-muted max-w-xl leading-relaxed">
-              Built for Bangladesh &amp; international bank compliance teams. Separate urgent holds from routine transfers with two-person approval and regulator-ready SAR &amp; CTR workflows (simulated demo metrics).
+              Designed for Bangladesh &amp; international bank compliance teams. Combine double-entry digital twin simulation with risk-controlled alert tiers, two-person approval, and BFIU-aligned STR &amp; CTR workflows.
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -264,25 +266,33 @@ export default function EnterpriseLandingPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-line">
               <div>
-                <div className="text-lg font-mono font-semibold text-fg tabular-aml">94.5%</div>
-                <div className="text-xs text-muted">Detection Accuracy (Sim.)</div>
+                <div className="text-lg font-mono font-semibold text-fg tabular-aml">
+                  {RESEARCH_RESULTS.headlineMetrics.macroAverageF1Pct}%
+                </div>
+                <div className="text-xs text-muted">Macro F1 (14 Networks)</div>
               </div>
               <div>
-                <div className="text-lg font-mono font-semibold text-accent tabular-aml">84.2%</div>
-                <div className="text-xs text-muted">False Alerts Cut (Sim.)</div>
+                <div className="text-lg font-mono font-semibold text-accent tabular-aml">
+                  {RESEARCH_RESULTS.headlineMetrics.calibratedFalsePositiveRatePct}%
+                </div>
+                <div className="text-xs text-muted">Calibrated FP Rate (Bench.)</div>
               </div>
               <div>
-                <div className="text-lg font-mono font-semibold text-fg tabular-aml">&lt; 1 ms</div>
-                <div className="text-xs text-muted">Check Speed (Sim.)</div>
+                <div className="text-lg font-mono font-semibold text-fg tabular-aml">
+                  {RESEARCH_RESULTS.headlineMetrics.scorerP50LatencyMs} ms
+                </div>
+                <div className="text-xs text-muted">Scorer p50 (In-Process)</div>
               </div>
               <div>
-                <div className="text-lg font-mono font-semibold text-fg tabular-aml">99.2%</div>
-                <div className="text-xs text-muted">Auto-Clear Safety (Sim.)</div>
+                <div className="text-lg font-mono font-semibold text-fg tabular-aml">
+                  {RESEARCH_RESULTS.headlineMetrics.empiricalBoundCoveragePct}%
+                </div>
+                <div className="text-xs text-muted">Empirical Bound (1 − α)</div>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-6 flex flex-col justify-center">
+          <div className="lg:col-span-6 flex flex-col justify-center min-w-0 overflow-hidden">
             <ConformalLivePreviewWidget />
           </div>
         </div>

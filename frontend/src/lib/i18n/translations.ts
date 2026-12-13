@@ -65,10 +65,10 @@ export const TRANSLATIONS = {
     landing_badge: 'PRIVATE BANK AML OPERATIONS',
     landing_headline: 'Catch financial crime fast without flooding your team with false alarms.',
     landing_subheadline: 'Built for commercial banks, mobile money operators, and compliance teams. Review urgent holds quickly, trace connected money flows, and prepare regulator-ready reports.',
-    landing_stat_f1: 'High Accuracy',
-    landing_stat_noise: '84% Fewer False Alarms',
-    landing_stat_latency: 'Fast Payment Checks',
-    landing_stat_coverage: '99% Safe Risk Margin',
+    landing_stat_f1: '68.05% Macro F1 (Research)',
+    landing_stat_noise: '0.62% Calibrated FP Rate',
+    landing_stat_latency: '0.022 ms Scorer p50',
+    landing_stat_coverage: '99.04% Empirical Bound',
 
     // Tiering
     conformal_title: 'Simple 3-Level Payment Decisions',
@@ -152,12 +152,12 @@ export const TRANSLATIONS = {
 
     // Landing Page
     landing_badge: 'টিয়ার-১ এয়ার-গ্যাপ সমর্থিত অ্যান্টি-মানি লন্ডারিং ওএস',
-    landing_headline: 'প্রমাণযোগ্য কনফরমাল রিস্ক কন্ট্রোল দ্বারা ৮৪% অপ্রয়োজনীয় সতর্কতা হ্রাস করুন।',
+    landing_headline: 'গবেষণা-প্রমাণিত কনফরমাল রিস্ক কন্ট্রোল ও ক্যালিব্রেটেড এএমএল সিদ্ধান্ত।',
     landing_subheadline: 'কেন্দ্রীয় ব্যাংক, বাণিজ্যিক আর্থিক প্রতিষ্ঠান এবং এমএফএস সেবাদাতাদের জন্য বিশেষভাবে নির্মিত। অবিচ্ছিন্ন স্প্যাশিও-টেম্পোরাল গ্রাফ বুস্টিং (C-STGB) ও বাংলাদেশ ব্যাংক ও বিএফআইইউ বিধিমালা সমর্থিত।',
-    landing_stat_f1: '৯৪.৫% ম্যাক্রো এফ১ স্কোর',
-    landing_stat_noise: '৮৪.২% অপ্রয়োজনীয় সতর্কতা হ্রাস',
-    landing_stat_latency: '< ২০০ মাইক্রোসেকেন্ড স্বয়ংক্রিয় ছাড়',
-    landing_stat_coverage: '৯৯.০৪% ক্যালিব্রেটেড নির্ভুলতা (১ - α)',
+    landing_stat_f1: '৬৮.০৫% ম্যাক্রো এফ১ (১৪ ডেটাসেট)',
+    landing_stat_noise: '০.৬২% ক্যালিব্রেটেড ফলস পজিটিভ',
+    landing_stat_latency: '০.০২২ মি.সে. স্কোরার লেটেন্সি',
+    landing_stat_coverage: '৯৯.০৪% ক্যালিব্রেটেড কভারেজ (১ − α)',
 
     // Conformal Tiering
     conformal_title: 'স্বয়ংক্রিয় ৩-স্তরবিশিষ্ট ইনডাক্টিভ কনফরমাল আর্কিটেকচার',

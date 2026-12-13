@@ -273,7 +273,7 @@ export default function StyleguidePage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-canvas text-fg p-4 sm:p-8 max-w-7xl mx-auto space-y-8">
+    <div className="min-h-screen-safe bg-canvas text-fg p-4 sm:p-8 max-w-7xl mx-auto space-y-8">
       <PageHeader
         title="Intelligent-AML Institutional Design System"
         subtitle="Internal component & theme verification route (noindex) — Night Ledger & Federal Paper"

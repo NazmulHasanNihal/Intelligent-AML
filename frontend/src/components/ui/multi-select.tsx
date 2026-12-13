@@ -112,7 +112,7 @@ export function MultiSelect({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter tags..."
           aria-label="Filter selectable tags"
-          className="w-full h-8 rounded-md border border-line bg-surface px-2.5 text-xs text-fg placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="w-full h-10 rounded-md border border-line bg-surface px-2.5 text-base text-fg placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         />
 
         <div role="listbox" aria-multiselectable="true" className="mt-2 max-h-48 overflow-y-auto space-y-0.5">

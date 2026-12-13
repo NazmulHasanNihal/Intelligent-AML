@@ -1,15 +1,18 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   FileText,
   Lock,
   Radio,
   Send,
   ShieldAlert,
+  Sliders,
   SlidersHorizontal,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { formatEnumLabel } from '@/lib/compliance/labels';
 import { useAppStore } from '@/store/aml-store';
 import {
   Badge,
@@ -81,9 +84,16 @@ export default function InternalSensitivityCalibrationPage() {
   return (
     <div className="p-3 sm:p-4 max-w-6xl mx-auto space-y-3">
       <PageHeader
-        title="Internal Sensitivity Controls"
-        subtitle="Internal team only — never share internal thresholds or AML reasons with customers."
+        title={formatEnumLabel('MODULE_RECOURSE')}
+        subtitle="Explain conformal tier boundaries, counterfactual feature perturbations, and anti-tipping safeguards (internal only)."
         badge={<Badge variant="critical" dot>INTERNAL ONLY · CONFIDENTIAL</Badge>}
+        actions={
+          <Link href="/rules">
+            <Button variant="secondary" size="sm" icon={Sliders}>
+              Open Rules Studio
+            </Button>
+          </Link>
+        }
       />
 
       <div

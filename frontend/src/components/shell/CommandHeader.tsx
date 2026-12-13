@@ -349,6 +349,9 @@ export const CommandHeader: React.FC = () => {
           <ChevronDown className="w-3 h-3 text-muted shrink-0 hidden sm:block" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
+      <div aria-live="polite" className="sr-only">
+        {notifications[0] ? `Latest compliance alert: ${notifications[0].title}` : ''}
+      </div>
     </header>
   );
 };

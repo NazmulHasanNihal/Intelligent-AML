@@ -6,7 +6,7 @@ test.describe('Intelligent-AML Enterprise Compliance Modules E2E', () => {
 
     await expect(page).toHaveTitle(/Intelligent-AML/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      /Cut false AML alerts by 84% without missing real financial crime/i
+      /Conformal AML triage/i
     );
 
     // Cookie consent banner works and persists dismissal
@@ -31,7 +31,7 @@ test.describe('Intelligent-AML Enterprise Compliance Modules E2E', () => {
     await page.goto('/app');
 
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/Overview/i);
-    await expect(page.getByText(/2,028|1,280|748/).first()).toBeVisible();
+    await expect(page.getByText(/View All \(\d+\)/i)).toBeVisible();
 
     // Expand collapsible Quick Transaction Test
     await page.getByRole('button', { name: /Quick Transaction Test/i }).click();
@@ -70,11 +70,11 @@ test.describe('Intelligent-AML Enterprise Compliance Modules E2E', () => {
 
   test('5. Rules & Trusted List (/rules) & Internal Sensitivity (/recourse)', async ({ page }) => {
     await page.goto('/rules');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Rules & Trusted List/i);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Rules Studio & Thresholds/i);
 
     await page.goto('/recourse');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      /Internal Sensitivity Controls/i
+      /Recourse & Sensitivity Lab/i
     );
     await expect(page.getByText(/INTERNAL ONLY · CONFIDENTIAL/i)).toBeVisible();
   });

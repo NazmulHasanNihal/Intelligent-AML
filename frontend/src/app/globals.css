@@ -1,57 +1,117 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
-/* ==========================================================================
-   Executive Night Slate (Dark Default) & Crisp Banking Paper (Light)
-   ========================================================================== */
+/* ============================================================================
+   INTELLIGENT-AML — INSTITUTIONAL OKLCH DESIGN TOKENS (Tailwind v4)
+   Rule 4: Single institutional brand hue (--brand-hue: 245) in OKLCH;
+   neutral surfaces, borders, text, shadows, and brand ramps vary only in L/C.
+   Semantic Risk Tiers (Red, Amber, Emerald) remain distinct for urgency.
+   ============================================================================ */
+
 :root,
-[data-theme='dark'],
+html.dark,
 .dark {
-  color-scheme: dark;
+  --brand-hue: 245;
 
-  --theme-canvas: #080D18;
-  --theme-sidebar: #0B1220;
-  --theme-panel: #111B2B;
-  --theme-surface: #162236;
-  --theme-panel-raised: #1B2A40;
-  --theme-glass: rgba(11, 18, 32, 0.90);
-  --theme-line: #25364D;
-  --theme-line-subtle: rgba(37, 54, 77, 0.55);
+  /* Core Dark Surfaces (OKLCH hue = 245) */
+  --theme-canvas: oklch(0.145 0.024 var(--brand-hue));
+  --theme-sidebar: oklch(0.17 0.027 var(--brand-hue));
+  --theme-panel: oklch(0.21 0.030 var(--brand-hue));
+  --theme-surface: oklch(0.245 0.032 var(--brand-hue));
+  --theme-panel-raised: oklch(0.285 0.034 var(--brand-hue));
+  --theme-glass: oklch(0.17 0.027 var(--brand-hue) / 0.92);
+  --theme-line: oklch(0.35 0.036 var(--brand-hue));
+  --theme-line-subtle: oklch(0.30 0.032 var(--brand-hue) / 0.60);
 
-  --theme-fg: #F1F5F9;
-  --theme-fg-secondary: #CBD5E1;
-  --theme-muted: #94A3B8;
-  --theme-dim: #64748B;
+  /* Text Hierarchy (Contrast >= 4.5:1 across panels & surfaces) */
+  --theme-fg: oklch(0.96 0.012 var(--brand-hue));
+  --theme-fg-secondary: oklch(0.87 0.018 var(--brand-hue));
+  --theme-muted: oklch(0.75 0.025 var(--brand-hue));
+  --theme-dim: oklch(0.68 0.028 var(--brand-hue));
 
-  --theme-accent: #10B981;
-  --theme-accent-fg: #052E16;
-  --theme-accent-2: #38BDF8;
-  --theme-amber: #F59E0B;
-  --theme-critical: #EF4444;
-  --theme-purple: #A78BFA;
-  --theme-indigo: #A78BFA;
+  /* Institutional Brand Ramps (Single hue 245) */
+  --theme-accent: oklch(0.68 0.155 var(--brand-hue));
+  --theme-accent-fg: oklch(0.15 0.035 var(--brand-hue));
+  --theme-accent-2: oklch(0.78 0.115 var(--brand-hue));
+  --theme-indigo: oklch(0.73 0.135 var(--brand-hue));
+  --theme-purple: oklch(0.71 0.130 var(--brand-hue));
+  --theme-focus-ring: oklch(0.79 0.145 var(--brand-hue));
+  --theme-selection-bg: oklch(0.68 0.155 var(--brand-hue) / 0.36);
 
-  --theme-tier-1: #F87171;
-  --theme-tier-1-fg: #450A0A;
-  --theme-tier-1-bg: rgba(239, 68, 68, 0.14);
-  --theme-tier-1-border: rgba(239, 68, 68, 0.36);
+  /* Semantic Risk Tiers (Only Non-Brand Hues) */
+  --theme-amber: oklch(0.79 0.16 75);
+  --theme-critical: oklch(0.71 0.18 25);
 
-  --theme-tier-2: #FBBF24;
-  --theme-tier-2-bg: rgba(245, 158, 11, 0.14);
-  --theme-tier-2-border: rgba(245, 158, 11, 0.36);
+  --theme-tier-1: oklch(0.71 0.18 25);
+  --theme-tier-1-fg: oklch(0.18 0.06 25);
+  --theme-tier-1-bg: oklch(0.65 0.19 25 / 0.14);
+  --theme-tier-1-border: oklch(0.68 0.18 25 / 0.36);
 
-  --theme-tier-3: #34D399;
-  --theme-tier-3-bg: rgba(16, 185, 129, 0.14);
-  --theme-tier-3-border: rgba(52, 211, 153, 0.34);
+  --theme-tier-2: oklch(0.79 0.16 75);
+  --theme-tier-2-fg: oklch(0.20 0.05 75);
+  --theme-tier-2-bg: oklch(0.74 0.16 75 / 0.14);
+  --theme-tier-2-border: oklch(0.76 0.16 75 / 0.36);
 
-  /* Design System Layout, Radius, Shadow, Z-Index & Motion Tokens */
+  --theme-tier-3: oklch(0.73 0.16 158);
+  --theme-tier-3-fg: oklch(0.18 0.05 158);
+  --theme-tier-3-bg: oklch(0.68 0.16 158 / 0.14);
+  --theme-tier-3-border: oklch(0.70 0.16 158 / 0.36);
+
+  /* Radius, Hue-Tinted Shadows, Eased Multi-Stop OKLab Gradients & Motion */
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 10px;
   --radius-xl: 12px;
-  --shadow-card: 0 1px 2px rgba(2, 6, 23, 0.45);
-  --shadow-elevated: 0 12px 32px rgba(2, 6, 23, 0.55);
+
+  --shadow-card:
+    0 1px 2px 0 oklch(0.09 0.03 var(--brand-hue) / 0.45),
+    0 4px 12px -2px oklch(0.08 0.025 var(--brand-hue) / 0.32),
+    inset 0 1px 0 0 oklch(0.95 0.015 var(--brand-hue) / 0.05);
+  --shadow-elevated:
+    0 4px 10px -2px oklch(0.08 0.03 var(--brand-hue) / 0.48),
+    0 16px 32px -4px oklch(0.06 0.025 var(--brand-hue) / 0.56),
+    inset 0 1px 0 0 oklch(0.95 0.015 var(--brand-hue) / 0.06);
+  --shadow-accent:
+    0 2px 10px -2px oklch(0.68 0.155 var(--brand-hue) / 0.34),
+    0 1px 3px 0 oklch(0.55 0.14 var(--brand-hue) / 0.24);
+  --shadow-tier-1:
+    0 2px 10px -2px oklch(0.71 0.18 25 / 0.32);
+  --shadow-tier-2:
+    0 2px 10px -2px oklch(0.79 0.16 75 / 0.28);
+  --shadow-tier-3:
+    0 2px 10px -2px oklch(0.73 0.16 158 / 0.28);
+
+  --gradient-hero-wash: linear-gradient(
+    180deg,
+    oklab(0.24 -0.022 -0.052 / 0.28) 0.0%,
+    oklab(0.239 -0.022 -0.052 / 0.279) 10.0%,
+    oklab(0.237 -0.021 -0.051 / 0.271) 20.0%,
+    oklab(0.230 -0.020 -0.049 / 0.250) 30.0%,
+    oklab(0.216 -0.019 -0.044 / 0.210) 40.0%,
+    oklab(0.193 -0.016 -0.037 / 0.140) 50.0%,
+    oklab(0.169 -0.013 -0.030 / 0.070) 60.0%,
+    oklab(0.155 -0.011 -0.025 / 0.030) 70.0%,
+    oklab(0.148 -0.010 -0.023 / 0.009) 80.0%,
+    oklab(0.145 -0.010 -0.022 / 0.001) 90.0%,
+    oklab(0.145 -0.010 -0.022 / 0.000) 100.0%
+  );
+  --gradient-scrim: linear-gradient(
+    90deg,
+    oklab(0.145 -0.010 -0.022 / 0.96) 0.0%,
+    oklab(0.145 -0.010 -0.022 / 0.956) 10.0%,
+    oklab(0.145 -0.010 -0.022 / 0.929) 20.0%,
+    oklab(0.145 -0.010 -0.022 / 0.856) 30.0%,
+    oklab(0.145 -0.010 -0.022 / 0.714) 40.0%,
+    oklab(0.145 -0.010 -0.022 / 0.480) 50.0%,
+    oklab(0.145 -0.010 -0.022 / 0.246) 60.0%,
+    oklab(0.145 -0.010 -0.022 / 0.104) 70.0%,
+    oklab(0.145 -0.010 -0.022 / 0.031) 80.0%,
+    oklab(0.145 -0.010 -0.022 / 0.004) 90.0%,
+    oklab(0.145 -0.010 -0.022 / 0.000) 100.0%
+  );
+
   --z-sticky: 20;
   --z-shell: 40;
   --z-drawer: 50;
@@ -61,49 +121,92 @@
   --motion-base: 200ms;
   --motion-complex: 360ms;
   --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: dark;
 }
 
-[data-theme='light'],
+/* Light Theme Override (Single brand hue = 245) */
+html.light,
 .light {
+  --theme-canvas: oklch(0.968 0.009 var(--brand-hue));
+  --theme-sidebar: oklch(0.992 0.004 var(--brand-hue));
+  --theme-panel: oklch(0.992 0.004 var(--brand-hue));
+  --theme-surface: oklch(0.945 0.012 var(--brand-hue));
+  --theme-panel-raised: oklch(0.905 0.016 var(--brand-hue));
+  --theme-glass: oklch(0.992 0.004 var(--brand-hue) / 0.92);
+  --theme-line: oklch(0.84 0.020 var(--brand-hue));
+  --theme-line-subtle: oklch(0.90 0.014 var(--brand-hue));
+
+  --theme-fg: oklch(0.205 0.035 var(--brand-hue));
+  --theme-fg-secondary: oklch(0.28 0.036 var(--brand-hue));
+  --theme-muted: oklch(0.45 0.030 var(--brand-hue));
+  --theme-dim: oklch(0.50 0.028 var(--brand-hue));
+
+  --theme-accent: oklch(0.45 0.18 var(--brand-hue));
+  --theme-accent-fg: oklch(0.988 0.006 var(--brand-hue));
+  --theme-accent-2: oklch(0.55 0.145 var(--brand-hue));
+  --theme-indigo: oklch(0.50 0.16 var(--brand-hue));
+  --theme-purple: oklch(0.52 0.15 var(--brand-hue));
+  --theme-focus-ring: oklch(0.45 0.19 var(--brand-hue));
+  --theme-selection-bg: oklch(0.45 0.18 var(--brand-hue) / 0.22);
+
+  --theme-amber: oklch(0.54 0.16 65);
+  --theme-critical: oklch(0.50 0.20 25);
+
+  --theme-tier-1: oklch(0.50 0.20 25);
+  --theme-tier-1-fg: oklch(0.988 0.006 25);
+  --theme-tier-1-bg: oklch(0.95 0.03 25);
+  --theme-tier-1-border: oklch(0.82 0.09 25);
+
+  --theme-tier-2: oklch(0.54 0.16 65);
+  --theme-tier-2-fg: oklch(0.988 0.006 65);
+  --theme-tier-2-bg: oklch(0.96 0.04 75);
+  --theme-tier-2-border: oklch(0.84 0.11 75);
+
+  --theme-tier-3: oklch(0.46 0.15 158);
+  --theme-tier-3-fg: oklch(0.988 0.006 158);
+  --theme-tier-3-bg: oklch(0.95 0.04 158);
+  --theme-tier-3-border: oklch(0.82 0.10 158);
+
+  --shadow-card:
+    0 1px 2px 0 oklch(0.28 0.04 var(--brand-hue) / 0.07),
+    0 2px 6px -1px oklch(0.28 0.04 var(--brand-hue) / 0.05);
+  --shadow-elevated:
+    0 4px 12px -2px oklch(0.28 0.04 var(--brand-hue) / 0.11),
+    0 14px 28px -4px oklch(0.28 0.04 var(--brand-hue) / 0.09);
+  --shadow-accent:
+    0 2px 10px -2px oklch(0.45 0.18 var(--brand-hue) / 0.28);
+
+  --gradient-hero-wash: linear-gradient(
+    180deg,
+    oklab(0.92 -0.008 -0.022 / 0.55) 0.0%,
+    oklab(0.92 -0.008 -0.022 / 0.548) 10.0%,
+    oklab(0.922 -0.008 -0.021 / 0.532) 20.0%,
+    oklab(0.925 -0.007 -0.020 / 0.491) 30.0%,
+    oklab(0.932 -0.007 -0.018 / 0.410) 40.0%,
+    oklab(0.944 -0.006 -0.015 / 0.275) 50.0%,
+    oklab(0.956 -0.005 -0.012 / 0.140) 60.0%,
+    oklab(0.963 -0.004 -0.010 / 0.059) 70.0%,
+    oklab(0.966 -0.004 -0.008 / 0.018) 80.0%,
+    oklab(0.968 -0.004 -0.008 / 0.002) 90.0%,
+    oklab(0.968 -0.004 -0.008 / 0.000) 100.0%
+  );
+  --gradient-scrim: linear-gradient(
+    90deg,
+    oklab(0.968 -0.004 -0.008 / 0.96) 0.0%,
+    oklab(0.968 -0.004 -0.008 / 0.956) 10.0%,
+    oklab(0.968 -0.004 -0.008 / 0.929) 20.0%,
+    oklab(0.968 -0.004 -0.008 / 0.856) 30.0%,
+    oklab(0.968 -0.004 -0.008 / 0.714) 40.0%,
+    oklab(0.968 -0.004 -0.008 / 0.480) 50.0%,
+    oklab(0.968 -0.004 -0.008 / 0.246) 60.0%,
+    oklab(0.968 -0.004 -0.008 / 0.104) 70.0%,
+    oklab(0.968 -0.004 -0.008 / 0.031) 80.0%,
+    oklab(0.968 -0.004 -0.008 / 0.004) 90.0%,
+    oklab(0.968 -0.004 -0.008 / 0.000) 100.0%
+  );
+
   color-scheme: light;
-
-  --theme-canvas: #F4F7FB;
-  --theme-sidebar: #FFFFFF;
-  --theme-panel: #FFFFFF;
-  --theme-surface: #F1F5F9;
-  --theme-panel-raised: #E2E8F0;
-  --theme-glass: rgba(255, 255, 255, 0.92);
-  --theme-line: #CBD5E1;
-  --theme-line-subtle: #E2E8F0;
-
-  --theme-fg: #0F172A;
-  --theme-fg-secondary: #1E293B;
-  --theme-muted: #475569;
-  --theme-dim: #64748B;
-
-  --theme-accent: #065F46;
-  --theme-accent-fg: #FFFFFF;
-  --theme-accent-2: #075985;
-  --theme-amber: #B45309;
-  --theme-critical: #B91C1C;
-  --theme-purple: #6D28D9;
-  --theme-indigo: #4338CA;
-
-  --theme-tier-1: #B91C1C;
-  --theme-tier-1-fg: #FFFFFF;
-  --theme-tier-1-bg: #FEF2F2;
-  --theme-tier-1-border: #FCA5A5;
-
-  --theme-tier-2: #92400E;
-  --theme-tier-2-bg: #FFFBEB;
-  --theme-tier-2-border: #FCD34D;
-
-  --theme-tier-3: #065F46;
-  --theme-tier-3-bg: #ECFDF5;
-  --theme-tier-3-border: #6EE7B7;
-
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-elevated: 0 12px 28px rgba(15, 23, 42, 0.12);
 }
 
 @theme inline {
@@ -111,7 +214,7 @@
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-bengali: var(--font-bengali), var(--font-inter), system-ui, sans-serif;
 
-  /* Core Design System Tokens */
+  /* Brand & Surfaces */
   --color-canvas: var(--theme-canvas);
   --color-sidebar: var(--theme-sidebar);
   --color-panel: var(--theme-panel);
@@ -129,9 +232,11 @@
   --color-tier-1: var(--theme-tier-1);
   --color-tier-1-fg: var(--theme-tier-1-fg);
   --color-tier-2: var(--theme-tier-2);
+  --color-tier-2-fg: var(--theme-tier-2-fg);
   --color-tier-3: var(--theme-tier-3);
+  --color-tier-3-fg: var(--theme-tier-3-fg);
 
-  /* Semantic Aliases for Existing Components */
+  /* Semantic Aliases */
   --color-panel-raised: var(--theme-panel-raised);
   --color-panel-border: var(--theme-line);
   --color-panel-border-subtle: var(--theme-line-subtle);
@@ -156,102 +261,213 @@
   --color-brand-accent: var(--theme-accent);
   --color-brand-cyan: var(--theme-accent-2);
   --color-brand-indigo: var(--theme-indigo);
+
+  --animate-fade-up: fade-up 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-html,
-body {
-  background-color: var(--theme-canvas);
-  color: var(--theme-fg);
-  font-family: var(--font-sans);
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  html {
+    background-color: var(--theme-canvas);
+    color: var(--theme-fg);
+    scroll-padding-top: 6rem;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--theme-canvas);
+    color: var(--theme-fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Rule 11: Persistent visible focus ring across all interactive elements */
+  *:focus-visible {
+    outline: 2px solid var(--theme-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Rule 9: High-contrast selection highlight */
+  ::selection {
+    background-color: var(--theme-selection-bg);
+    color: var(--theme-fg);
+  }
+
+  /* Rule 7: Slashed/dotted zero and tabular numbers on monospace IDs and code */
+  code,
+  pre,
+  kbd,
+  samp,
+  .font-mono,
+  .tabular-aml,
+  [data-mono-id] {
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum" 1, "zero" 1;
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
 }
 
-/* Dynamic Bengali Typography */
-html[lang='bn'],
-html[lang='bn'] body {
-  font-family: var(--font-bengali), var(--font-geist), system-ui, sans-serif;
-  line-height: 1.7;
+/* Rule 15: Full-height containers use svh with 100vh fallback */
+.min-h-screen-safe {
+  min-height: 100vh;
+  min-height: 100svh;
 }
 
-/* Strict Financial Numerical Alignment */
+.h-dvh-panel {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* Rule 6: Eased multi-stop OKLab gradient surfaces */
+.bg-eased-hero {
+  background-image: var(--gradient-hero-wash);
+}
+
+.bg-eased-scrim {
+  background-image: var(--gradient-scrim);
+}
+
+/* Rule 8: Fade overlaps as an isolated group */
+.overlay-group {
+  isolation: isolate;
+}
+
+/* Rule 12: Break long account numbers / IDs without horizontal page overflow */
+.overflow-anywhere {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* Rule 16: Hue-tinted surface and chip shadows */
+.shadow-surface {
+  box-shadow: var(--shadow-card);
+}
+
+.shadow-elevated {
+  box-shadow: var(--shadow-elevated);
+}
+
+.shadow-accent-glow {
+  box-shadow: var(--shadow-accent);
+}
+
+/* Rule 17: Hanging punctuation for curly quotes with @supports fallback */
+.hang-quote {
+  hanging-punctuation: first last;
+  quotes: "\201C" "\201D" "\2018" "\2019";
+}
+
+@supports not (hanging-punctuation: first) {
+  .hang-quote {
+    position: relative;
+  }
+  .hang-quote::before {
+    content: open-quote;
+    display: inline-block;
+    width: 0.45em;
+    margin-inline-start: -0.45em;
+  }
+  .hang-quote::after {
+    content: close-quote;
+  }
+}
+
+/* Utility for crisp numeric figures in AML ledgers */
 .tabular-nums,
 .tabular-aml {
-  font-variant-numeric: lining-nums tabular-nums;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "tnum" 1, "zero" 1;
 }
 
-/* Custom Scrollbars */
+/* Rule 9: New stream arrival flash (GPU opacity/transform flash) */
+@keyframes stream-flash {
+  0% {
+    background-color: var(--accent-subtle);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.animate-stream-flash {
+  animation: stream-flash 650ms var(--ease-standard) 1;
+}
+
+/* Enterprise subtle grid surface */
+.bg-enterprise-grid {
+  background-size: 28px 28px;
+  background-image:
+    linear-gradient(to right, var(--theme-line-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--theme-line-subtle) 1px, transparent 1px);
+}
+
+/* High-density scrollbars for analyst consoles */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--theme-canvas);
 }
+
 ::-webkit-scrollbar-thumb {
   background: var(--theme-line);
   border-radius: 3px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--theme-dim);
+  background: var(--theme-accent);
 }
 
-/* Reduced Motion Support (WCAG 2.2 AA) */
+/* Institutional Motion Animations */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: var(--animate-fade-up);
+}
+
+/* Accessibility: Strict Motion Reduction */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
-  ::before,
-  ::after {
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }
 
-/* Print Styles for Formal Institutional Case Dossier */
+/* Print Stylesheet: Regulator Export Compliance */
 @media print {
-  @page {
-    margin: 1.5cm;
-    size: A4 portrait;
-  }
-
-  body {
-    background-color: #ffffff !important;
-    color: #000000 !important;
-    font-size: 11pt !important;
-  }
-
-  header,
   aside,
   nav,
-  .no-print,
-  button:not(.print-include),
-  .fixed,
-  [role="region"] {
+  header,
+  .no-print {
     display: none !important;
   }
-
+  body {
+    background: var(--theme-panel);
+    color: var(--theme-fg);
+  }
   main {
     padding: 0 !important;
     margin: 0 !important;
-    background: transparent !important;
-    color: #000000 !important;
-  }
-
-  .print-dossier-card {
-    border: 1px solid #111827 !important;
-    background: #ffffff !important;
-    color: #000000 !important;
-    page-break-inside: avoid;
-    box-shadow: none !important;
-  }
-
-  .print-text-black {
-    color: #000000 !important;
-  }
-
-  .print-border-black {
-    border-color: #374151 !important;
   }
 }

@@ -31,8 +31,11 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useAppStore } from '@/store/aml-store';
+import { useTwinStore } from '@/store/twin-store';
 import { JURISDICTIONS } from '@/lib/compliance/jurisdictions';
 import { getGlobalLatencySummary, getOpenAlertsCount } from '@/lib/compliance/labels';
+import { buildUnifiedTelemetrySnapshot } from '@/lib/telemetry/unifiedMetrics';
+import { RESEARCH_RESULTS } from '@/lib/research/results';
 import type { CommercialAlert } from '@/lib/data/commercialSeed';
 import {
   Badge,
@@ -82,6 +85,14 @@ export default function SurveillanceOverviewPage() {
     addToast,
   } = useAppStore();
 
+  const {
+    config: twinConfig,
+    accounts: twinAccounts,
+    customers: twinCustomers,
+    journals: twinJournals,
+    metrics: twinMetrics,
+  } = useTwinStore();
+
   const horizonScale = dateRange === 'QTD' ? 42 : dateRange === '30D' ? 18 : dateRange === '7D' ? 5 : 1;
   const horizonLabel = dateRange === '24H' ? '24h' : dateRange;
 
@@ -97,22 +108,31 @@ export default function SurveillanceOverviewPage() {
   const [isScoring, setIsScoring] = useState<boolean>(false);
   const [scoringResult, setScoringResult] = useState<any>(null);
 
-  const tier1Count = alerts.filter(
-    (a) => a.tierCode === 1 && a.status !== 'FALSE_POSITIVE_DISMISSED'
-  ).length;
-  const tier2Count = alerts.filter(
-    (a) => a.tierCode === 2 && a.status !== 'FALSE_POSITIVE_DISMISSED'
-  ).length;
+  const snapshot = useMemo(
+    () =>
+      buildUnifiedTelemetrySnapshot({
+        profileId: twinConfig.profile,
+        speedMultiplier: streamSpeed,
+        accounts: twinAccounts,
+        customers: twinCustomers,
+        journalsCount: twinJournals.length,
+        alerts,
+      }),
+    [twinConfig.profile, streamSpeed, twinAccounts, twinCustomers, twinJournals.length, alerts]
+  );
+
+  const tier1Count = snapshot.tier1HoldsCount;
+  const tier2Count = snapshot.tier2ReviewsCount;
   const total24h = baselineTier3Cleared + tier1Count + tier2Count;
-  const openAlertsCount = getOpenAlertsCount(alerts);
+  const openAlertsCount = snapshot.openAlertsCount;
   const { peakMs } = getGlobalLatencySummary();
-  const stpRate = Number(((baselineTier3Cleared / total24h) * 100).toFixed(1));
+  const stpRate = total24h > 0 ? Number(((baselineTier3Cleared / total24h) * 100).toFixed(1)) : 0;
 
   const tierMixData = useMemo(
     () => [
       { name: 'Tier 1 Hold', value: tier1Count, color: CHART_SERIES_COLORS.red },
       { name: 'Tier 2 Review', value: tier2Count, color: CHART_SERIES_COLORS.amber },
-      { name: 'Tier 3 Clear', value: Math.round(baselineTier3Cleared / 100), color: CHART_SERIES_COLORS.emerald },
+      { name: 'Tier 3 Clear', value: baselineTier3Cleared, color: CHART_SERIES_COLORS.emerald },
     ],
     [tier1Count, tier2Count, baselineTier3Cleared]
   );
@@ -122,8 +142,8 @@ export default function SurveillanceOverviewPage() {
       ...SYNTHETIC_HOURLY_VOLUME.slice(0, 5),
       {
         hour: 'Now',
-        tier1: 136 + Math.max(0, tier1Count - 1280),
-        tier2: 71 + Math.max(0, tier2Count - 748),
+        tier1: Math.max(1, tier1Count),
+        tier2: Math.max(1, tier2Count),
       },
     ],
     [tier1Count, tier2Count]
@@ -213,7 +233,7 @@ export default function SurveillanceOverviewPage() {
     <div className="p-3 sm:p-4 max-w-[1440px] mx-auto space-y-3">
       <PageHeader
         title="Overview"
-        subtitle={`Reporting Jurisdiction: ${jur.name} (${jur.shortCode}) · Horizon ${horizonLabel} · Cash Limit ${
+        subtitle={`Reporting Jurisdiction: ${jur.name} (${jur.shortCode}) · ${snapshot.profileLabel} (${snapshot.customerAccounts} Customer + ${snapshot.glControlAccounts} GL Accounts, ${snapshot.journalsCount} Journals) · Cash Limit ${
           jur.id === 'BD_BFIU'
             ? `৳${new Intl.NumberFormat('en-IN').format(jur.ctrThresholdNative)} BDT`
             : `${jur.currencySymbol}${jur.ctrThresholdNative.toLocaleString('en-US')} ${jur.currency}`
@@ -242,15 +262,17 @@ export default function SurveillanceOverviewPage() {
             className="flex-1 rounded-xl bg-panel border border-line hover:border-accent/50 p-3 flex flex-col justify-between gap-1.5 transition-colors"
           >
             <div className="flex items-center justify-between text-xs text-muted">
-              <span className="font-medium">{horizonLabel} Checked Transfers</span>
+              <span className="font-medium">Simulation Checks ({horizonLabel})</span>
               <TrendingUp className="w-4 h-4 text-accent" strokeWidth={1.75} />
             </div>
             <div className="text-xl font-mono font-semibold text-fg tabular-aml">
-              {(total24h * horizonScale).toLocaleString()}
+              {twinMetrics.generatedEvents.toLocaleString()}
             </div>
             <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line">
-              <span className="font-mono text-tier-3 tabular-aml">Auto-Cleared: {stpRate}%</span>
-              <span className="font-mono tabular-aml">${((totalVolumeUsd24h * horizonScale) / 1000000).toFixed(2)}M</span>
+              <span className="font-mono text-tier-3 tabular-aml">STP: {stpRate}%</span>
+              <span className="font-mono tabular-aml" title="Projected daily institutional volume from active bank profile">
+                Proj: {(snapshot.dailyProjectedChecks * horizonScale).toLocaleString()}
+              </span>
             </div>
           </Link>
         </MotionItem>
@@ -300,12 +322,12 @@ export default function SurveillanceOverviewPage() {
               <Clock className="w-4 h-4 text-accent" strokeWidth={1.75} />
             </div>
             <div className="text-xl font-mono font-semibold text-fg tabular-aml">
-              {consumerLag.toFixed(2)} ms
+              {snapshot.meanLatencyMs.toFixed(2)} ms
             </div>
-            <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line tabular-aml">
-              <span className="font-mono">Peak: {peakMs.toFixed(2)} ms (Simulated)</span>
-              <span className="text-tier-3 font-semibold font-mono">
-                {isStreamRunning ? `${liveTps.toLocaleString()} tx/s · ${streamSpeed}x` : 'Paused'}
+            <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line tabular-aml gap-2">
+              <span className="font-mono truncate">Peak {peakMs.toFixed(2)} · P99 {snapshot.p99LatencyMs.toFixed(2)} ms</span>
+              <span className="text-tier-3 font-semibold font-mono shrink-0">
+                {isStreamRunning ? `${snapshot.throughputTps.toLocaleString()} tx/s · ${streamSpeed}x` : 'Paused'}
               </span>
             </div>
           </div>
@@ -391,7 +413,9 @@ export default function SurveillanceOverviewPage() {
         <div className="lg:col-span-3 rounded-xl bg-panel border border-line p-3.5 flex flex-col justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-fg">Payment Decisions</h2>
-            <p className="text-xs text-muted">99.2% risky activity caught</p>
+            <p className="text-xs text-muted">
+              {RESEARCH_RESULTS.headlineMetrics.empiricalBoundCoveragePct}% Empirical Conformal Bound (Sim.)
+            </p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -512,6 +536,7 @@ export default function SurveillanceOverviewPage() {
               <button
                 key={tx.id}
                 type="button"
+                data-card-row="true"
                 onClick={() => {
                   if (tx.tierCode === 3) {
                     addToast(
@@ -619,6 +644,7 @@ export default function SurveillanceOverviewPage() {
                         variant="danger"
                         size="sm"
                         icon={Lock}
+                        title="4-Eyes Emergency Freeze"
                         onClick={() =>
                           setFourEyesModalOpen(true, {
                             actionType: 'ACCOUNT_FREEZE',
@@ -633,7 +659,7 @@ export default function SurveillanceOverviewPage() {
                           })
                         }
                       >
-                        Freeze (4-Eyes)
+                        Freeze
                       </Button>
                     </div>
                   </div>

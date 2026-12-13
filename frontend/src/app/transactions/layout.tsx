@@ -1,16 +1,11 @@
 import type { Metadata } from 'next';
+import { buildRouteMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
-  title: 'Transaction Explorer & Lifecycle Inspector',
-  description: 'Filter, sort, paginate, and inspect payment rail lifecycles, AML rule attributions, and linked journals.',
-  alternates: { canonical: '/transactions' },
-  openGraph: {
-    title: 'Transaction Explorer & Lifecycle Inspector | Intelligent-AML',
-    description: 'Filter, sort, paginate, and inspect payment rail lifecycles, AML rule attributions, and linked journals.',
-    url: 'https://intelligent-aml.vercel.app/transactions',
-  },
-  robots: { index: false, follow: false, noarchive: true },
-};
+export const metadata: Metadata = buildRouteMetadata({
+  path: '/transactions',
+  title: 'Transaction Explorer',
+  description: 'Inspect multi-rail clearing states, FX rates, double-entry references, and typology flags.',
+});
 
 export default function TransactionsLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

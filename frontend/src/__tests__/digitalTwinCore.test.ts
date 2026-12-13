@@ -31,28 +31,29 @@ describe('Enterprise Banking Digital Twin, Double-Entry Ledger, 25 Typologies & 
     const dst = world.accounts.find((a) => a.id === 'MTC-0208-99123341')!;
     const initialSrcLedger = src.ledgerBalance;
 
-    // 1) Test manual transfer + idempotent duplicate replay
+    // 1) Test manual BDT RTGS transfer + idempotent duplicate replay (Bangladesh Bank domestic rail = BDT)
+    const bdtDst = world.accounts.find((a) => a.id === 'SUR-0115-77124410') ?? dst;
     const res1 = useTwinStore.getState().postManualTransfer({
-      sourceAccountId: src.id,
+      sourceAccountId: bdtDst.id,
       destinationAccountId: dst.id,
-      amount: 1000,
-      currency: 'USD',
+      amount: 120000,
+      currency: 'BDT',
       channel: 'CORPORATE_PORTAL',
       rail: 'RTGS',
-      purpose: 'Supplier invoice',
+      purpose: 'Supplier invoice settlement',
       idempotencyKey: 'UNIQUE-KEY-001',
     });
     expect(res1.ok).toBe(true);
     expect(res1.tx?.lifecycleState).toBe('SETTLED');
 
     const replay = useTwinStore.getState().postManualTransfer({
-      sourceAccountId: src.id,
+      sourceAccountId: bdtDst.id,
       destinationAccountId: dst.id,
-      amount: 1000,
-      currency: 'USD',
+      amount: 120000,
+      currency: 'BDT',
       channel: 'CORPORATE_PORTAL',
       rail: 'RTGS',
-      purpose: 'Supplier invoice',
+      purpose: 'Supplier invoice settlement',
       idempotencyKey: 'UNIQUE-KEY-001',
     });
     expect(replay.duplicate).toBe(true);
@@ -62,8 +63,8 @@ describe('Enterprise Banking Digital Twin, Double-Entry Ledger, 25 Typologies & 
     const pendingRes = useTwinStore.getState().postManualTransfer({
       sourceAccountId: 'BDM-0104-48291092',
       destinationAccountId: 'MTC-0208-99123341',
-      amount: 2500,
-      currency: 'USD',
+      amount: 250000,
+      currency: 'BDT',
       channel: 'INTERNET',
       rail: 'BEFTN',
       purpose: 'Pending settlement check',
@@ -72,9 +73,26 @@ describe('Enterprise Banking Digital Twin, Double-Entry Ledger, 25 Typologies & 
     expect(pendingRes.ok).toBe(true);
     expect(pendingRes.tx?.lifecycleState).toBe('SETTLEMENT_PENDING');
     const updatedSrc = useTwinStore.getState().accounts.find((a) => a.id === 'BDM-0104-48291092')!;
-    expect(updatedSrc.pendingBalance).toBeGreaterThanOrEqual(2500);
+    expect(updatedSrc.pendingBalance).toBeGreaterThanOrEqual(250000);
 
-    // 3) Test reversal restores balance & double-reversal is rejected
+    // 3) Reject invalid FX currency on domestic Bangladesh Bank rails (RTGS, BEFTN, NPSB, bKash)
+    for (const domesticRail of ['MFS_BKASH', 'NPSB', 'BEFTN', 'RTGS'] as const) {
+      for (const fx of ['USD', 'EUR', 'GBP'] as const) {
+        const rej = useTwinStore.getState().postManualTransfer({
+          sourceAccountId: src.id,
+          destinationAccountId: dst.id,
+          amount: 1000,
+          currency: fx,
+          channel: 'CORPORATE_PORTAL',
+          rail: domesticRail,
+          purpose: 'Invalid FX on domestic rail test',
+        });
+        expect(rej.ok).toBe(false);
+        expect(rej.error).toContain('BDT');
+      }
+    }
+
+    // 4) Test reversal restores balance & double-reversal is rejected
     const rev1 = useTwinStore.getState().reverseSettledTransaction(res1.tx!.id, 'Audit correction');
     expect(rev1.ok).toBe(true);
     const rev2 = useTwinStore.getState().reverseSettledTransaction(res1.tx!.id, 'Duplicate reversal');

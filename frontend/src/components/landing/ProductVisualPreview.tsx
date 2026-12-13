@@ -51,7 +51,7 @@ export const ProductVisualPreview: React.FC = () => {
     APPLICANT: {
       title: 'Padma Loom & Agro Export Ltd (Synthetic Applicant)',
       bic: 'BDMKBDDH — Bengal Delta Merchants Bank (Demo)',
-      metric: 'Pass-Through 99.2% · Risk 94%',
+      metric: 'Pass-Through 96.4% · Risk 94%',
       summary: '94% of trade funds sent offshore within 15 minutes across 3 intermediaries.'
     },
     CUSTOMS: {
@@ -110,8 +110,8 @@ export const ProductVisualPreview: React.FC = () => {
       {activeTab === 'TRIAGE' ? (
         <div className="p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted pb-2 border-b border-line">
-            <span>24h Sample Feed · 99.2% Safe Auto-Clear</span>
-            <span className="text-accent">84.2% routine transfers cleared automatically</span>
+            <span>Simulated Sample Feed · 99.04% Empirical Conformal Coverage (α = 0.01)</span>
+            <span className="text-accent">0.62% calibrated FP rate (14-dataset benchmark)</span>
           </div>
 
           <div className="divide-y divide-line border border-line rounded-lg overflow-hidden bg-panel">

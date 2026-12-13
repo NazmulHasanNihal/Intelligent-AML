@@ -5,7 +5,7 @@ import { Badge, PageHeader } from '@/components/ui';
 
 export default function PrivacyDraftPage() {
   return (
-    <div className="min-h-screen bg-canvas text-fg p-6 sm:p-10 max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen-safe bg-canvas text-fg p-6 sm:p-10 max-w-4xl mx-auto space-y-6">
       <PageHeader
         title="Privacy Notice"
         subtitle="Draft — requires counsel review before production bank deployment."

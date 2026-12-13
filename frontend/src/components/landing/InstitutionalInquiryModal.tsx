@@ -102,7 +102,7 @@ export const InstitutionalInquiryModal: React.FC<InstitutionalInquiryModalProps>
     `Email: ${formData.workEmail}`,
     `Deployment: ${formData.deploymentMode}`,
     `Daily Volume: ${formData.dailyVolume}`,
-    `Safety Target: Over 99% detection accuracy with 84% fewer false alerts`,
+    `Benchmark Target: 99.04% empirical conformal bound coverage with 0.62% calibrated FP rate (research datasets)`,
     `Compliance: BFIU MLPA 2012, FinCEN BSA & Dual Sign-Off Ready`,
   ].join('\n');
 

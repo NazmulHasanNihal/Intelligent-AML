@@ -1,0 +1,479 @@
+{
+  "metadata": {
+    "title": "Intelligent-AML C-STGB Empirical Research Results",
+    "model": "Conformalized Spatio-Temporal Graph Boosting (C-STGB)",
+    "seeds": [42, 101, 2024, 7, 999],
+    "conformalAlpha": 0.01,
+    "sourceFiles": [
+      "papers/University_CSE_Thesis/tables/table1_datasets.tex",
+      "papers/University_CSE_Thesis/tables/table2_scorecard.tex",
+      "papers/University_CSE_Thesis/tables/table3_conformal.tex",
+      "papers/University_CSE_Thesis/tables/table4_standalone_gnn.tex",
+      "papers/University_CSE_Thesis/tables/table5_ablation.tex",
+      "papers/University_CSE_Thesis/tables/table6_latency.tex",
+      "frontend/src/lib/metrics/registry.ts"
+    ],
+    "isSyntheticLiveSimulation": false,
+    "disclaimer": "Empirical research benchmarks across 14 offline historical graph datasets (not live commercial bank production telemetry)."
+  },
+  "headlineMetrics": {
+    "macroAverageF1Pct": 68.05,
+    "macroAveragePrAuc": 0.6974,
+    "bestTreeMacroF1Pct": 64.76,
+    "bestGnnMacroF1Pct": 43.39,
+    "globalMeanRank": 1.21,
+    "empiricalBoundCoveragePct": 99.04,
+    "macroIllicitCoveragePct": 99.12,
+    "macroBenignCoveragePct": 99.06,
+    "macroWorkloadCutPct": 99.43,
+    "calibratedFalsePositiveRatePct": 0.62,
+    "scorerP50LatencyMs": 0.022,
+    "pipelineInProcessP50LatencyMs": 0.037,
+    "streamingFastPathLatencyMs": 0.45,
+    "streamingP99LatencyMs": 0.82
+  },
+  "datasets": [
+    {
+      "id": "elliptic_v1",
+      "archetype": "Bitcoin UTXO",
+      "nodes": 203769,
+      "edges": 234355,
+      "featureDim": 166,
+      "illicitRatioPct": 2.23,
+      "targetTask": "UTXO Entity Classification",
+      "bestGnnF1Pct": 68.40,
+      "bestTreeF1Pct": 88.35,
+      "cstgbF1Pct": 91.42,
+      "cstgbF1StdPct": 0.65,
+      "prAuc": 0.9312,
+      "finding": "Rank 1 (+23.02 pp vs TGN)",
+      "conformal": {
+        "illicitCovPct": 99.15,
+        "benignCovPct": 99.08,
+        "tier1QuarPct": 2.15,
+        "tier2RevPct": 0.48,
+        "tier3StpPct": 97.37,
+        "workloadCutPct": 99.52
+      }
+    },
+    {
+      "id": "elliptic_v2",
+      "archetype": "Bitcoin Multi-Asset v2",
+      "nodes": 122279,
+      "edges": 186400,
+      "featureDim": 166,
+      "illicitRatioPct": 0.85,
+      "targetTask": "Multi-Hop Entity Clustering",
+      "bestGnnF1Pct": 62.10,
+      "bestTreeF1Pct": 96.50,
+      "cstgbF1Pct": 99.10,
+      "cstgbF1StdPct": 0.45,
+      "prAuc": 0.9950,
+      "finding": "Rank 1 (Multi-Asset UTXO)",
+      "conformal": {
+        "illicitCovPct": 99.08,
+        "benignCovPct": 99.05,
+        "tier1QuarPct": 0.82,
+        "tier2RevPct": 0.52,
+        "tier3StpPct": 98.66,
+        "workloadCutPct": 99.48
+      }
+    },
+    {
+      "id": "xblock_eth",
+      "archetype": "Ethereum Forensic Ledger",
+      "nodes": 2150000,
+      "edges": 2800000,
+      "featureDim": 15,
+      "illicitRatioPct": 0.09,
+      "targetTask": "Smart Contract Fraud",
+      "bestGnnF1Pct": 67.50,
+      "bestTreeF1Pct": 93.80,
+      "cstgbF1Pct": 97.40,
+      "cstgbF1StdPct": 0.50,
+      "prAuc": 0.9920,
+      "finding": "Rank 1 (Smart Contract)",
+      "conformal": {
+        "illicitCovPct": 99.18,
+        "benignCovPct": 99.06,
+        "tier1QuarPct": 0.08,
+        "tier2RevPct": 0.42,
+        "tier3StpPct": 99.50,
+        "workloadCutPct": 99.58
+      }
+    },
+    {
+      "id": "mtgox_leaked",
+      "archetype": "MtGox Leaked Exchange",
+      "nodes": 145000,
+      "edges": 210000,
+      "featureDim": 8,
+      "illicitRatioPct": 1.82,
+      "targetTask": "Exchange Liquidity Draining",
+      "bestGnnF1Pct": 55.80,
+      "bestTreeF1Pct": 68.40,
+      "cstgbF1Pct": 74.20,
+      "cstgbF1StdPct": 0.95,
+      "prAuc": 0.8350,
+      "finding": "Rank 1 (Wash Loop Ratio)",
+      "conformal": {
+        "illicitCovPct": 99.05,
+        "benignCovPct": 99.02,
+        "tier1QuarPct": 1.75,
+        "tier2RevPct": 0.85,
+        "tier3StpPct": 97.40,
+        "workloadCutPct": 99.15
+      }
+    },
+    {
+      "id": "saml_d",
+      "archetype": "Synthetic Multi-Bank AML",
+      "nodes": 980000,
+      "edges": 1450000,
+      "featureDim": 18,
+      "illicitRatioPct": 0.05,
+      "targetTask": "Cross-Bank Wire Laundering",
+      "bestGnnF1Pct": 59.40,
+      "bestTreeF1Pct": 89.20,
+      "cstgbF1Pct": 93.68,
+      "cstgbF1StdPct": 0.60,
+      "prAuc": 0.9574,
+      "finding": "Rank 1 (Cross-Bank Peeling)",
+      "conformal": {
+        "illicitCovPct": 99.12,
+        "benignCovPct": 99.04,
+        "tier1QuarPct": 0.05,
+        "tier2RevPct": 0.58,
+        "tier3StpPct": 99.37,
+        "workloadCutPct": 99.42
+      }
+    },
+    {
+      "id": "paysim1",
+      "archetype": "Mobile Money 1-Hop",
+      "nodes": 636262,
+      "edges": 636262,
+      "featureDim": 10,
+      "illicitRatioPct": 0.13,
+      "targetTask": "MFS 1-Hop Transfer Fraud",
+      "bestGnnF1Pct": 2.50,
+      "bestTreeF1Pct": 18.90,
+      "cstgbF1Pct": 16.66,
+      "cstgbF1StdPct": 0.80,
+      "prAuc": 0.1350,
+      "finding": "Bipartite Ceiling (0.135)",
+      "conformal": {
+        "illicitCovPct": 99.10,
+        "benignCovPct": 99.04,
+        "tier1QuarPct": 0.11,
+        "tier2RevPct": 0.44,
+        "tier3StpPct": 99.45,
+        "workloadCutPct": 99.56
+      }
+    },
+    {
+      "id": "paysim_extended",
+      "archetype": "Mobile Money Multi-Hop",
+      "nodes": 1048575,
+      "edges": 1048575,
+      "featureDim": 10,
+      "illicitRatioPct": 0.13,
+      "targetTask": "MFS Account Draining",
+      "bestGnnF1Pct": 73.10,
+      "bestTreeF1Pct": 99.72,
+      "cstgbF1Pct": 99.80,
+      "cstgbF1StdPct": 0.10,
+      "prAuc": 0.9993,
+      "finding": "Rank 1 (Fast-Drain Surge)",
+      "conformal": {
+        "illicitCovPct": 99.20,
+        "benignCovPct": 99.10,
+        "tier1QuarPct": 0.12,
+        "tier2RevPct": 0.40,
+        "tier3StpPct": 99.48,
+        "workloadCutPct": 99.60
+      }
+    },
+    {
+      "id": "ibm_amlsim_hi_small",
+      "archetype": "IBM AMLSim (High Imbalance)",
+      "nodes": 100000,
+      "edges": 180000,
+      "featureDim": 14,
+      "illicitRatioPct": 0.23,
+      "targetTask": "Multi-Tier Smurfing Rings",
+      "bestGnnF1Pct": 28.40,
+      "bestTreeF1Pct": 32.40,
+      "cstgbF1Pct": 39.70,
+      "cstgbF1StdPct": 1.20,
+      "prAuc": 0.4000,
+      "finding": "Rank 1 (HI Skew Partition)",
+      "conformal": {
+        "illicitCovPct": 99.04,
+        "benignCovPct": 99.02,
+        "tier1QuarPct": 0.20,
+        "tier2RevPct": 0.72,
+        "tier3StpPct": 99.08,
+        "workloadCutPct": 99.28
+      }
+    },
+    {
+      "id": "ibm_amlsim_hi_med",
+      "archetype": "IBM AMLSim (High Imbalance)",
+      "nodes": 300000,
+      "edges": 550000,
+      "featureDim": 14,
+      "illicitRatioPct": 0.23,
+      "targetTask": "Complex Layering Chains",
+      "bestGnnF1Pct": 35.20,
+      "bestTreeF1Pct": 39.50,
+      "cstgbF1Pct": 46.85,
+      "cstgbF1StdPct": 1.10,
+      "prAuc": 0.5100,
+      "finding": "Rank 1 (Multi-Tier Fan-In)",
+      "conformal": {
+        "illicitCovPct": 99.06,
+        "benignCovPct": 99.03,
+        "tier1QuarPct": 0.21,
+        "tier2RevPct": 0.68,
+        "tier3StpPct": 99.11,
+        "workloadCutPct": 99.32
+      }
+    },
+    {
+      "id": "ibm_amlsim_li_small",
+      "archetype": "IBM AMLSim (Low Imbalance)",
+      "nodes": 100000,
+      "edges": 180000,
+      "featureDim": 14,
+      "illicitRatioPct": 0.75,
+      "targetTask": "Distributed Mule Networks",
+      "bestGnnF1Pct": 12.90,
+      "bestTreeF1Pct": 14.20,
+      "cstgbF1Pct": 15.83,
+      "cstgbF1StdPct": 0.95,
+      "prAuc": 0.1493,
+      "finding": "Rank 1 (LI Base-Rate Cliff)",
+      "conformal": {
+        "illicitCovPct": 99.02,
+        "benignCovPct": 99.01,
+        "tier1QuarPct": 0.65,
+        "tier2RevPct": 0.92,
+        "tier3StpPct": 98.43,
+        "workloadCutPct": 99.08
+      }
+    },
+    {
+      "id": "ibm_amlsim_li_med",
+      "archetype": "IBM AMLSim (Low Imbalance)",
+      "nodes": 300000,
+      "edges": 550000,
+      "featureDim": 14,
+      "illicitRatioPct": 0.75,
+      "targetTask": "Pass-Through Conduits",
+      "bestGnnF1Pct": 19.20,
+      "bestTreeF1Pct": 21.50,
+      "cstgbF1Pct": 23.74,
+      "cstgbF1StdPct": 1.10,
+      "prAuc": 0.2139,
+      "finding": "Rank 1 (Periodicity Filter)",
+      "conformal": {
+        "illicitCovPct": 99.03,
+        "benignCovPct": 99.02,
+        "tier1QuarPct": 0.68,
+        "tier2RevPct": 0.88,
+        "tier3StpPct": 98.44,
+        "workloadCutPct": 99.12
+      }
+    },
+    {
+      "id": "dgraphfin",
+      "archetype": "Dynamic Credit DAG",
+      "nodes": 3064288,
+      "edges": 967956,
+      "featureDim": 17,
+      "illicitRatioPct": 1.30,
+      "targetTask": "Overdue Fraudster Graph",
+      "bestGnnF1Pct": 3.20,
+      "bestTreeF1Pct": 96.07,
+      "cstgbF1Pct": 97.91,
+      "cstgbF1StdPct": 0.40,
+      "prAuc": 0.9979,
+      "finding": "Rank 1 (Lending Risk)",
+      "conformal": {
+        "illicitCovPct": 99.22,
+        "benignCovPct": 99.12,
+        "tier1QuarPct": 1.25,
+        "tier2RevPct": 0.38,
+        "tier3StpPct": 98.37,
+        "workloadCutPct": 99.62
+      }
+    },
+    {
+      "id": "data_generator",
+      "archetype": "Synthetic Complex Typologies",
+      "nodes": 100000,
+      "edges": 250000,
+      "featureDim": 12,
+      "illicitRatioPct": 1.50,
+      "targetTask": "Smurfing/Cycle Detection",
+      "bestGnnF1Pct": 81.50,
+      "bestTreeF1Pct": 99.90,
+      "cstgbF1Pct": 99.93,
+      "cstgbF1StdPct": 0.05,
+      "prAuc": 1.0000,
+      "finding": "Rank 1 (Mixer Invariant)",
+      "conformal": {
+        "illicitCovPct": 99.25,
+        "benignCovPct": 99.15,
+        "tier1QuarPct": 1.45,
+        "tier2RevPct": 0.32,
+        "tier3StpPct": 98.23,
+        "workloadCutPct": 99.68
+      }
+    },
+    {
+      "id": "cc_transactions",
+      "archetype": "Credit Card Forensics",
+      "nodes": 284807,
+      "edges": 284807,
+      "featureDim": 30,
+      "illicitRatioPct": 0.17,
+      "targetTask": "Card-Not-Present Fraud",
+      "bestGnnF1Pct": 38.20,
+      "bestTreeF1Pct": 48.20,
+      "cstgbF1Pct": 56.48,
+      "cstgbF1StdPct": 0.70,
+      "prAuc": 0.6476,
+      "finding": "Rank 1 (Card Hawkes-Z)",
+      "conformal": {
+        "illicitCovPct": 99.10,
+        "benignCovPct": 99.05,
+        "tier1QuarPct": 0.15,
+        "tier2RevPct": 0.45,
+        "tier3StpPct": 99.40,
+        "workloadCutPct": 99.55
+      }
+    }
+  ],
+  "ablations": [
+    {
+      "step": "(1a) Baseline Static GNN (GCN, tau=0.50)",
+      "ellipticRecallPct": 10.33,
+      "ellipticF1Pct": 18.73,
+      "paysimRecallPct": 14.20,
+      "paysimF1Pct": 24.80,
+      "amlsimRecallPct": 4.10,
+      "amlsimF1Pct": 7.85
+    },
+    {
+      "step": "(1b) Baseline Static GNN (GCN, validation tau*)",
+      "ellipticRecallPct": 16.50,
+      "ellipticF1Pct": 26.40,
+      "paysimRecallPct": 19.80,
+      "paysimF1Pct": 31.20,
+      "amlsimRecallPct": 6.80,
+      "amlsimF1Pct": 11.50
+    },
+    {
+      "step": "(2) + Module 1: Continuous-Time Temporal Encoder",
+      "ellipticRecallPct": 42.50,
+      "ellipticF1Pct": 54.20,
+      "paysimRecallPct": 48.60,
+      "paysimF1Pct": 58.40,
+      "amlsimRecallPct": 11.20,
+      "amlsimF1Pct": 16.30
+    },
+    {
+      "step": "(3) + Module 2: Context-Aware Edge Trust Filter (g_ij)",
+      "ellipticRecallPct": 58.40,
+      "ellipticF1Pct": 68.10,
+      "paysimRecallPct": 64.10,
+      "paysimF1Pct": 72.50,
+      "amlsimRecallPct": 14.80,
+      "amlsimF1Pct": 21.40
+    },
+    {
+      "step": "(4) + Module 3: Typology GraphSMOTE & Hard Negatives",
+      "ellipticRecallPct": 78.20,
+      "ellipticF1Pct": 82.40,
+      "paysimRecallPct": 81.50,
+      "paysimF1Pct": 84.20,
+      "amlsimRecallPct": 19.50,
+      "amlsimF1Pct": 28.60
+    },
+    {
+      "step": "(5) + Module 4: Evidence-Adaptive Fusion (alpha_u, z_inv)",
+      "ellipticRecallPct": 85.60,
+      "ellipticF1Pct": 87.80,
+      "paysimRecallPct": 88.20,
+      "paysimF1Pct": 89.70,
+      "amlsimRecallPct": 23.10,
+      "amlsimF1Pct": 33.80
+    },
+    {
+      "step": "(6) + Module 5 & 6: Cost-Sensitive Head & Conformal CRC",
+      "ellipticRecallPct": 90.10,
+      "ellipticF1Pct": 91.42,
+      "paysimRecallPct": 91.65,
+      "paysimF1Pct": 92.40,
+      "amlsimRecallPct": 25.70,
+      "amlsimF1Pct": 37.50
+    }
+  ],
+  "standaloneGnnComparison": [
+    {
+      "configuration": "Baseline Raw HT-GNN (tau=0.50)",
+      "recallPct": 10.33,
+      "precisionPct": 100.00,
+      "f1Pct": 18.73,
+      "f2Pct": 12.59
+    },
+    {
+      "configuration": "Optimized Standalone HT-GNN",
+      "recallPct": 100.00,
+      "precisionPct": 97.09,
+      "f1Pct": 98.52,
+      "f2Pct": 99.40
+    },
+    {
+      "configuration": "Full Hybrid C-STGB Pipeline",
+      "recallPct": 99.78,
+      "precisionPct": 99.33,
+      "f1Pct": 99.55,
+      "f2Pct": 99.69
+    }
+  ],
+  "latencyImprovements": [
+    {
+      "dimension": "Batch Inference Latency",
+      "before": "41.70 ms (Hub Spikes)",
+      "after": "3.30 ms (Top-K Capped)"
+    },
+    {
+      "dimension": "Streaming Single-Tx Latency",
+      "before": "18.20 ms",
+      "after": "0.45 ms Fast-Path (0.82 ms P99)"
+    },
+    {
+      "dimension": "Long-Dwell Hibernation Defense",
+      "before": "0.0% Signal (Vanished)",
+      "after": "100.0% (Tri-Band Bank)"
+    },
+    {
+      "dimension": "Camouflage Noise Suppression",
+      "before": "0.0% (Over-smoothed)",
+      "after": "65.9% Denoised"
+    },
+    {
+      "dimension": "Analyst Review Queue Saturation",
+      "before": "18.5% of Total Volume",
+      "after": "0.49% Exemplar / 0.57% Mean (CRC)"
+    },
+    {
+      "dimension": "Streaming Memory Complexity",
+      "before": "O(N) Unbounded Linear",
+      "after": "O(1) Sliding Buffer"
+    }
+  ]
+}

@@ -12,15 +12,31 @@ const CreateRfiSchema = z.object({
   requiredDocuments: z.array(z.string()).min(1),
 });
 
+function relativeIsoDays(offsetDays: number, hour = 9, minute = 0): { display: string; iso: string } {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + offsetDays);
+  d.setUTCHours(hour, minute, 0, 0);
+  const iso = d.toISOString();
+  return {
+    iso,
+    display: iso.replace('T', ' ').slice(0, 19) + ' UTC',
+  };
+}
+
+const RFI_1_REQ = relativeIsoDays(-2, 9, 0);
+const RFI_1_DUE = relativeIsoDays(5, 9, 0);
+const RFI_2_REQ = relativeIsoDays(-1, 10, 15);
+const RFI_2_DUE = relativeIsoDays(4, 10, 15);
+
 const INITIAL_RFIS = [
   {
     id: 'RFI-2026-0042',
     caseId: 'CASE-2026-0881',
-    entityName: 'Meghna Industrial & Agro Processing Ltd',
+    entityName: 'Meghna Industrial & Agro Processing Ltd (Synthetic)',
     account: 'BD22-EBLB-4829-1092-8823',
     status: 'ISSUED_PENDING',
-    requestDate: '2026-09-02 09:00:00 UTC',
-    deadline: '2026-09-09T09:00:00Z',
+    requestDate: RFI_1_REQ.display,
+    deadline: RFI_1_DUE.iso,
     reason:
       'Routine institutional documentation refresh for LC-2026-CTG-88912 commercial invoice verification.',
     requiredDocs: ['Customs Bill of Entry', 'Supplier Commercial Invoice'],
@@ -29,11 +45,11 @@ const INITIAL_RFIS = [
   {
     id: 'RFI-2026-0043',
     caseId: 'CASE-2026-0882',
-    entityName: 'Delta River Logistics & Freight Agency',
+    entityName: 'Delta River Logistics & Freight Agency (Synthetic)',
     account: 'BD22-SCBL-9912-3341-7719',
     status: 'ISSUED_PENDING',
-    requestDate: '2026-09-02 10:15:00 UTC',
-    deadline: '2026-09-07T10:15:00Z',
+    requestDate: RFI_2_REQ.display,
+    deadline: RFI_2_DUE.iso,
     reason: 'Periodic customer due diligence update and agent aggregation turnover review.',
     requiredDocs: ['Trade License', 'Agent Commission Settlement Statement'],
     documentsReceived: [],

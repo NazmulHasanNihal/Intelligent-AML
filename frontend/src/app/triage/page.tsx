@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAppStore } from '@/store/aml-store';
-import { formatEnumLabel, getOpenAlertsCount } from '@/lib/compliance/labels';
+import { formatEnumLabel, formatSlaUrgency, getOpenAlertsCount } from '@/lib/compliance/labels';
 import { formatCurrencyAmount } from '@/lib/i18n/formatters';
 import type { CommercialAlert } from '@/lib/data/commercialSeed';
 import { useTriageQueryState } from '@/hooks/use-aml-url-sync';
@@ -26,6 +26,7 @@ import {
   MultiSelect,
   PageHeader,
   PiiText,
+  QuotedText,
   RiskPill,
   SegmentedControl,
   type DataTableFacet,
@@ -298,9 +299,23 @@ export default function AlertTriagePage() {
         <Badge variant="neutral">{selectedAlert.typologyBadge}</Badge>
       </div>
 
+      {/* Rule 14: SLA Urgency explicitly in words */}
+      <div
+        role="status"
+        className={`rounded-lg border px-3 py-2 text-xs font-medium ${
+          selectedAlert.tierCode === 1
+            ? 'bg-tier1-crimson-bg border-tier1-crimson-border text-tier-1'
+            : selectedAlert.tierCode === 2
+              ? 'bg-tier2-amber-bg border-tier2-amber-border text-tier-2'
+              : 'bg-surface border-line text-muted'
+        }`}
+      >
+        {formatSlaUrgency(selectedAlert.tierCode, selectedAlert.slaMinutesLeft)}
+      </div>
+
       <div className="grid grid-cols-2 gap-2.5 tabular-aml">
         <div className="rounded-lg bg-surface border border-line p-3">
-          <span className="text-muted block">Risk Score</span>
+          <span className="text-muted block">Risk Score (Simulated)</span>
           <span className="font-mono text-lg font-semibold text-tier-1">
             {(selectedAlert.riskScore * 100).toFixed(1)}%
           </span>
@@ -316,9 +331,11 @@ export default function AlertTriagePage() {
         </div>
       </div>
 
-      <div className="rounded-lg bg-surface border border-line p-3 space-y-1">
+      <div className="rounded-lg bg-surface border border-line p-3 space-y-2">
         <span className="font-semibold text-fg block">Why This Was Flagged</span>
-        <p className="text-muted leading-relaxed">{selectedAlert.whyFlagged}</p>
+        <QuotedText className="text-xs text-muted leading-relaxed pl-2">
+          {selectedAlert.whyFlagged}
+        </QuotedText>
         <div className="grid grid-cols-2 gap-2 pt-2 mt-1 border-t border-line font-mono tabular-aml">
           <div>
             <span className="text-muted block font-sans">Transfer Burst Speed</span>
@@ -332,6 +349,54 @@ export default function AlertTriagePage() {
               {Math.round(selectedAlert.flowConservationRatio * 100)}% passed onward
             </span>
           </div>
+        </div>
+      </div>
+
+      {/* P1 Research Feature: Burst-Aware Velocity Timeline + Conformal Control Band */}
+      <div className="rounded-lg bg-surface border border-line p-3 space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="font-semibold text-fg">Burst Timeline &amp; Conformal Control (Sim.)</span>
+          <span className="font-mono text-xs text-accent">τ_hold ≥ 81.2% · α = 0.01</span>
+        </div>
+        <div className="grid grid-cols-8 gap-1 items-end h-10 pt-1" aria-label="Hourly transfer burst spark bars">
+          {[14, 18, 12, 22, 28, 45, 76, 98].map((h, i) => {
+            const scaled = Math.min(100, Math.round(h * Math.max(0.4, selectedAlert.velocityBurstScore / 4)));
+            return (
+              <div
+                key={i}
+                className={`rounded-xs ${i >= 6 ? 'bg-tier-1' : i >= 5 ? 'bg-tier-2' : 'bg-accent/45'}`}
+                style={{ height: `${Math.max(12, scaled)}%` }}
+              />
+            );
+          })}
+        </div>
+        {selectedAlert.tierCode === 2 ? (
+          <p className="text-xs text-tier-2 leading-relaxed">
+            <strong>Tier 2 Ambiguity Explanation:</strong> Score ({(selectedAlert.riskScore * 100).toFixed(1)}%) sits inside the class-conditional uncertainty region [18.5%, 81.2%), yielding prediction set{' '}
+            <span className="font-mono">{'{Hold, Clear}'}</span> until human officer corroboration.
+          </p>
+        ) : (
+          <p className="text-xs text-muted leading-relaxed">
+            <strong>Conformal Decision Set:</strong> Deterministic <span className="font-mono">{'{Hold}'}</span> singleton exceeding upper risk-controlled threshold τ = 0.812.
+          </p>
+        )}
+      </div>
+
+      {/* P1 Research Feature: 3-Hop Subgraph Motif */}
+      <div className="rounded-lg bg-surface border border-line p-3 space-y-2">
+        <span className="font-semibold text-fg block">3-Hop Subgraph Motif</span>
+        <div className="flex items-center justify-between gap-1 text-xs font-mono">
+          <span className="px-2 py-1 rounded bg-panel border border-line truncate max-w-[115px]">
+            {selectedAlert.account}
+          </span>
+          <span className="text-muted">→</span>
+          <span className="px-2 py-1 rounded bg-panel border border-accent/40 text-accent truncate max-w-[100px]">
+            {selectedAlert.bic}
+          </span>
+          <span className="text-muted">→</span>
+          <span className="px-2 py-1 rounded bg-panel border border-tier-1/40 text-tier-1 truncate max-w-[115px]">
+            {selectedAlert.counterpartyBic}
+          </span>
         </div>
       </div>
 
@@ -406,20 +471,20 @@ export default function AlertTriagePage() {
           size="sm"
           icon={FolderPlus}
           disabled={isReadOnlyAuditor}
-          title={isReadOnlyAuditor ? 'Read-only auditor role cannot escalate cases' : undefined}
+          title={isReadOnlyAuditor ? 'Read-only auditor role cannot escalate cases' : 'Escalate alert to docket (E)'}
           onClick={() => {
             const c = escalateToCase(selectedAlert.id);
             router.push(`/cases/${c.id}`);
           }}
         >
-          Escalate Case (E)
+          Escalate
         </Button>
         <Button
           variant="danger"
           size="sm"
           icon={Lock}
           disabled={isReadOnlyAuditor}
-          title={isReadOnlyAuditor ? 'Read-only auditor role cannot freeze accounts' : undefined}
+          title={isReadOnlyAuditor ? 'Read-only auditor role cannot freeze accounts' : '4-Eyes account freeze (F)'}
           onClick={() =>
             setFourEyesModalOpen(true, {
               actionType: 'ACCOUNT_FREEZE',
@@ -428,7 +493,7 @@ export default function AlertTriagePage() {
             })
           }
         >
-          Freeze (F)
+          Freeze
         </Button>
       </div>
     </div>

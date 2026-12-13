@@ -1,20 +1,12 @@
 import type { Metadata } from 'next';
+import { buildRouteMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
-  title: 'System Health & Tamper-Checked Audit Log',
-  description: 'Detection safety monitoring, simulated channel latency, SR 11-7 controls, and verifiable audit history.',
-  alternates: { canonical: '/governance' },
-  openGraph: {
-    title: 'System Health & Tamper-Checked Audit Log | Intelligent-AML',
-    description: 'Detection safety monitoring, simulated channel latency, SR 11-7 controls, and verifiable audit history.',
-    url: 'https://intelligent-aml.vercel.app/governance',
-  },
-  robots: {
-    index: false,
-    follow: false,
-    noarchive: true,
-  },
-};
+export const metadata: Metadata = buildRouteMetadata({
+  path: '/governance',
+  title: 'Governance & WORM Audit',
+  description:
+    'System health observability, SR 11-7-aligned model controls, Bangladesh Bank BFIU mapping, research benchmarks, and verifiable audit history.',
+});
 
 export default function GovernanceLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

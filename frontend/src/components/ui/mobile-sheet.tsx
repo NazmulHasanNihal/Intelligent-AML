@@ -32,11 +32,11 @@ export function MobileSheet({
     <VaulDrawer.Root open={open} onOpenChange={onOpenChange}>
       {trigger && <VaulDrawer.Trigger asChild>{trigger}</VaulDrawer.Trigger>}
       <VaulDrawer.Portal>
-        <VaulDrawer.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs" />
+        <VaulDrawer.Overlay className="fixed inset-0 z-50 bg-canvas/75 backdrop-blur-xs" />
         <VaulDrawer.Content
           className={cn(
-            'fixed inset-x-0 bottom-0 z-50 mt-24 flex max-h-[88vh] flex-col rounded-t-2xl',
-            'bg-panel border-t border-x border-line text-fg shadow-2xl focus:outline-none',
+            'isolate fixed inset-x-0 bottom-0 z-50 mt-24 flex max-h-[88dvh] flex-col rounded-t-2xl',
+            'bg-panel border-t border-x border-line text-fg shadow-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
             className
           )}
         >

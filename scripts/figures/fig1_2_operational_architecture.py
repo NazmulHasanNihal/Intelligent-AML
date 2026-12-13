@@ -45,10 +45,10 @@ def draw_cylinder(ax, x, y, w, h, facecolor, edgecolor, lw=1.2, label_top="", la
                                   edgecolor=edgecolor, lw=lw, zorder=4)
     ax.add_patch(top_ellipse)
     if label_top:
-        ax.text(x + w/2, y + h*0.50, label_top, ha="center", va="center", fontsize=5.8, fontweight="bold",
+        ax.text(x + w/2, y + h*0.50, label_top, ha="center", va="center", fontsize=6.0, fontweight="bold",
                 color=COLOR_DARK, zorder=5)
     if label_bottom:
-        ax.text(x + w/2, y + h*0.26, label_bottom, ha="center", va="center", fontsize=4.8,
+        ax.text(x + w/2, y + h*0.26, label_bottom, ha="center", va="center", fontsize=4.9,
                 color=COLOR_MUTED, zorder=5)
 
 def draw_process_node(ax, x, y, w, h, title, subtitle, items, border_color, fill_color, title_color, badge=None):
@@ -56,37 +56,37 @@ def draw_process_node(ax, x, y, w, h, title, subtitle, items, border_color, fill
     box = patches.FancyBboxPatch(
         (x, y), w, h,
         boxstyle="round,pad=0.2,rounding_size=0.8",
-        facecolor=fill_color, edgecolor=border_color, lw=1.2, zorder=2
+        facecolor=fill_color, edgecolor=border_color, lw=1.3, zorder=2
     )
     ax.add_patch(box)
     
     # Header divider line
-    ax.plot([x + 0.6, x + w - 0.6], [y + h - 5.0, y + h - 5.0], color=border_color, lw=0.7, alpha=0.4, zorder=3)
+    ax.plot([x + 0.6, x + w - 0.6], [y + h - 5.2, y + h - 5.2], color=border_color, lw=0.8, alpha=0.45, zorder=3)
     
     # Title & Subtitle
-    ax.text(x + w/2, y + h - 2.5, title, ha="center", va="center", fontsize=6.8, fontweight="bold",
+    ax.text(x + w/2, y + h - 2.4, title, ha="center", va="center", fontsize=7.8, fontweight="bold",
             color=title_color, zorder=4)
-    ax.text(x + w/2, y + h - 4.1, subtitle, ha="center", va="center", fontsize=5.3, fontstyle="italic",
+    ax.text(x + w/2, y + h - 4.2, subtitle, ha="center", va="center", fontsize=6.1, fontstyle="italic",
             color=COLOR_MUTED, zorder=4)
     
     # Itemized steps inside node
     n_items = len(items)
-    step_y = (h - 9.4) / max(n_items, 1)
+    step_y = (h - 9.6) / max(n_items, 1)
     for i, itxt in enumerate(items):
-        cur_y = (y + h - 6.6) - (i + 0.5) * step_y
-        ax.plot([x + 0.9], [cur_y], marker=">", markersize=2.4, color=border_color, zorder=4)
-        ax.text(x + 1.6, cur_y, itxt, ha="left", va="center", fontsize=5.3, color="#1e293b", zorder=4)
+        cur_y = (y + h - 6.8) - (i + 0.5) * step_y
+        ax.plot([x + 0.85], [cur_y], marker=">", markersize=2.6, color=border_color, zorder=4)
+        ax.text(x + 1.5, cur_y, itxt, ha="left", va="center", fontsize=6.2, color="#1e293b", zorder=4)
         
     # SLA/Tech Badge at bottom
     if badge:
-        bw = w - 1.8
+        bw = w - 1.6
         badge_box = patches.FancyBboxPatch(
-            (x + 0.9, y + 1.0), bw, 2.7,
+            (x + 0.8, y + 1.0), bw, 2.8,
             boxstyle="round,pad=0.1,rounding_size=0.4",
-            facecolor="#ffffff", edgecolor=border_color, lw=0.7, zorder=4
+            facecolor="#ffffff", edgecolor=border_color, lw=0.8, zorder=4
         )
         ax.add_patch(badge_box)
-        ax.text(x + w/2, y + 2.3, badge, ha="center", va="center", fontsize=5.3, fontweight="bold",
+        ax.text(x + w/2, y + 2.4, badge, ha="center", va="center", fontsize=6.1, fontweight="bold",
                 color=border_color, zorder=5)
 
 def draw_diamond(ax, cx, cy, rx, ry, title, subtitle, fill_color, border_color):
@@ -125,9 +125,9 @@ def draw_clean_pipe(ax, p1, p2, color=COLOR_DARK, lw=1.4, label="", label_pos=0.
                 color=color, zorder=6)
 
 def generate():
-    setup_plt(font_size=8, title_size=10.0, label_size=8.5)
-    # Spacious 16.5 x 7.2 inch canvas
-    fig, ax = plt.subplots(figsize=(16.5, 7.2), dpi=300)
+    setup_plt(font_size=9.2, title_size=11.0, label_size=9.5)
+    # 2.00:1 landscape canvas matching A4 landscape figure box (9.69 x 4.85 in)
+    fig, ax = plt.subplots(figsize=(13.6, 6.8), dpi=300)
     ax.axis("off")
     ax.set_xlim(0.0, 100.0)
     ax.set_ylim(0.0, 100.0)
@@ -140,26 +140,26 @@ def generate():
         (1.0, 93.4), 98.0, 5.6,
         facecolor=COLOR_DARK, edgecolor="none", zorder=2
     ))
-    ax.text(50.0, 96.8, "C-STGB END-TO-END OPERATIONAL ARCHITECTURE & HIGH-VELOCITY WORKFLOW",
-            ha="center", va="center", fontsize=9.8, fontweight="bold", color="#ffffff", zorder=3)
-    ax.text(50.0, 94.6, "Continuous Pipeline: Multi-Rail Ingestion -> Physical Invariants -> GNN Filtering -> Bayes Fusion -> Conformal Triage",
-            ha="center", va="center", fontsize=6.6, color="#94a3b8", zorder=3)
+    ax.text(50.0, 96.9, "C-STGB END-TO-END OPERATIONAL ARCHITECTURE & HIGH-VELOCITY WORKFLOW",
+            ha="center", va="center", fontsize=11.0, fontweight="bold", color="#ffffff", zorder=3)
+    ax.text(50.0, 94.5, "Continuous Pipeline: Multi-Rail Ingestion -> Physical Invariants -> GNN Filtering -> Bayes Fusion -> Conformal Triage",
+            ha="center", va="center", fontsize=7.6, color="#cbd5e1", zorder=3)
 
     # Phase Swimlane Banners (Top of the workflow)
     phases = [
-        ("STAGE 1: INGESTION & BUFFERS", 1.0, 20.0, COLOR_INGEST),
+        ("STAGE 1: INGESTION & BUFFERS", 1.0, 20.5, COLOR_INGEST),
         ("STAGE 2: PHYSICAL INVARIANTS", 24.5, 16.0, COLOR_GNN),
         ("STAGE 3: NEURAL GNN & SMOTE", 44.0, 16.0, COLOR_GNN_PURPLE),
-        ("STAGE 4: BAYES FUSION HEAD", 63.5, 13.0, COLOR_REVIEW),
+        ("STAGE 4: BAYES FUSION", 63.5, 13.0, COLOR_REVIEW),
         ("STAGE 5: CRC DECISION & TRIAGE", 79.5, 19.5, COLOR_SAFE)
     ]
     for ptitle, px, pw, pcol in phases:
         ax.add_patch(patches.FancyBboxPatch(
             (px, 88.6), pw, 3.6,
             boxstyle="round,pad=0.1,rounding_size=0.5",
-            facecolor="#f8fafc", edgecolor=pcol, lw=1.1, zorder=2
+            facecolor="#f8fafc", edgecolor=pcol, lw=1.2, zorder=2
         ))
-        ax.text(px + pw/2, 90.4, ptitle, ha="center", va="center", fontsize=6.0, fontweight="bold",
+        ax.text(px + pw/2, 90.4, ptitle, ha="center", va="center", fontsize=6.4, fontweight="bold",
                 color=pcol, zorder=3)
 
     # =========================================================================
@@ -184,8 +184,8 @@ def generate():
     )
 
     # Stream Feed Connectors (Gap from 7.4 to 12.0 is 4.6 units -> floating labels have 100% clearance)
-    draw_clean_pipe(ax, (7.4, 74.0), (12.0, 70.0), color=COLOR_INGEST, label="Live Wires", label_pos=0.48, label_dy=1.4, va="bottom")
-    draw_clean_pipe(ax, (7.4, 51.0), (12.0, 54.0), color=COLOR_MUTED, label="Subgraphs", label_pos=0.48, label_dy=-1.6, va="top")
+    draw_clean_pipe(ax, (7.4, 74.0), (12.0, 70.0), color=COLOR_INGEST, label="Live Wires", label_pos=0.50, label_dy=2.2, fontsize=5.8, va="bottom")
+    draw_clean_pipe(ax, (7.4, 51.0), (12.0, 54.0), color=COLOR_MUTED, label="Subgraphs", label_pos=0.50, label_dy=-2.2, fontsize=5.8, va="top")
 
     # =========================================================================
     # STAGE 2: PHYSICAL INVARIANT ENGINE (X: 25.0 -> 40.0)
@@ -228,13 +228,13 @@ def generate():
         facecolor="#fffbeb", edgecolor="#d97706", lw=1.1, linestyle="--", zorder=2
     )
     ax.add_patch(smote_box)
-    ax.text(52.0, 38.2, "Latent GraphSMOTE", ha="center", va="center", fontsize=6.4,
+    ax.text(52.0, 38.2, "Latent GraphSMOTE", ha="center", va="center", fontsize=7.2,
             fontweight="bold", color="#d97706", zorder=3)
-    ax.text(52.0, 36.0, "[Offline Training]", ha="center", va="center", fontsize=5.0,
+    ax.text(52.0, 36.0, "[Offline Training]", ha="center", va="center", fontsize=5.8,
             fontstyle="italic", color=COLOR_MUTED, zorder=3)
-    ax.text(45.6, 32.2, "> Cosine Centroid Clustering (K=4)", fontsize=5.3, color="#1e293b", zorder=3)
-    ax.text(45.6, 29.0, "> Bilinear Reconstruction", fontsize=5.3, color="#1e293b", zorder=3)
-    ax.text(45.6, 25.8, "> Skew Rectification", fontsize=5.3, color="#1e293b", zorder=3)
+    ax.text(45.5, 32.2, "> Cosine Centroids (K=4)", fontsize=6.1, color="#1e293b", zorder=3)
+    ax.text(45.5, 29.0, "> Bilinear Reconstruct", fontsize=6.1, color="#1e293b", zorder=3)
+    ax.text(45.5, 25.8, "> Skew Rectification", fontsize=6.1, color="#1e293b", zorder=3)
 
     # Connector from Stage 2 to Stage 3 GNN (Gap from 40.0 to 44.5 is 4.5 units -> 12-D floats cleanly above arrow)
     draw_clean_pipe(ax, (40.0, 64.0), (44.5, 64.0), color=COLOR_GNN, label="12-D", label_pos=0.50, label_dy=1.4, va="bottom")
@@ -275,17 +275,17 @@ def generate():
 
     # Arrow from Bayes Head to Diamond (Gap from 76.0 to 79.1 is 3.1 units -> Score p floats cleanly above arrow)
     draw_clean_pipe(ax, (76.0, 64.0), (diamond_cx - diamond_rx, 64.0), color=COLOR_REVIEW,
-                    label="Score p", label_pos=0.50, label_dy=1.4, va="bottom")
+                    label="Score p", label_pos=0.50, label_dy=1.4, fontsize=5.8, va="bottom")
 
-    # Outcome boxes X & dimensions (Width = 9.4 units)
-    out_x = 89.8
-    out_w = 9.4
+    # Outcome boxes X & dimensions
+    out_x = 90.2
+    out_w = 9.0
     out_h = 13.5
 
     # 1. TOP BRANCH: Tier 1 Quarantined (High Risk / Auto-SAR)
     draw_clean_pipe(ax, (diamond_cx, diamond_cy + diamond_ry), (out_x, 79.5),
-                    color=COLOR_RISK, lw=1.5, label=r"p >= \tau_{high} (0.18%)", label_pos=0.50, label_dy=1.6,
-                    style="-|>", rad=-0.08, va="bottom")
+                    color=COLOR_RISK, lw=1.5, label="$p \\geq \\tau_{\\mathrm{hi}}$\n(0.18%)", label_pos=0.55, label_dy=2.2,
+                    style="-|>", rad=-0.08, va="bottom", fontsize=5.6)
 
     t1_box = patches.FancyBboxPatch(
         (out_x, 73.0), out_w, out_h,
@@ -293,17 +293,16 @@ def generate():
         facecolor=COLOR_RISK_BG, edgecolor=COLOR_RISK, lw=1.4, zorder=3
     )
     ax.add_patch(t1_box)
-    ax.text(out_x + out_w/2, 84.0, "TIER 1: QUARANTINE", ha="center", va="center", fontsize=6.4, fontweight="bold",
+    ax.text(out_x + out_w/2, 84.0, "TIER 1: QUARANTINE", ha="center", va="center", fontsize=6.0, fontweight="bold",
             color=COLOR_RISK, zorder=4)
-    ax.text(out_x + out_w/2, 81.8, "[Auto-SAR / Freeze]", ha="center", va="center", fontsize=5.0, fontstyle="italic",
+    ax.text(out_x + out_w/2, 81.8, "[Auto-SAR / Freeze]", ha="center", va="center", fontsize=5.2, fontstyle="italic",
             color=COLOR_DARK, zorder=4)
-    ax.text(out_x + 0.9, 78.0, "> Immediate Wire Hold", fontsize=5.2, color="#1e293b", zorder=4)
-    ax.text(out_x + 0.9, 75.0, "> Assisted SAR Dossier", fontsize=5.2, color="#1e293b", zorder=4)
+    ax.text(out_x + 0.6, 78.0, "> Instant Wire Hold", fontsize=5.5, color="#1e293b", zorder=4)
+    ax.text(out_x + 0.6, 75.0, "> Auto SAR Dossier", fontsize=5.5, color="#1e293b", zorder=4)
 
     # 2. MIDDLE BRANCH: Tier 2 Human Review (Uncertainty Band)
-    # Gap from diamond right tip (83.9) to box (89.8) is 5.9 units -> label floats cleanly!
     draw_clean_pipe(ax, (diamond_cx + diamond_rx, diamond_cy), (out_x, 62.0),
-                    color=COLOR_REVIEW, lw=1.5, label=r"\tau_{low} < p < \tau_{high} (0.49%)", label_pos=0.50, label_dy=1.4, va="bottom")
+                    color=COLOR_REVIEW, lw=1.5, label="$\\tau_{\\mathrm{lo}} < p < \\tau_{\\mathrm{hi}}$\n(0.49%)", label_pos=0.54, label_dy=1.6, va="bottom", fontsize=5.5)
 
     t2_box = patches.FancyBboxPatch(
         (out_x, 55.5), out_w, out_h,
@@ -311,18 +310,17 @@ def generate():
         facecolor=COLOR_REVIEW_BG, edgecolor=COLOR_REVIEW, lw=1.4, zorder=3
     )
     ax.add_patch(t2_box)
-    ax.text(out_x + out_w/2, 66.5, "TIER 2: REVIEW DESK", ha="center", va="center", fontsize=6.4, fontweight="bold",
+    ax.text(out_x + out_w/2, 66.5, "TIER 2: REVIEW DESK", ha="center", va="center", fontsize=6.0, fontweight="bold",
             color=COLOR_REVIEW, zorder=4)
-    ax.text(out_x + out_w/2, 64.3, "[Human Compliance]", ha="center", va="center", fontsize=5.0, fontstyle="italic",
+    ax.text(out_x + out_w/2, 64.3, "[Human Compliance]", ha="center", va="center", fontsize=5.2, fontstyle="italic",
             color=COLOR_DARK, zorder=4)
-    ax.text(out_x + 0.9, 60.5, "> 0.49% Workload Queue", fontsize=5.2, color="#1e293b", zorder=4)
-    ax.text(out_x + 0.9, 57.5, "> Explainability AST", fontsize=5.2, color="#1e293b", zorder=4)
+    ax.text(out_x + 0.6, 60.5, "> 0.49% Queue Load", fontsize=5.5, color="#1e293b", zorder=4)
+    ax.text(out_x + 0.6, 57.5, "> Explainability AST", fontsize=5.5, color="#1e293b", zorder=4)
 
     # 3. BOTTOM BRANCH: Tier 3 Straight-Through Processed (Benign Safe)
-    # Originates from lower facet of diamond to avoid overlapping the vertical audit line!
     draw_clean_pipe(ax, (diamond_cx + 1.2, diamond_cy - 4.2), (out_x, 44.5),
-                    color=COLOR_SAFE, lw=1.5, label=r"p <= \tau_{low} (99.33%)", label_pos=0.52, label_dy=-1.6,
-                    style="-|>", rad=0.08, va="top")
+                    color=COLOR_SAFE, lw=1.5, label="$p \\leq \\tau_{\\mathrm{lo}}$\n(99.33%)", label_pos=0.55, label_dy=-1.8,
+                    style="-|>", rad=0.08, va="top", fontsize=5.6)
 
     t3_box = patches.FancyBboxPatch(
         (out_x, 38.0), out_w, out_h,
@@ -330,12 +328,12 @@ def generate():
         facecolor=COLOR_SAFE_BG, edgecolor=COLOR_SAFE, lw=1.4, zorder=3
     )
     ax.add_patch(t3_box)
-    ax.text(out_x + out_w/2, 49.0, "TIER 3: CLEAR (STP)", ha="center", va="center", fontsize=6.4, fontweight="bold",
+    ax.text(out_x + out_w/2, 49.0, "TIER 3: CLEAR (STP)", ha="center", va="center", fontsize=6.0, fontweight="bold",
             color=COLOR_SAFE, zorder=4)
-    ax.text(out_x + out_w/2, 46.8, "[Automated Release]", ha="center", va="center", fontsize=5.0, fontstyle="italic",
+    ax.text(out_x + out_w/2, 46.8, "[Automated Release]", ha="center", va="center", fontsize=5.2, fontstyle="italic",
             color=COLOR_DARK, zorder=4)
-    ax.text(out_x + 0.9, 43.0, "> 99.33% Straight-Through", fontsize=5.2, color="#1e293b", zorder=4)
-    ax.text(out_x + 0.9, 40.0, "> Zero-Latency Release", fontsize=5.2, color="#1e293b", zorder=4)
+    ax.text(out_x + 0.6, 43.0, "> 99.33% Auto-Clear", fontsize=5.5, color="#1e293b", zorder=4)
+    ax.text(out_x + 0.6, 40.0, "> Zero-Latency Flow", fontsize=5.5, color="#1e293b", zorder=4)
 
     # =========================================================================
     # GOVERNANCE & AUDIT TRAIL RECTANGLE (Cryptographic Merkle Seal)
@@ -346,16 +344,16 @@ def generate():
         facecolor="#f8fafc", edgecolor=COLOR_BORDER, lw=1.2, zorder=2
     )
     ax.add_patch(audit_box)
-    ax.text(81.6, 30.6, "REGULATORY COMPLIANCE & CRYPTOGRAPHIC AUDIT TRACEABILITY",
-            ha="center", va="center", fontsize=6.6, fontweight="bold", color=COLOR_DARK, zorder=3)
-    ax.text(81.6, 27.6, "Fed SR 11-7 / SR 21-8 Model Risk Governance | FINRA Rule 3110 Supervisory Controls",
-            ha="center", va="center", fontsize=5.4, color="#334155", zorder=3)
-    ax.text(81.6, 24.6, "Immutable SHA-256 Merkle Ledger Audit Receipt generated for every quarantined wire and triage decision.",
-            ha="center", va="center", fontsize=5.4, color="#334155", zorder=3)
+    ax.text(81.6, 30.6, "REGULATORY COMPLIANCE & CRYPTOGRAPHIC AUDIT TRAIL",
+            ha="center", va="center", fontsize=7.2, fontweight="bold", color=COLOR_DARK, zorder=3)
+    ax.text(81.6, 27.6, "Fed SR 11-7 / SR 21-8 Model Governance | FINRA Rule 3110",
+            ha="center", va="center", fontsize=6.2, color="#334155", zorder=3)
+    ax.text(81.6, 24.6, "Immutable SHA-256 Merkle Receipt sealed for every escalated wire.",
+            ha="center", va="center", fontsize=6.2, color="#334155", zorder=3)
 
     # Feedback/Audit connector from CRC straight down (Originates from bottom tip 81.5, 55.5)
     draw_clean_pipe(ax, (diamond_cx, diamond_cy - diamond_ry), (diamond_cx, 33.5),
-                    color=COLOR_BORDER, lw=1.2, style="-|>", label="Audit Log", label_pos=0.50, label_dy=0.0, fontsize=5.0, va="center")
+                    color=COLOR_BORDER, lw=1.2, style="-|>", label="Audit Log", label_pos=0.50, label_dy=0.0, fontsize=6.0, va="center")
 
     # =========================================================================
     # BOTTOM SUMMARY ARCHITECTURAL SLA SPECIFICATION BAR
@@ -369,31 +367,31 @@ def generate():
     # 3 Summary Column Cards inside Bottom Bar
     card_w = 31.0
     # Col 1: Fast-Path Latency Budget
-    ax.add_patch(patches.Rectangle((2.2, 3.2), card_w, 13.8, facecolor="#ffffff", edgecolor=COLOR_INGEST, lw=0.9, zorder=3))
-    ax.text(2.2 + card_w/2, 14.8, "FAST-PATH LATENCY BUDGET", ha="center", va="center", fontsize=6.8, fontweight="bold", color=COLOR_INGEST, zorder=4)
-    ax.text(3.4, 12.2, "> Total Pipeline Latency: 0.45 ms (P50) / 0.82 ms (P99)", fontsize=5.8, fontweight="bold", color=COLOR_DARK, zorder=4)
-    ax.text(3.4, 9.7, "> Ingestion: 0.11 ms | LRU Cache: 0.18 ms", fontsize=5.4, color="#475569", zorder=4)
-    ax.text(3.4, 7.2, "> GNN Core: 0.12 ms | CRC Triage: 0.04 ms = 0.45 ms", fontsize=5.4, color="#475569", zorder=4)
-    ax.text(3.4, 4.8, "> 22.2x Faster than 10.0 ms Enterprise Banking SLA", fontsize=5.2, fontstyle="italic", color=COLOR_INGEST, zorder=4)
+    ax.add_patch(patches.Rectangle((2.2, 3.2), card_w, 13.8, facecolor="#ffffff", edgecolor=COLOR_INGEST, lw=1.0, zorder=3))
+    ax.text(2.2 + card_w/2, 14.8, "FAST-PATH LATENCY BUDGET", ha="center", va="center", fontsize=7.6, fontweight="bold", color=COLOR_INGEST, zorder=4)
+    ax.text(3.2, 12.2, "> Total Pipeline: 0.45 ms (P50) / 0.82 ms (P99)", fontsize=6.5, fontweight="bold", color=COLOR_DARK, zorder=4)
+    ax.text(3.2, 9.7, "> Ingestion: 0.11 ms | LRU Cache: 0.18 ms", fontsize=6.2, color="#475569", zorder=4)
+    ax.text(3.2, 7.2, "> GNN Core: 0.12 ms | CRC Triage: 0.04 ms", fontsize=6.2, color="#475569", zorder=4)
+    ax.text(3.2, 4.8, "> 22.2x Faster than 10.0 ms Banking SLA", fontsize=6.0, fontstyle="italic", color=COLOR_INGEST, zorder=4)
 
     # Col 2: Conformal Coverage Guarantee
-    ax.add_patch(patches.Rectangle((34.5, 3.2), card_w, 13.8, facecolor="#ffffff", edgecolor=COLOR_SAFE, lw=0.9, zorder=3))
-    ax.text(34.5 + card_w/2, 14.8, "STATISTICAL COVERAGE GUARANTEE", ha="center", va="center", fontsize=6.8, fontweight="bold", color=COLOR_SAFE, zorder=4)
-    ax.text(35.7, 12.2, "> Finite-Sample Risk Bound: 1 - alpha >= 99.0%", fontsize=5.8, fontweight="bold", color=COLOR_DARK, zorder=4)
-    ax.text(35.7, 9.7, "> Dvoretzky-Kiefer-Wolfowitz (DKW) Certified", fontsize=5.4, color="#475569", zorder=4)
-    ax.text(35.7, 7.2, "> Adaptive Non-Stationarity Calibration (ACI)", fontsize=5.4, color="#475569", zorder=4)
-    ax.text(35.7, 4.8, "> Zero False Clears on Coordinated Laundering Flows", fontsize=5.2, fontstyle="italic", color=COLOR_SAFE, zorder=4)
+    ax.add_patch(patches.Rectangle((34.5, 3.2), card_w, 13.8, facecolor="#ffffff", edgecolor=COLOR_SAFE, lw=1.0, zorder=3))
+    ax.text(34.5 + card_w/2, 14.8, "STATISTICAL COVERAGE GUARANTEE", ha="center", va="center", fontsize=7.6, fontweight="bold", color=COLOR_SAFE, zorder=4)
+    ax.text(35.5, 12.2, "> Finite-Sample Bound: 1 - alpha >= 99.0%", fontsize=6.5, fontweight="bold", color=COLOR_DARK, zorder=4)
+    ax.text(35.5, 9.7, "> Dvoretzky-Kiefer-Wolfowitz (DKW) Bound", fontsize=6.2, color="#475569", zorder=4)
+    ax.text(35.5, 7.2, "> Adaptive Non-Stationarity Drift (ACI)", fontsize=6.2, color="#475569", zorder=4)
+    ax.text(35.5, 4.8, "> Zero False Clears on Laundering Flows", fontsize=6.0, fontstyle="italic", color=COLOR_SAFE, zorder=4)
 
     # Col 3: Operational Triage Distribution
-    ax.add_patch(patches.Rectangle((66.8, 3.2), card_w, 13.8, facecolor="#ffffff", edgecolor=COLOR_REVIEW, lw=0.9, zorder=3))
-    ax.text(66.8 + card_w/2, 14.8, "OPERATIONAL STREAM VOLUMES", ha="center", va="center", fontsize=6.8, fontweight="bold", color=COLOR_REVIEW, zorder=4)
-    ax.text(68.0, 12.2, "> Straight-Through Flow: 99.33% (9,933 / 10k wires)", fontsize=5.8, fontweight="bold", color=COLOR_DARK, zorder=4)
-    ax.text(68.0, 9.7, "> Human Review Queue: 0.49% (49 / 10k wires)", fontsize=5.4, color="#475569", zorder=4)
-    ax.text(68.0, 7.2, "> Automated Quarantine: 0.18% (18 / 10k wires)", fontsize=5.4, color="#475569", zorder=4)
-    ax.text(68.0, 4.8, "> 99.51% Manual Compliance Backlog Reduction", fontsize=5.2, fontstyle="italic", color=COLOR_REVIEW, zorder=4)
+    ax.add_patch(patches.Rectangle((66.8, 3.2), card_w, 13.8, facecolor="#ffffff", edgecolor=COLOR_REVIEW, lw=1.0, zorder=3))
+    ax.text(66.8 + card_w/2, 14.8, "OPERATIONAL STREAM VOLUMES", ha="center", va="center", fontsize=7.6, fontweight="bold", color=COLOR_REVIEW, zorder=4)
+    ax.text(67.8, 12.2, "> Straight-Through: 99.33% (9,933 / 10k)", fontsize=6.5, fontweight="bold", color=COLOR_DARK, zorder=4)
+    ax.text(67.8, 9.7, "> Human Review Queue: 0.49% (49 / 10k)", fontsize=6.2, color="#475569", zorder=4)
+    ax.text(67.8, 7.2, "> Auto Quarantine: 0.18% (18 / 10k)", fontsize=6.2, color="#475569", zorder=4)
+    ax.text(67.8, 4.8, "> 99.51% Manual Compliance Backlog Cut", fontsize=6.0, fontstyle="italic", color=COLOR_REVIEW, zorder=4)
 
-    save_figure(fig, "fig1_operational_architecture_flowchart", pad_inches=0.08)
-    save_figure(fig, "fig1_2_operational_architecture", pad_inches=0.08)
+    save_figure(fig, "fig1_operational_architecture_flowchart", pad_inches=0.04)
+    save_figure(fig, "fig1_2_operational_architecture", pad_inches=0.04)
     plt.close(fig)
 
 if __name__ == "__main__":

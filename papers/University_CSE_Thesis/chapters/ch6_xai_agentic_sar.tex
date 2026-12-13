@@ -1,14 +1,6 @@
 \chapter{Explainable AI \& Autonomous Multi-Agent SAR Compliance Swarms}
 \label{ch:xai}
 
-\begin{takeawaybox}{Chapter 6: Explainable AI \& Multi-Agent Forensic Swarms}
-\begin{itemize}\setlength{\itemsep}{1pt}
-  \item \textbf{Topological Attribution:} GNNExplainer extracts compact factual subgraphs maximizing mutual information with risk predictions.
-  \item \textbf{Multi-Agent Swarm:} Coordinates Coordinator, Topology Specialist, Legal SAR Drafter, and Rule Verifier roles under deterministic EBNF/Pydantic AST contracts ($0.00\%$ entity hallucination).
-  \item \textbf{Cryptographic Receipts:} Seals every SAR dossier to a SHA-256 Merkle root in an append-only WORM ledger compliant with Federal Reserve SR 11-7 and FRE 902(11).
-\end{itemize}
-\end{takeawaybox}
-
 \section{GNNExplainer Attribution \& Four-Agent Forensic Swarm}
 Statutory AML enforcement (SR~11-7, EU AI Act, FinCEN BSA, BFIU) forbids opaque risk scores. For Tier-1/Tier-2 escalations, C-STGB learns sparse edge and feature masks $\mathbf{M} \in [0, 1]^{|\mathcal{E}_c|}, \mathbf{F} \in [0, 1]^d$ over ego-graph $\mathcal{G}_c(u)$ via mutual information maximization~\cite{ying2019gnnexplainer}:
 \begin{equation}
@@ -17,6 +9,7 @@ Statutory AML enforcement (SR~11-7, EU AI Act, FinCEN BSA, BFIU) forbids opaque 
 Edges exceeding $M_e \ge 0.65$ form the factual subgraph $\mathcal{G}_{\text{sub}} = (\mathcal{V}_{\text{sub}}, \mathcal{E}_{\text{sub}})$, which feeds a four-agent swarm (Figure~\ref{fig:forensic-swarm}): (1) \textbf{Lead Forensic Coordinator} (case intake), (2) \textbf{Subgraph Topology Specialist} (typology \& $\Phi_{\text{flow}}$ tracing), (3) \textbf{Legal SAR Drafter} (FinCEN/goAML XML synthesis), and (4) \textbf{Compliance Rule Verifier} (AST validation and SHA-256 Merkle sealing).
 
 \LandscapeFig{\linewidth}{figures/fig_forensic_swarm.pdf}{Four-Lane Multi-Agent Forensic Investigation Swimlane}{Four-lane multi-agent forensic investigation workflow linking Coordinator ingestion, Topology Specialist attribution, SAR Drafter synthesis, and Verifier deterministic governance.}{fig:forensic-swarm}
+\clearpage
 
 \section{AST Grammar Specification, Hallucination Proof \& Audit Receipts}
 To prevent LLM entity fabrication, agents decode at temperature $\tau_{\text{temp}}=0.0$ strictly from $\mathcal{A} = (\mathcal{G}_{\text{sub}}, \mathbf{M}_e, \mathbf{z}_{\text{inv}})$ and must pass the Extended Backus-Naur Form ($\mathcal{G}_{\text{SAR}}$, Listing~\ref{lst:sar_ebnf}) and Pydantic schema ($\mathcal{S}_{\text{AML}}$) checks enforcing ISO-8601 timestamps, positive hop amounts, hop-chain continuity ($v_i^{\text{target}} = v_{i+1}^{\text{source}}$), and subgraph containment. In an audit of 500 unconstrained LLM drafts, $3.2\%$ ($16/500$) contained entity or amount hallucinations; grammar and Pydantic enforcement rejected $100\%$ of malformed drafts, achieving \textbf{0.0\%} post-validation hallucinations in $28.4\,\text{s}$ at $\$0.042$/dossier versus $45.0\,\text{min}$ and $\$185.00$ manually (Table~\ref{tab:swarm_cost_budget}).
@@ -60,7 +53,9 @@ Let $\mathcal{G}_{\text{sub}} = (\mathcal{V}_{\text{sub}}, \mathcal{E}_{\text{su
 The Pydantic validator asserts $\mathcal{V}(\mathcal{T}) \subseteq \mathcal{V}_{\text{sub}}$ and $\mathcal{E}(\mathcal{T}) \subseteq \mathcal{E}_{\text{sub}}$ against $\mathbf{A}_{\text{sub}}$, raising \texttt{ValidationError} and forcing greedy retry if any ungrounded symbol appears. (Note: this is a compiler-enforced deterministic guard, not an unconstrained LLM guarantee.)
 \end{proof}
 
-Each validated SAR JSON payload is hashed into $h_{\text{leaf}} = \text{SHA-256}(\text{JSON}(\text{SAR\_Payload}))$ and anchored into a binary Merkle root $h_{\text{root}} = \text{MerkleTree}(\{h_1, \dots, h_N\})$ stored in WORM storage (Figure~\ref{fig:merkle_audit_tree}).
+Each validated SAR JSON payload is hashed into $h_{\text{leaf}} = \text{SHA-256}(\text{JSON}(\text{SAR\_Payload}))$ and anchored into a binary Merkle root $h_{\text{root}} = \text{MerkleTree}(\{h_1, \dots, h_N\})$ stored in WORM storage (Figure~\ref{fig:merkle_audit_tree}). Figure~\ref{fig:ch6_ast_pipeline} details the four-stage deterministic verification shield.
+
+\LandscapeFig{\linewidth}{figures/fig_ast_grammar_pipeline.pdf}{Deterministic Anti-Hallucination AST Verification Pipeline}{Four-stage deterministic SAR verification pipeline combining zero-temperature narrative synthesis, recursive-descent EBNF grammar parsing, Pydantic subgraph containment assertions, and SHA-256 Merkle sealing.}{fig:ch6_ast_pipeline}
 
 \section{Forensic Case Studies: 15-Node Smurfing \& BFIU MFS}
 In \texttt{saml\_d} incident \texttt{SAR-2026-B8F91A04} (Figure~\ref{fig:ch6_case_study_subgraph}), entity \texttt{ACC\_9941} structures $\$485{,}000$ across 49 sub-$\$10{,}000$ transfers through mules $M_1$--$M_5$ within 12 minutes ($\lambda_u = 74.2\,\text{ev/h} \gg 1.2$, $\Phi_{\text{flow}} = 0.9942$, risk score $0.9620$). GNNExplainer prunes $65.9\%$ of benign merchant chaff edges to isolate the 3-hop path \texttt{ACC\_9941} $\to$ \texttt{ACC\_MULE\_02} $\to$ \texttt{ACC\_MULE\_08} $\to$ \texttt{ACC\_OFFSHORE\_08} and seals a FinCEN Form 111 XML filing (Merkle root \texttt{9c72f16e...}). A companion localized Bangladesh MFS/BFIU incident (Figure~\ref{fig:single_alert_timeline}) similarly interdicts BDT 5.0M structured across bKash/Nagad wallets within 13\,min 12\,s prior to offshore settlement.

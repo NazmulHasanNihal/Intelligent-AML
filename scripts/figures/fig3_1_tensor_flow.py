@@ -91,20 +91,20 @@ def draw_process_node(ax, x, y, w, h, num_tag, title, subtitle, spec_badge, item
         facecolor=header_color, edgecolor="none", zorder=3
     )
     ax.add_patch(hdr)
-    ax.text(x + w / 2, y + h - 2.0, num_tag, ha="center", va="center", fontsize=5.8, fontweight="bold", color="#ffffff", zorder=4)
-    ax.text(x + w / 2, y + h - 3.8, title, ha="center", va="center", fontsize=6.8, fontweight="bold", color="#ffffff", zorder=4)
+    ax.text(x + w / 2, y + h - 2.0, num_tag, ha="center", va="center", fontsize=6.6, fontweight="bold", color="#ffffff", zorder=4)
+    ax.text(x + w / 2, y + h - 3.8, title, ha="center", va="center", fontsize=7.6, fontweight="bold", color="#ffffff", zorder=4)
 
     # Subtitle under header
-    ax.text(x + w / 2, y + h - 6.6, subtitle, ha="center", va="center", fontsize=5.2, fontstyle="italic", color=COLOR_MUTED, zorder=4)
+    ax.text(x + w / 2, y + h - 6.6, subtitle, ha="center", va="center", fontsize=6.0, fontstyle="italic", color=COLOR_MUTED, zorder=4)
 
     # Spec / Tensor Badge
     badge_y = y + h - 10.4
     ax.add_patch(patches.FancyBboxPatch(
-        (x + 1.0, badge_y - 1.8), w - 2.0, 3.6,
+        (x + 0.8, badge_y - 1.8), w - 1.6, 3.6,
         boxstyle="round,pad=0.1,rounding_size=0.3",
         facecolor="#ffffff", edgecolor=border_color, lw=0.8, zorder=3
     ))
-    ax.text(x + w / 2, badge_y, spec_badge, ha="center", va="center", fontsize=5.4, fontweight="bold", color=border_color, zorder=4)
+    ax.text(x + w / 2, badge_y, spec_badge, ha="center", va="center", fontsize=6.2, fontweight="bold", color=border_color, zorder=4)
 
     # Itemized flowchart steps
     n_items = len(items)
@@ -115,17 +115,17 @@ def draw_process_node(ax, x, y, w, h, num_tag, title, subtitle, spec_badge, item
 
     for i, itxt in enumerate(items):
         cur_y = content_top - (i + 0.5) * dy
-        ax.plot([x + 1.5], [cur_y], marker=">", markersize=2.4, color=border_color, zorder=4)
-        ax.text(x + 2.3, cur_y, itxt, ha="left", va="center", fontsize=5.1, color="#1e293b", zorder=4)
+        ax.plot([x + 1.4], [cur_y], marker=">", markersize=2.6, color=border_color, zorder=4)
+        ax.text(x + 2.1, cur_y, itxt, ha="left", va="center", fontsize=5.9, color="#1e293b", zorder=4)
 
     # SLA Footer Badge
     if sla_badge:
         ax.add_patch(patches.FancyBboxPatch(
-            (x + 1.0, y + 1.0), w - 2.0, 3.2,
+            (x + 0.8, y + 1.0), w - 1.6, 3.2,
             boxstyle="round,pad=0.1,rounding_size=0.3",
             facecolor="#ffffff", edgecolor=border_color, lw=0.7, zorder=3
         ))
-        ax.text(x + w / 2, y + 2.6, sla_badge, ha="center", va="center", fontsize=5.2, fontweight="bold", color=border_color, zorder=4)
+        ax.text(x + w / 2, y + 2.6, sla_badge, ha="center", va="center", fontsize=6.0, fontweight="bold", color=border_color, zorder=4)
 
 
 def draw_diamond(ax, cx, cy, w, h, title, subtitle, items, border_color, fill_color):
@@ -140,10 +140,10 @@ def draw_diamond(ax, cx, cy, w, h, title, subtitle, items, border_color, fill_co
     ax.add_patch(poly)
 
     # Text inside diamond
-    ax.text(cx, cy + 3.4, title, ha="center", va="center", fontsize=6.4, fontweight="bold", color=COLOR_DARK, zorder=4)
-    ax.text(cx, cy + 1.4, subtitle, ha="center", va="center", fontsize=5.0, fontstyle="italic", color=COLOR_MUTED, zorder=4)
-    ax.text(cx, cy - 1.2, items[0], ha="center", va="center", fontsize=5.2, fontweight="bold", color=COLOR_REVIEW, zorder=4)
-    ax.text(cx, cy - 3.2, items[1], ha="center", va="center", fontsize=4.8, color="#334155", zorder=4)
+    ax.text(cx, cy + 3.4, title, ha="center", va="center", fontsize=7.2, fontweight="bold", color=COLOR_DARK, zorder=4)
+    ax.text(cx, cy + 1.3, subtitle, ha="center", va="center", fontsize=5.7, fontstyle="italic", color=COLOR_MUTED, zorder=4)
+    ax.text(cx, cy - 1.3, items[0], ha="center", va="center", fontsize=6.0, fontweight="bold", color=COLOR_REVIEW, zorder=4)
+    ax.text(cx, cy - 3.4, items[1], ha="center", va="center", fontsize=5.6, color="#334155", zorder=4)
 
 
 def draw_endpoint(ax, x, y, w, h, tier_label, pct_label, subtext, items, border_color, fill_color, text_color):
@@ -156,28 +156,29 @@ def draw_endpoint(ax, x, y, w, h, tier_label, pct_label, subtext, items, border_
     ax.add_patch(box)
 
     # Header
-    ax.text(x + w / 2, y + h - 2.4, tier_label, ha="center", va="center", fontsize=6.2, fontweight="bold", color=text_color, zorder=4)
-    ax.text(x + w / 2, y + h - 4.4, pct_label, ha="center", va="center", fontsize=5.4, fontweight="bold", color=text_color, zorder=4)
-    ax.text(x + w / 2, y + h - 6.2, subtext, ha="center", va="center", fontsize=4.8, fontstyle="italic", color=COLOR_MUTED, zorder=4)
+    ax.text(x + w / 2, y + h - 2.4, tier_label, ha="center", va="center", fontsize=6.1, fontweight="bold", color=text_color, zorder=4)
+    ax.text(x + w / 2, y + h - 4.5, pct_label, ha="center", va="center", fontsize=5.6, fontweight="bold", color=text_color, zorder=4)
+    ax.text(x + w / 2, y + h - 6.4, subtext, ha="center", va="center", fontsize=5.2, fontstyle="italic", color=COLOR_MUTED, zorder=4)
 
     # Divider
-    ax.plot([x + 0.8, x + w - 0.8], [y + h - 7.5, y + h - 7.5], color=border_color, lw=0.6, alpha=0.5, zorder=3)
+    ax.plot([x + 0.8, x + w - 0.8], [y + h - 7.7, y + h - 7.7], color=border_color, lw=0.6, alpha=0.5, zorder=3)
 
     # Bullets
     n_items = len(items)
-    content_top = y + h - 9.0
+    content_top = y + h - 9.1
     content_bot = y + 1.2
     dy = (content_top - content_bot) / max(n_items, 1)
 
     for i, itxt in enumerate(items):
         cur_y = content_top - (i + 0.5) * dy
-        ax.plot([x + 1.2], [cur_y], marker="s", markersize=2.0, color=border_color, zorder=4)
-        ax.text(x + 2.0, cur_y, itxt, ha="left", va="center", fontsize=4.9, color="#1e293b", zorder=4)
+        ax.plot([x + 1.0], [cur_y], marker="s", markersize=2.1, color=border_color, zorder=4)
+        ax.text(x + 1.7, cur_y, itxt, ha="left", va="center", fontsize=5.2, color="#1e293b", zorder=4)
 
 
 def generate():
-    setup_plt(font_size=8.5, title_size=10.0, label_size=8.5)
-    fig, ax = plt.subplots(figsize=(15.6, 8.2), dpi=300)
+    setup_plt(font_size=9.2, title_size=11.0, label_size=9.5)
+    # 2.00:1 landscape canvas matching A4 landscape box (9.69 x 4.85 in)
+    fig, ax = plt.subplots(figsize=(13.6, 6.8), dpi=300)
     ax.axis("off")
     ax.set_xlim(0.0, 100.0)
     ax.set_ylim(0.0, 100.0)
@@ -191,9 +192,9 @@ def generate():
         facecolor=COLOR_DARK, edgecolor="none", zorder=2
     ))
     ax.text(50.0, 96.6, "C-STGB: END-TO-END ARCHITECTURAL DATAFLOW & TENSOR TRANSFORMATION PIPELINE",
-            ha="center", va="center", fontsize=9.8, fontweight="bold", color="#ffffff", zorder=3)
+            ha="center", va="center", fontsize=11.0, fontweight="bold", color="#ffffff", zorder=3)
     ax.text(50.0, 94.1, "Flowchart Architecture: Ledger Feeds -> Temporal Encoding -> Edge Gating -> Latent SMOTE -> Bayes Head -> Conformal CRC Triage",
-            ha="center", va="center", fontsize=7.0, color="#94a3b8", zorder=3)
+            ha="center", va="center", fontsize=7.6, color="#cbd5e1", zorder=3)
 
     # =========================================================================
     # COLUMN 1: UPSTREAM INGESTION & 12-D PHYSICAL INVARIANTS (X in [1.8, 17.0])
@@ -234,18 +235,18 @@ def generate():
     # Connector from Cylinder down to Invariant Engine
     ax.annotate("", xy=(9.4, 61.5), xytext=(9.4, 65.5),
                 arrowprops=dict(arrowstyle="-|>", lw=1.3, color=COLOR_INGEST, mutation_scale=9), zorder=4)
-    ax.text(10.2, 63.5, "Raw Records", ha="left", va="center", fontsize=4.8, fontstyle="italic", color=COLOR_INGEST, zorder=5)
+    ax.text(10.0, 63.5, "Raw Records", ha="left", va="center", fontsize=5.6, fontstyle="italic", color=COLOR_INGEST, zorder=5)
 
     # Connectors from Column 1 into Column 2
     # 1. Cylinder -> Module 1 (Events & Topology)
     ax.annotate("", xy=(21.0, 77.0), xytext=(17.0, 77.0),
                 arrowprops=dict(arrowstyle="-|>", lw=1.6, color=COLOR_DARK, mutation_scale=10), zorder=5)
-    ax.text(19.0, 78.8, "Events (V, E, t)", ha="center", va="bottom", fontsize=5.0, fontweight="bold", color=COLOR_DARK, zorder=6)
+    ax.text(19.0, 78.8, "Events\n(V, E, t)", ha="center", va="bottom", fontsize=5.5, fontweight="bold", color=COLOR_DARK, zorder=6)
 
     # 2. Invariant Engine -> Module 2 & Module 4 bus
     ax.annotate("", xy=(21.0, 36.5), xytext=(17.0, 36.5),
                 arrowprops=dict(arrowstyle="-|>", lw=1.6, color=COLOR_DARK, mutation_scale=10), zorder=5)
-    ax.text(19.0, 38.3, r"$\mathbf{z}_{\mathrm{inv}} \in \mathbb{R}^{12}$", ha="center", va="bottom", fontsize=5.0, fontweight="bold", color=COLOR_DARK, zorder=6)
+    ax.text(19.0, 38.3, r"$\mathbf{z}_{\mathrm{inv}} \in \mathbb{R}^{12}$", ha="center", va="bottom", fontsize=5.5, fontweight="bold", color=COLOR_DARK, zorder=6)
 
     # =========================================================================
     # COLUMN 2: SPATIO-TEMPORAL NEURAL CORE (X in [21.0, 39.5])
@@ -525,16 +526,16 @@ def generate():
             boxstyle="round,pad=0.15,rounding_size=0.5",
             facecolor=fc["bg"], edgecolor=fc["border"], lw=0.9, zorder=2
         ))
-        ax.text(fc["x"] + fc["w"] / 2, 10.5, fc["title"], ha="center", va="center",
-                fontsize=5.8, fontweight="bold", color=COLOR_DARK, zorder=3)
+        ax.text(fc["x"] + fc["w"] / 2, 10.6, fc["title"], ha="center", va="center",
+                fontsize=6.6, fontweight="bold", color=COLOR_DARK, zorder=3)
         ax.text(fc["x"] + fc["w"] / 2, 7.8, fc["lines"][0], ha="center", va="center",
-                fontsize=5.0, color="#334155", zorder=3)
-        ax.text(fc["x"] + fc["w"] / 2, 5.2, fc["lines"][1], ha="center", va="center",
-                fontsize=5.0, color="#334155", zorder=3)
+                fontsize=5.8, color="#334155", zorder=3)
+        ax.text(fc["x"] + fc["w"] / 2, 5.1, fc["lines"][1], ha="center", va="center",
+                fontsize=5.8, color="#334155", zorder=3)
 
     # Save to all target figure repositories
-    save_figure(fig, "fig3_1_tensor_flow", pad_inches=0.10)
-    save_figure(fig, "fig13_tensor_flow", pad_inches=0.10)
+    save_figure(fig, "fig3_1_tensor_flow", pad_inches=0.04)
+    save_figure(fig, "fig13_tensor_flow", pad_inches=0.04)
     plt.close(fig)
 
 

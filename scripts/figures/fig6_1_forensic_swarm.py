@@ -37,14 +37,14 @@ def draw_agent_avatar(ax, cx, cy, radius, color, label, role_title):
                              facecolor="#ffffff", edgecolor="#ffffff", lw=2.0))
     # Title badge below
     ax.text(cx, cy - radius - 0.024, label, ha="center", va="center",
-            fontsize=7.2, fontweight="bold", color=COLOR_DARK)
-    ax.text(cx, cy - radius - 0.046, role_title, ha="center", va="center",
-            fontsize=6.0, color=COLOR_MUTED)
+            fontsize=8.6, fontweight="bold", color=COLOR_DARK)
+    ax.text(cx, cy - radius - 0.048, role_title, ha="center", va="center",
+            fontsize=7.2, color=COLOR_MUTED)
 
 def generate():
-    setup_plt(font_size=8.5, title_size=10.0, label_size=8.5)
-    # Generous widescreen canvas for 4 swimlanes with ample gutter room
-    fig, ax = plt.subplots(figsize=(11.5, 6.4), dpi=300)
+    setup_plt(font_size=9.5, title_size=11.5, label_size=9.5)
+    # 2.00:1 widescreen canvas matching A4 landscape figure box (9.69 x 4.85 in)
+    fig, ax = plt.subplots(figsize=(13.2, 6.6), dpi=300)
     ax.axis("off")
     ax.set_xlim(0.0, 1.0)
     ax.set_ylim(0.0, 1.0)
@@ -57,10 +57,10 @@ def generate():
         (0.015, 0.930), 0.970, 0.060,
         facecolor=COLOR_DARK, edgecolor="none"
     ))
-    ax.text(0.50, 0.966, "MULTI-AGENT FORENSIC INVESTIGATION & DUAL-GOVERNANCE WORKFLOW",
-            ha="center", va="center", fontsize=10.2, fontweight="bold", color="#ffffff")
-    ax.text(0.50, 0.944, "Four-Lane Autonomous Swarm: Ingestion -> Typology Attribution -> Narrative Drafting -> Deterministic Audit",
-            ha="center", va="center", fontsize=7.2, color="#94a3b8")
+    ax.text(0.50, 0.967, "MULTI-AGENT FORENSIC INVESTIGATION & DUAL-GOVERNANCE WORKFLOW",
+            ha="center", va="center", fontsize=11.4, fontweight="bold", color="#ffffff")
+    ax.text(0.50, 0.943, "Four-Lane Autonomous Swarm: Ingestion -> Typology Attribution -> Narrative Drafting -> Deterministic Audit",
+            ha="center", va="center", fontsize=8.4, color="#cbd5e1")
 
     # 4 HORIZONTAL SWIMLANES with generous 0.030 gutters
     lane_h = 0.190
@@ -116,7 +116,7 @@ def generate():
             facecolor=lane["color"], edgecolor="none"
         ))
         ax.text(0.015 + strip_w/2, ly + lane_h/2, lane["name"],
-                ha="center", va="center", rotation=90, fontsize=6.8, fontweight="bold", color="#ffffff")
+                ha="center", va="center", rotation=90, fontsize=8.0, fontweight="bold", color="#ffffff")
 
         # Agent Avatar Circle
         avatar_cx = 0.116
@@ -126,24 +126,24 @@ def generate():
         # Lane Blocks
         for b in lane["blocks"]:
             bx, bw = b["x"], b["w"]
-            bh = 0.120
+            bh = 0.125
             by = ly + (lane_h - bh)/2
             
             # Action Block Card
             ax.add_patch(patches.Rectangle(
                 (bx, by), bw, bh,
-                facecolor=b["bg"], edgecolor=b["col"], lw=1.3
+                facecolor=b["bg"], edgecolor=b["col"], lw=1.4
             ))
             # Block Title Banner
             ax.add_patch(patches.Rectangle(
-                (bx, by + bh - 0.032), bw, 0.032,
+                (bx, by + bh - 0.036), bw, 0.036,
                 facecolor=b["col"], edgecolor="none"
             ))
-            ax.text(bx + bw/2, by + bh - 0.016, b["title"],
-                    ha="center", va="center", fontsize=7.2, fontweight="bold", color="#ffffff")
+            ax.text(bx + bw/2, by + bh - 0.018, b["title"],
+                    ha="center", va="center", fontsize=8.4, fontweight="bold", color="#ffffff")
             # Block Description
-            ax.text(bx + bw/2, by + (bh - 0.032)/2, b["desc"],
-                    ha="center", va="center", fontsize=6.2, color=COLOR_DARK, linespacing=1.2)
+            ax.text(bx + bw/2, by + (bh - 0.036)/2, b["desc"],
+                    ha="center", va="center", fontsize=7.4, color=COLOR_DARK, linespacing=1.22)
 
     # -------------------------------------------------------------------------
     # INTRA-LANE FLOW ARROWS (Horizontal, between adjacent blocks)
@@ -180,7 +180,7 @@ def generate():
                 arrowprops=dict(arrowstyle="->", lw=1.8, color=COLOR_INGEST, mutation_scale=12))
     # Gutter 1 Badge
     ax.text(0.640, 0.697, "Forensic Investigation Package", ha="center", va="center",
-            fontsize=6.5, fontweight="bold", color=COLOR_INGEST,
+            fontsize=7.6, fontweight="bold", color=COLOR_INGEST,
             bbox=dict(boxstyle="square,pad=0.25", fc="#ffffff", ec=COLOR_INGEST, lw=1.0))
 
     # 2. Lane 2 Taint (x=0.775, bottom=0.525) -> Gutter 2 (y=0.472) -> Lane 3 Narrative (x=0.425, top=0.420)
@@ -190,7 +190,7 @@ def generate():
                 arrowprops=dict(arrowstyle="->", lw=1.8, color=COLOR_GNN, mutation_scale=12))
     # Gutter 2 Badge
     ax.text(0.600, 0.472, "Attributed Subgraph & Typology Invariants", ha="center", va="center",
-            fontsize=6.5, fontweight="bold", color=COLOR_GNN,
+            fontsize=7.6, fontweight="bold", color=COLOR_GNN,
             bbox=dict(boxstyle="square,pad=0.25", fc="#ffffff", ec=COLOR_GNN, lw=1.0))
 
     # 3. Lane 3 FinCEN Structure (x=0.775, bottom=0.300) -> Gutter 3 (y=0.247) -> Lane 4 Grammar (x=0.305, top=0.195)
@@ -200,11 +200,11 @@ def generate():
                 arrowprops=dict(arrowstyle="->", lw=1.8, color=COLOR_GNN_PURPLE, mutation_scale=12))
     # Gutter 3 Badge
     ax.text(0.540, 0.247, "Raw Candidate SAR Narrative Dossier", ha="center", va="center",
-            fontsize=6.5, fontweight="bold", color=COLOR_GNN_PURPLE,
+            fontsize=7.6, fontweight="bold", color=COLOR_GNN_PURPLE,
             bbox=dict(boxstyle="square,pad=0.25", fc="#ffffff", ec=COLOR_GNN_PURPLE, lw=1.0))
 
-    save_figure(fig, "fig_forensic_swarm", pad_inches=0.12)
-    save_figure(fig, "fig20_multi_agent_forensic_swarm", pad_inches=0.12)
+    save_figure(fig, "fig_forensic_swarm", pad_inches=0.05)
+    save_figure(fig, "fig20_multi_agent_forensic_swarm", pad_inches=0.05)
     plt.close(fig)
 
 if __name__ == "__main__":

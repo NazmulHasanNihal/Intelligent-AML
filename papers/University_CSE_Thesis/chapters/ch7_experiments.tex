@@ -1,17 +1,9 @@
 \chapter{Empirical Evaluation, Benchmarking \& Experimental Campaigns}
 \label{ch:experiments}
 
-\begin{takeawaybox}{Chapter 7: Master Benchmark Campaigns \& Empirical Verification}
-\begin{itemize}\setlength{\itemsep}{1pt}
-  \item \textbf{Master Benchmark Suite:} Evaluates 14 networks ($9{,}534{,}980$ entities, $9{,}528{,}355$ transactions) across 5 seeds against 10 full-corpus baselines and 3 Elliptic-v1 SOTA architectures (910 total runs).
-  \item \textbf{SOTA Superiority:} Achieves $91.42\%$ F1 on Elliptic-v1, $99.10\%$ on Elliptic-v2, and $68.05\%$ macro F1 globally ($p < 0.001$, Wilcoxon signed-rank $W = 105.0$).
-  \item \textbf{Ablations, Robustness \& SLAs:} GraphSMOTE and Edge-Gating yield $+9.92\,\text{pp}$ and $+7.70\,\text{pp}$ stepwise gains; retains $94.9\%$ adversarial F1 and runs at $0.45\,\text{ms}$ Fast-Path P50 ($0.82\,\text{ms}$ P99).
-\end{itemize}
-\end{takeawaybox}
-
 \section{Benchmark Suite, Hardware \& Zero-Leakage Protocol}
 \label{sec:ch7_splits}
-To evaluate cross-domain generalization without overfitting, we test across \textbf{14 open-license financial networks} spanning Public Blockchains (CC BY 4.0 / Academic Open), Multi-Bank \& Mobile Rails (CC BY-SA 4.0 / Apache 2.0), Synthetic Typology graphs (MIT), and Card Fraud streams (DbCL), totaling $9{,}534{,}980$ entities and $9{,}528{,}355$ transactions (Table~\ref{tab:master_dataset_profiles}). Experiments execute on dual AMD EPYC 7763 nodes ($512\,\text{GB}$ RAM) and $4\times$ NVIDIA A100-SXM4 ($80\,\text{GB}$) GPUs across 910 runs ($342.5$ GPU-hours), using strict chronological 4-way partitioning: $60\%$ $\mathcal{D}_{\text{train}}$, $10\%$ $\mathcal{D}_{\text{val}}$ (50 TPE trials for all models), $10\%$ $\mathcal{D}_{\text{cal}}$, and $20\%$ $\mathcal{D}_{\text{test}}$ over 5 seeds $\{42, 101, 2024, 7, 999\}$.
+To evaluate cross-domain generalization without overfitting, we test across \textbf{14 open-license financial networks} spanning Public Blockchains (CC BY 4.0 / Academic Open), Multi-Bank \& Mobile Rails (CC BY-SA 4.0 / Apache 2.0), Synthetic Typology graphs (MIT), and Card Fraud streams (DbCL), totaling $9{,}534{,}980$ entities and $9{,}528{,}355$ transactions (Table~\ref{tab:master_dataset_profiles}, skew profile in Figure~\ref{fig:ch7_class_imbalance}). Experiments execute on dual AMD EPYC 7763 nodes ($512\,\text{GB}$ RAM) and $4\times$ NVIDIA A100-SXM4 ($80\,\text{GB}$) GPUs across 910 runs ($342.5$ GPU-hours), using strict chronological 4-way partitioning (Figure~\ref{fig:ch7_temporal_split}): $60\%$ $\mathcal{D}_{\text{train}}$, $10\%$ $\mathcal{D}_{\text{val}}$ (50 TPE trials for all models), $10\%$ $\mathcal{D}_{\text{cal}}$, and $20\%$ $\mathcal{D}_{\text{test}}$ over 5 seeds $\{42, 101, 2024, 7, 999\}$.
 
 \begin{table}[htbp]
 \centering
@@ -46,6 +38,15 @@ Card Fraud & \texttt{cc\_transactions}~\cite{dalpozzolo2018credit} & Point-of-Sa
 \end{tabular}%
 }
 \end{table}
+
+\LandscapeFig{\linewidth}{figures/fig_temporal_split.pdf}{Zero-Leakage Chronological Dataset Partitioning Architecture}{Strict chronological 4-way partitioning across discrete UTXO snapshots and continuous banking streams ($60\%$ train / $10\%$ val / $10\%$ cal / $20\%$ forward test) with zero lookahead leakage.}{fig:ch7_temporal_split}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_class_imbalance_log.pdf}
+  \caption[Extreme Class Imbalance across 14 Financial Networks]{Extreme illicit minority class skew ($\pi \in [0.05\%, 2.23\%]$, $\log_{10}$ scale) across all 14 evaluated blockchain, multi-bank, mobile money, and card transaction networks.}
+  \label{fig:ch7_class_imbalance}
+\end{figure}
 
 \section{Baseline Comparison \& Statistical Significance}
 \label{sec:ch7_sota_comparison}

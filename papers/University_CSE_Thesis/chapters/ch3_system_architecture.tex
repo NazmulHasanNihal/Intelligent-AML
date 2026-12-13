@@ -1,14 +1,6 @@
 \chapter{C-STGB System Architecture \& Mathematical Formulations}
 \label{ch:architecture}
 
-\begin{takeawaybox}{Chapter 3: Architectural Innovations \& Mathematical Formulations}
-\begin{itemize}\setlength{\itemsep}{1pt}
-  \item \textbf{12-D Canonical Invariants ($\mathbf{z}_{\text{inv}}$):} Unifies Kirchhoff mass-flow conservation ($\Phi_{\text{flow}}$), marked Hawkes burst intensity ($\lambda_u$), degree asymmetry, and causal PPR taint across ledgers.
-  \item \textbf{Tri-Band Temporal Attention \& Edge Gating:} Combines burst ($\tau_1=2.4\,\text{h}$), diurnal ($\tau_2=24\,\text{h}$), and seasonal ($\tau_3=168\,\text{h}$) decay with an edge-trust gate pruning 65.9\% of camouflage noise.
-  \item \textbf{Typology GraphSMOTE \& Adaptive Fusion:} Cluster-isolated latent oversampling with $O(K_{\text{cand}} \cdot d)$ link synthesis preserving flow conservation, plus cold-start fusion ($\alpha_u$, 89.60\% isolated F1).
-\end{itemize}
-\end{takeawaybox}
-
 \section{Architectural Overview \& Notation}
 C-STGB employs a neuro-symbolic design uniting continuous-time relational message passing with physical flow invariants and conformal risk bounds (Figure~\ref{fig:ch3_detailed_pipeline}). Across six coupled modules—(1) Tri-Band Temporal Encoder, (2) Context-Aware Edge-Trust Filter, (3) Typology-Clustered Latent GraphSMOTE, (4) Evidence-Adaptive Graph-Tabular Fusion, (5) Cost-Sensitive Asymmetric Risk Head, and (6) Class-Conditional CRC (Chapter~\ref{ch:conformal})—every tensor transformation enforces strict temporal causality ($t_e \le t$). Table~\ref{tab:ch3_notations} defines core notation.
 
@@ -95,7 +87,9 @@ Under our \textit{Zero-Leakage Protocol}, evaluation nodes receive $\mathbf{s}_{
 }
 \end{table}
 
-\LandscapeFig{\linewidth}{figures/fig_12d_toy_model_schematic.pdf}{Physical Toy-Model Anatomy of Canonical Invariants}{Physical anatomy of canonical invariants: (a) Hydrodynamic mass-flow balance ($A_{\text{out}} \approx A_{\text{in}}$); (b) Hawkes burst spikes vs.\ Poisson baseline; (c) Bi-directional causal taint reachability; (d) Multi-moment invariant signature separation.}{fig:ch3_12d_toy_schematic}
+\LandscapeFig{\linewidth}{figures/fig_12d_toy_part1.pdf}{Physical Toy-Model Anatomy of Canonical Invariants (Part I: Flow \& Timing)}{Physical anatomy of canonical invariants (Part I): (a) Hydrodynamic mass-flow balance ($A_{\text{out}} \approx A_{\text{in}}$); (b) Hawkes self-exciting burst spikes versus memoryless Poisson baseline.}{fig:ch3_12d_toy_schematic}
+
+\LandscapeFig{\linewidth}{figures/fig_12d_toy_part2.pdf}{Physical Toy-Model Anatomy of Canonical Invariants (Part II: Taint \& Signatures)}{Physical anatomy of canonical invariants (Part II): (c) Bi-directional causal taint reachability; (d) Multi-moment invariant radar separation between illicit and benign accounts.}{fig:ch3_12d_toy_schematic_p2}
 
 \LandscapeFig{\linewidth}{figures/fig_canonical_invariants_empirical.pdf}{Empirical Separability Distributions of Canonical Invariants}{Empirical separability distributions of the 12 canonical invariants $\mathbf{z}_{\text{inv}}(u, t)$ contrasting illicit entities ($y=1$, red) versus benign accounts ($y=0$, green).}{fig:ch3_invariant_violins}
 

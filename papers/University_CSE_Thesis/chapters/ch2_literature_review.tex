@@ -1,14 +1,6 @@
 \chapter{Literature Review \& Theoretical Foundations}
 \label{ch:literature}
 
-\begin{takeawaybox}{Chapter 2: Theoretical Foundations \& Literature Taxonomy}
-\begin{itemize}\setlength{\itemsep}{1pt}
-  \item \textbf{Methodological Taxonomy:} Synthesizes an 18-model comparative taxonomy across tabular boosters, spatial GNNs, dynamic GNNs, and camouflage filters (Table~\ref{tab:lit_matrix}).
-  \item \textbf{Theoretical Expressiveness:} Analyzes 1-WL isomorphism limits, Dirichlet energy over-smoothing under merchant hubs, and marked Hawkes point processes.
-  \item \textbf{Distribution-Free Uncertainty:} Contrasts marginal vs.\ class-conditional split conformal prediction under extreme skew.
-\end{itemize}
-\end{takeawaybox}
-
 \section{Historical Evolution \& Spatial GNN Paradigms}
 Automated AML has progressed from deterministic rule engines (1970s--2000s) and tabular gradient boosters~\cite{chen2016xgboost, ke2017lightgbm, prokhorenkova2018catboost} (2010s) to Graph Neural Networks (2019--present). Table~\ref{tab:lit_matrix} summarizes 18 foundational methods across temporal modeling, camouflage filtering, imbalance handling, cold-start resilience, risk bounds, and explainability.
 
@@ -27,9 +19,9 @@ Pareja et al.~\cite{pareja2020evolvegcn} evolve GCN weights over discrete snapsh
 \subsection{Imbalanced Oversampling \& Adversarial Camouflage}
 Classical SMOTE~\cite{chawla2002smote} creates isolated synthetic vectors without graph edges. GraphSMOTE~\cite{zhao2021graphsmote} interpolates latent embeddings $\mathbf{h}_u$ with bilinear edge prediction $\hat{\mathbf{A}}_{uw}$, but suffers three flaws at banking scale: (1) \textit{typology blurring} across distinct crime schemes; (2) intractable $O(|\mathcal{V}_{\text{syn}}|\cdot|\mathcal{V}_{\text{train}}|\cdot d)$ link reconstruction; and (3) violation of physical mass conservation ($\sum \text{Inflow} \neq \sum \text{Outflow}$). Meanwhile, camouflage-filtering models such as CARE-GNN~\cite{dou2020enhancing} and Liu et al.~\cite{liu2021overcoming} score $64.50\%$ F1 on Elliptic-v1 (vs.\ ChronoWave-GNN~\cite{lin2026chronowave} $84.20\%$ and C-STGB $91.42\%$). Figures~\ref{fig:ch2_cam_a} and~\ref{fig:ch2_cam_b} contrast camouflage failure against C-STGB edge-trust pruning.
 
-\FullPageFigTrim{\textwidth}{figures/fig21_adversarial_camouflage_topology.pdf}{Adversarial Camouflage Attack: Conventional GNN Failure}{Conventional GNN failure under adversarial camouflage: illicit smurfing mules inject spurious low-value transactions into high-degree retail and e-commerce hubs, diluting node representations via Dirichlet over-smoothing ($\text{Recall} < 12\%$).}{fig:ch2_cam_a}{0pt 0pt 535pt 0pt}
+\LandscapeFig{\linewidth}{figures/fig2_1a_cam_attack.pdf}{Adversarial Camouflage Attack: Conventional GNN Failure}{Conventional GNN failure under adversarial camouflage: illicit smurfing mules inject spurious low-value transactions into high-degree retail and e-commerce hubs, diluting node representations via Dirichlet over-smoothing ($\text{Recall} < 12\%$).}{fig:ch2_cam_a}
 
-\FullPageFigTrim{\textwidth}{figures/fig21_adversarial_camouflage_topology.pdf}{C-STGB Defense: Context-Aware Learnable Edge-Trust Gating}{C-STGB edge-trust defense ($\hat{g}_{ij} \ge \delta_{\text{floor}}$): prunes $65.9\%$ of spurious merchant-hub camouflage chaff while keeping legitimate retail edges intact, isolating the smurfing loop at $91.42\%$ F1.}{fig:ch2_cam_b}{535pt 0pt 0pt 0pt}
+\LandscapeFig{\linewidth}{figures/fig2_1b_cam_defense.pdf}{C-STGB Defense: Context-Aware Learnable Edge-Trust Gating}{C-STGB edge-trust defense ($\hat{g}_{ij} \ge \delta_{\text{floor}}$): prunes $65.9\%$ of spurious merchant-hub camouflage chaff while keeping legitimate retail edges intact, isolating the smurfing loop at $91.42\%$ F1.}{fig:ch2_cam_b}
 
 \section{Theoretical Bounds: Conformal, 1-WL, Dirichlet \& Hawkes}
 \subsection{Class-Conditional Conformal Risk Control}
@@ -42,16 +34,18 @@ The 1-WL test~\cite{morris2019weisfeiler, xu2019powerful} iteratively hashes nod
 \end{equation}
 toward zero as depth increases; C-STGB preserves $\mathcal{E}(\mathbf{H}) \ge c > 0$ via edge gating. Finally, transaction bursts are modeled via self-exciting Hawkes intensity~\cite{hawkes1971spectra}, $\lambda(t) = \mu_0 + \sum_{t_i < t} \alpha_H \exp(-\beta_H(t - t_i))$, while cross-bank privacy silos motivate invariant-based Split-GNN interfaces. Figure~\ref{fig:ch2_lit_evolution} plots C-STGB's empirical frontier on Elliptic-v1.
 
-\FullPageFigTrim{\textwidth}{figures/fig_2_3_1wl_failure_vs_invariants.pdf}{1-WL Graph Isomorphism Bottleneck on Equal-Degree Accounts}{1-WL isomorphism bottleneck: standard GNNs assign identical degree multisets ($\deg_{\text{in}}=4$) to a benign retail merchant (Account~A) and a structuring mule (Account~B), producing indistinguishable embeddings $\mathbf{h}_A = \mathbf{h}_B$.}{fig:ch2_1wl_a}{0pt 0pt 535pt 0pt}
+\LandscapeFig{\linewidth}{figures/fig2_2a_1wl_failure.pdf}{1-WL Graph Isomorphism Bottleneck on Equal-Degree Accounts}{1-WL isomorphism bottleneck: standard GNNs assign identical degree multisets ($\deg_{\text{in}}=4$) to a benign retail merchant (Account~A) and a structuring mule (Account~B), producing indistinguishable embeddings $\mathbf{h}_A = \mathbf{h}_B$.}{fig:ch2_1wl_a}
 
-\FullPageFigTrim{\textwidth}{figures/fig_2_3_1wl_failure_vs_invariants.pdf}{C-STGB Invariant-Guided Mass-Flow Disambiguation}{C-STGB disambiguation: 12-D canonical invariants ($\tilde{\Phi}_{\text{flow}}, \lambda_u, \sigma_{\Delta t}$) establish strict injectivity, separating absorptive commercial hubs ($\Phi_{\text{flow}} \approx 0.05$) from high-velocity pass-through conduits ($\Phi_{\text{flow}} \approx 0.994$).}{fig:ch2_1wl_b}{535pt 0pt 0pt 0pt}
+\LandscapeFig{\linewidth}{figures/fig2_2b_1wl_defense.pdf}{C-STGB Invariant-Guided Mass-Flow Disambiguation}{C-STGB disambiguation: 12-D canonical invariants ($\tilde{\Phi}_{\text{flow}}, \lambda_u, \sigma_{\Delta t}$) establish strict injectivity, separating absorptive commercial hubs ($\Phi_{\text{flow}} \approx 0.05$) from high-velocity pass-through conduits ($\Phi_{\text{flow}} \approx 0.994$).}{fig:ch2_1wl_b}
 
 \LandscapeFig{\linewidth}{figures/fig_lit_evolution_frontier.pdf}{Chronological SOTA Progression Frontier on Elliptic-v1}{Chronological progression of minority illicit F1-score on Elliptic-v1 across spatial, dynamic, camouflage, imbalance, and tabular paradigms versus C-STGB ($91.42\%$ F1).}{fig:ch2_lit_evolution}
 
 \begin{landscape}
-\begin{table}[htbp]
+\begin{table}[p]
 \centering
-\small
+\normalsize
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.48}
 \caption[Comprehensive 18-Model Financial Forensics and Graph ML Taxonomy]{Comprehensive 18-Model Comparative Taxonomy in Financial Forensics and Graph Machine Learning.}
 \label{tab:lit_matrix}
 \resizebox{\linewidth}{!}{%

@@ -2,7 +2,7 @@
 \documentclass[12pt,a4paper,oneside]{report}
 
 % Page Geometry & Binding Margins (1.5" Left Margin for National University)
-\usepackage[left=1.5in, right=1.0in, top=1.0in, bottom=1.0in]{geometry}
+\usepackage[a4paper, left=1.5in, right=1.0in, top=1.0in, bottom=1.0in]{geometry}
 
 % Mathematics & Algorithms
 \usepackage{amsmath,amsthm,amssymb,amsfonts,mathtools,bm}
@@ -85,13 +85,13 @@
 \definecolor{WordHdrGray}{HTML}{555555}
 \fancypagestyle{docfront}{
   \fancyhf{}
-  \fancyhead[R]{\fontsize{9}{11}\selectfont\itshape\color{WordHdrGray} Risk-Controlled Spatio-Temporal Graph Learning for Financial Forensics}
   \fancyfoot[C]{\textbf{\thepage}}
   \renewcommand{\headrulewidth}{0pt}
   \renewcommand{\footrulewidth}{0pt}
 }
 \newcommand{\LandscapeFig}[5]{%
   \afterpage{%
+    \clearpage
     \begin{landscape}
     \begin{figure}[p]
       \centering
@@ -100,11 +100,13 @@
       \caption[#3]{#4}
       \label{#5}
     \end{figure}
+    \clearpage
     \end{landscape}
   }%
 }
 \newcommand{\LandscapeFigTrim}[6]{%
   \afterpage{%
+    \clearpage
     \begin{landscape}
     \begin{figure}[p]
       \centering
@@ -113,6 +115,7 @@
       \caption[#3]{#4}
       \label{#5}
     \end{figure}
+    \clearpage
     \end{landscape}
   }%
 }
@@ -135,7 +138,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\nouppercase{\leftmark}}
-\fancyhead[R]{\small\nouppercase{\textit{Risk-Controlled Spatio-Temporal Graph Learning for Financial Forensics}}}
+\fancyhead[R]{}
 \fancyfoot[C]{\textbf{\thepage}}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
@@ -261,7 +264,7 @@
 \input{frontmatter/cover_page}
 \hypersetup{pageanchor=true}
 \pagenumbering{roman}
-\setcounter{page}{2}
+\setcounter{page}{1}
 \pagestyle{plain}
 \input{frontmatter/certificate}
 \input{frontmatter/declaration}

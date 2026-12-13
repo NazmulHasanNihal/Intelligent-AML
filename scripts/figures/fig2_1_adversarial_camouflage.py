@@ -41,11 +41,11 @@ def draw_account(ax, cx, cy, w, h, name, role, badge, fg, bg, border, badge_col=
         facecolor=fg, edgecolor="none", zorder=5
     )
     ax.add_patch(hdr)
-    ax.text(cx, cy + h/2 - hdr_h/2, name, ha="center", va="center", fontsize=6.8,
+    ax.text(cx, cy + h/2 - hdr_h/2, name, ha="center", va="center", fontsize=9.2,
             fontweight="bold", color="#ffffff", zorder=6)
     
     # Role / subtitle
-    ax.text(cx, cy + 0.1, role, ha="center", va="center", fontsize=5.8,
+    ax.text(cx, cy + 0.1, role, ha="center", va="center", fontsize=8.0,
             color=COLOR_DARK, fontweight="normal", zorder=6)
     
     # Bottom badge
@@ -53,14 +53,14 @@ def draw_account(ax, cx, cy, w, h, name, role, badge, fg, bg, border, badge_col=
     badge_box = patches.FancyBboxPatch(
         (cx - w*0.42, cy - h/2 + 0.5), w*0.84, b_h,
         boxstyle="round,pad=0.1,rounding_size=0.4",
-        facecolor="#ffffff", edgecolor=border, lw=0.6, zorder=6
+        facecolor="#ffffff", edgecolor=border, lw=0.7, zorder=6
     )
     ax.add_patch(badge_box)
-    ax.text(cx, cy - h/2 + 0.5 + b_h/2, badge, ha="center", va="center", fontsize=5.4,
+    ax.text(cx, cy - h/2 + 0.5 + b_h/2, badge, ha="center", va="center", fontsize=7.6,
             fontweight="bold", color=badge_col, zorder=7)
 
-def draw_wire(ax, p1, p2, color=COLOR_DARK, lw=1.6, label="", label_pos=0.5, label_dy=1.5,
-              style="-|>", rad=0.0, linestyle="-", fontsize=5.8):
+def draw_wire(ax, p1, p2, color=COLOR_DARK, lw=1.8, label="", label_pos=0.5, label_dy=1.5,
+              style="-|>", rad=0.0, linestyle="-", fontsize=8.0):
     """Draws an annotated directional wire connector."""
     connectionstyle = f"arc3,rad={rad}" if rad != 0.0 else "arc3,rad=0"
     ax.annotate(
@@ -95,8 +95,8 @@ def build_panel(ax, is_defense=False):
     ax.add_patch(patches.Rectangle((0, 0), 100, 100, facecolor="#ffffff", edgecolor="#cbd5e1", lw=1.0, zorder=1))
 
     # Top Master Banner
-    ax.add_patch(patches.Rectangle((0, 93.5), 100, 6.5, facecolor=header_bg, edgecolor=border_col, lw=1.0, zorder=2))
-    ax.text(50, 96.7, title_text, ha="center", va="center", fontsize=9.2, fontweight="bold", color=header_fg, zorder=3)
+    ax.add_patch(patches.Rectangle((0, 93.5), 100, 6.5, facecolor=header_bg, edgecolor=border_col, lw=1.1, zorder=2))
+    ax.text(50, 96.7, title_text, ha="center", va="center", fontsize=12.0, fontweight="bold", color=header_fg, zorder=3)
 
     # Precedence Phase Indicator Badges (Top)
     phases = [
@@ -108,9 +108,9 @@ def build_panel(ax, is_defense=False):
         ax.add_patch(patches.FancyBboxPatch(
             (px, 88.5), pw, 3.8,
             boxstyle="round,pad=0.1,rounding_size=0.5",
-            facecolor="#f8fafc", edgecolor="#94a3b8", lw=0.8, zorder=2
+            facecolor="#f8fafc", edgecolor="#94a3b8", lw=0.9, zorder=2
         ))
-        ax.text(px + pw/2, 90.4, ptext, ha="center", va="center", fontsize=5.8, fontweight="bold", color=COLOR_DARK, zorder=3)
+        ax.text(px + pw/2, 90.4, ptext, ha="center", va="center", fontsize=8.0, fontweight="bold", color=COLOR_DARK, zorder=3)
 
     # -------------------------------------------------------------
     # Node Coordinates (Upper Precedence Stream)
@@ -190,8 +190,9 @@ def build_panel(ax, is_defense=False):
             ax.annotate("", xy=(hx + dx, retail_pos[1] - hub_h/2),
                         xytext=(hx + dx*1.3, 14.0),
                         arrowprops=dict(arrowstyle="->", lw=1.0, color="#94a3b8"), zorder=2)
-    ax.text(50.0, 14.5, "Legitimate Shopper Volume: Millions of Daily Card Swipes ($10 - $50)",
-            ha="center", va="center", fontsize=5.8, color="#64748b", fontstyle="italic", zorder=3)
+    ax.text(50.0, 12.6, r"Legitimate Shopper Volume: Millions of Daily Card Swipes (\$10 - \$50)",
+            ha="center", va="center", fontsize=8.0, color="#475569", fontstyle="italic",
+            bbox=dict(boxstyle="square,pad=0.14", fc="#ffffff", ec="none", alpha=0.9), zorder=4)
 
     # -------------------------------------------------------------
     # Middle Interaction Zone: Camouflage Chaff vs Edge-Trust Pruning
@@ -211,44 +212,44 @@ def build_panel(ax, is_defense=False):
     if not is_defense:
         # PANEL (A): ACTIVE CAMOUFLAGE OVERWHELMS GNN
         for p1, p2, amt, lpos in chaff_lines:
-            draw_wire(ax, p1, p2, color="#ef4444", lw=1.3, linestyle="--", label=f"Chaff {amt}",
-                      label_pos=lpos, label_dy=0.0, fontsize=5.2)
+            draw_wire(ax, p1, p2, color="#ef4444", lw=1.5, linestyle="--", label=f"Chaff {amt}",
+                      label_pos=lpos, label_dy=0.0, fontsize=7.4)
 
         # Center Status Callout Box (Completely clear of arrows)
         ax.add_patch(patches.FancyBboxPatch(
-            (44.0, 42.0), 16.5, 12.5,
+            (43.2, 41.5), 18.0, 13.5,
             boxstyle="round,pad=0.2,rounding_size=0.6",
-            facecolor="#fff1f2", edgecolor="#ef4444", lw=1.1, zorder=4
+            facecolor="#fff1f2", edgecolor="#ef4444", lw=1.2, zorder=4
         ))
-        ax.text(52.25, 51.0, "FEATURE DILUTION", ha="center", va="center", fontsize=6.8,
+        ax.text(52.2, 51.5, "FEATURE DILUTION", ha="center", va="center", fontsize=9.2,
                 fontweight="bold", color=COLOR_RISK, zorder=5)
-        ax.text(52.25, 47.5, r"$\mathcal{E}(\mathbf{H}) \to 0$ Over-Smooth", ha="center", va="center", fontsize=5.8,
+        ax.text(52.2, 47.7, r"$\mathcal{E}(\mathbf{H}) \to 0$ Over-Smooth", ha="center", va="center", fontsize=8.0,
                 fontweight="bold", color="#1e293b", zorder=5)
-        ax.text(52.25, 44.5, "Mule signals blend into\ncommercial retail crowd", ha="center", va="center", fontsize=5.2,
-                color="#64748b", zorder=5)
+        ax.text(52.2, 44.0, "Mule signals blend into\ncommercial retail crowd", ha="center", va="center", fontsize=7.4,
+                color="#475569", zorder=5)
 
     else:
         # PANEL (B): C-STGB DEFENSE PRUNES CHAFF
         for p1, p2, amt, lpos in chaff_lines:
-            draw_wire(ax, p1, p2, color="#cbd5e1", lw=1.0, linestyle=":", style="->", label="")
+            draw_wire(ax, p1, p2, color="#cbd5e1", lw=1.2, linestyle=":", style="->", label="")
             # Prune marker badge placed at vertically staggered positions
             mx = p1[0] + (p2[0] - p1[0]) * lpos
             my = p1[1] + (p2[1] - p1[1]) * lpos
-            ax.text(mx, my, "PRUNED", ha="center", va="center", fontsize=5.2, fontweight="bold",
-                    color="#b91c1c", bbox=dict(boxstyle="square,pad=0.15", facecolor="#fee2e2", edgecolor="#b91c1c", lw=0.6),
+            ax.text(mx, my, "PRUNED", ha="center", va="center", fontsize=7.6, fontweight="bold",
+                    color="#b91c1c", bbox=dict(boxstyle="square,pad=0.18", facecolor="#fee2e2", edgecolor="#b91c1c", lw=0.8),
                     zorder=6)
 
         # Center Status Callout Box: Learnable Gating (Completely clear of arrows)
         ax.add_patch(patches.FancyBboxPatch(
-            (43.5, 42.0), 17.5, 12.5,
+            (43.0, 41.5), 18.5, 13.5,
             boxstyle="round,pad=0.2,rounding_size=0.6",
-            facecolor="#f0fdf4", edgecolor=COLOR_SAFE, lw=1.1, zorder=4
+            facecolor="#f0fdf4", edgecolor=COLOR_SAFE, lw=1.2, zorder=4
         ))
-        ax.text(52.25, 51.0, "EDGE-TRUST FILTERING", ha="center", va="center", fontsize=6.8,
+        ax.text(52.25, 51.5, "EDGE-TRUST FILTERING", ha="center", va="center", fontsize=9.2,
                 fontweight="bold", color=COLOR_SAFE, zorder=5)
-        ax.text(52.25, 47.5, r"$\hat{g}_{ij} < \delta_{\mathrm{floor}} \Rightarrow \mathrm{Drop}$", ha="center", va="center", fontsize=5.8,
+        ax.text(52.25, 47.7, r"$\hat{g}_{ij} < \delta_{\mathrm{floor}} \Rightarrow \mathrm{Drop}$", ha="center", va="center", fontsize=8.0,
                 fontweight="bold", color="#1e293b", zorder=5)
-        ax.text(52.25, 44.5, "65.9% Chaff Pruned\nRetail Flow 100% Intact", ha="center", va="center", fontsize=5.2,
+        ax.text(52.25, 44.0, "65.9% Chaff Pruned\nRetail Flow 100% Intact", ha="center", va="center", fontsize=7.4,
                 color="#15803d", zorder=5)
 
     # -------------------------------------------------------------
@@ -261,35 +262,34 @@ def build_panel(ax, is_defense=False):
     ax.add_patch(patches.FancyBboxPatch(
         (2.0, 2.0), 96.0, 9.0,
         boxstyle="round,pad=0.2,rounding_size=0.6",
-        facecolor=res_bg, edgecolor=res_ec, lw=1.1, zorder=2
+        facecolor=res_bg, edgecolor=res_ec, lw=1.2, zorder=2
     ))
 
     if not is_defense:
-        ax.text(50.0, 7.2, "CONVENTIONAL GNN FAILURE: False Negative Alert Collapse (Recall < 12%)",
-                ha="center", va="center", fontsize=6.8, fontweight="bold", color=res_fg, zorder=3)
-        ax.text(50.0, 4.2, "High-degree merchant feature aggregation washes out anomaly representations. Laundering ring evades detection completely.",
-                ha="center", va="center", fontsize=5.8, color="#334155", zorder=3)
+        ax.text(50.0, 7.3, "CONVENTIONAL GNN FAILURE: False Negative Alert Collapse (Recall < 12%)",
+                ha="center", va="center", fontsize=9.5, fontweight="bold", color=res_fg, zorder=3)
+        ax.text(50.0, 4.1, "High-degree merchant feature aggregation washes out anomaly representations. Laundering ring evades detection.",
+                ha="center", va="center", fontsize=8.2, color="#334155", zorder=3)
     else:
-        ax.text(50.0, 7.2, "C-STGB PRECEDENCE INTERDICTION: 91.42% F1 Quarantine (+60.07 pp vs Baseline)",
-                ha="center", va="center", fontsize=6.8, fontweight="bold", color=res_fg, zorder=3)
-        ax.text(50.0, 4.2, "Context-aware edge gating suppresses 65.9% of spurious edges, cleanly exposing the smurfing loop with zero false positives on shoppers.",
-                ha="center", va="center", fontsize=5.8, color="#334155", zorder=3)
+        ax.text(50.0, 7.3, "C-STGB PRECEDENCE INTERDICTION: 91.42% F1 Quarantine (+60.07 pp vs Baseline)",
+                ha="center", va="center", fontsize=9.5, fontweight="bold", color=res_fg, zorder=3)
+        ax.text(50.0, 4.1, "Context-aware edge gating suppresses 65.9% of spurious edges, exposing the smurfing loop with zero false positives.",
+                ha="center", va="center", fontsize=8.2, color="#334155", zorder=3)
 
 def generate():
-    setup_plt(font_size=8.0, title_size=9.2, label_size=8.5)
-    # Spacious 15.2 x 6.4 inch canvas with balanced margins
-    fig, axes = plt.subplots(1, 2, figsize=(15.2, 6.4), dpi=300)
+    setup_plt(font_size=9.5, title_size=11.0, label_size=9.5)
+    # Standalone Large Landscape Panels (13.2 x 6.6 -> 2.00:1 matches A4 landscape box)
+    fig_a, ax_a = plt.subplots(figsize=(13.2, 6.6), dpi=300)
+    build_panel(ax_a, is_defense=False)
+    plt.subplots_adjust(left=0.015, right=0.985, top=0.98, bottom=0.02)
+    save_figure(fig_a, "fig2_1a_cam_attack", pad_inches=0.05)
+    plt.close(fig_a)
 
-    # Panel (a): Conventional Failure
-    build_panel(axes[0], is_defense=False)
-
-    # Panel (b): C-STGB Defense
-    build_panel(axes[1], is_defense=True)
-
-    plt.subplots_adjust(left=0.015, right=0.985, top=0.97, bottom=0.03, wspace=0.08)
-    save_figure(fig, "fig21_adversarial_camouflage_topology", pad_inches=0.06)
-    save_figure(fig, "fig2_1_adversarial_camouflage", pad_inches=0.06)
-    plt.close(fig)
+    fig_b, ax_b = plt.subplots(figsize=(13.2, 6.6), dpi=300)
+    build_panel(ax_b, is_defense=True)
+    plt.subplots_adjust(left=0.015, right=0.985, top=0.98, bottom=0.02)
+    save_figure(fig_b, "fig2_1b_cam_defense", pad_inches=0.05)
+    plt.close(fig_b)
 
 if __name__ == "__main__":
     generate()

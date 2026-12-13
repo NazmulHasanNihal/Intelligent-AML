@@ -1,20 +1,14 @@
 \chapter{Enterprise Software Engineering \& Production Deployment}
 \label{ch:software}
 
-\begin{takeawaybox}{Chapter 8: Enterprise Architecture \& Production Engineering}
-\begin{itemize}\setlength{\itemsep}{1pt}
-  \item \textbf{Asynchronous Serving:} FastAPI/Uvicorn ISO~20022 webhooks delivering $0.45\,\text{ms}$ Fast-Path P50 clearance.
-  \item \textbf{Cloud-Native Orchestration:} Multi-stage Docker containers with Kubernetes HPA (4--32 pods) and Prometheus drift telemetry.
-  \item \textbf{Verification \& Security:} 331 automated tests (219 Python \texttt{pytest} + 112 TypeScript Vitest + Playwright E2E) plus RBAC, TLS~1.3, and SQLCipher encryption.
-\end{itemize}
-\end{takeawaybox}
-
 \section{Production Serving Architecture \& Asynchronous Endpoints}
 Deploying C-STGB in Tier-1 banking integrates an asynchronous Python FastAPI/Uvicorn inference core with Next.js~16 compliance desks (Figure~\ref{fig:system-architecture}). Table~\ref{tab:fastapi_endpoints} formalizes the REST/WebSocket API endpoints, and Figure~\ref{fig:ch8_sequence_lifeline} traces the synchronous $0.45\,\text{ms}$ webhook lifeline ($+0.11\,\text{ms}$ Arrow invariant extraction, $+0.29\,\text{ms}$ DuckDB LRU fetch, $+0.41\,\text{ms}$ GNN pass, $+0.45\,\text{ms}$ CRC triage) followed by asynchronous $<30\,\text{s}$ SAR swarm archival.
 
 \FullPageFig{\textwidth}{figures/fig_system_architecture.pdf}{System Architecture of Intelligent-AML Production Serving}{Production architecture of Intelligent-AML connecting Redpanda/Kafka streams, DuckDB + PyArrow, C-STGB conformal scoring, the 4-agent swarm, and the WORM audit vault.}{fig:system-architecture}
+\FloatBarrier
 
 \LandscapeFig{\linewidth}{figures/fig8_2_uml_sequence_lifeline.pdf}{Real-Time Operational UML Sequence Lifeline}{End-to-end UML sequence lifeline from ISO~20022 webhook arrival to $0.45\,\text{ms}$ conformal clearance and asynchronous Merkle sealing.}{fig:ch8_sequence_lifeline}
+\FloatBarrier
 
 \begin{table}[htbp]
 \centering

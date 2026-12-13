@@ -1,14 +1,6 @@
 \chapter{Class-Conditional Conformal Risk Control \& Ethical AI Auditing}
 \label{ch:conformal}
 
-\begin{takeawaybox}{Chapter 5: Conformal Risk Control \& Statutory Compliance}
-\begin{itemize}\setlength{\itemsep}{1pt}
-  \item \textbf{Finite-Sample Risk Guarantees:} Class-Conditional CRC guarantees minority class coverage $\mathbb{P}(Y \in \Gamma(X) \mid \mbox{$Y=1$}) \ge 1 - \alpha$ without distributional assumptions.
-  \item \textbf{DKW \& ACI Drift Bounds:} Derives Dvoretzky-Kiefer-Wolfowitz TV-drift bounds and Adaptive Conformal Inference (ACI) martingale convergence under non-stationarity.
-  \item \textbf{3-Tier Triage \& Fairness:} Routes streams into Tier~1 (0.18\%), Tier~2 (0.49\%, -99.51\% queue cut), and Tier~3 (99.33\% STP) while maintaining $\Delta_{\text{DP}} \le 0.012$ and $\Delta_{\text{EO}} \le 0.008$.
-\end{itemize}
-\end{takeawaybox}
-
 \section{Class-Conditional Conformal Risk Control Foundations}
 Uncalibrated neural scores suffer extreme false-positive cascades or recall collapse under $\pi < 0.05\%$ skew. Using an independent chronological calibration holdout $\mathcal{D}_{\text{cal}}$ ($\mathcal{D}_{\text{train}} \to \mathcal{D}_{\text{val}} \to \mathcal{D}_{\text{cal}} \to \mathcal{D}_{\text{test}}$), we define inverse-probability non-conformity scores $s_i^{(y)} = 1 - \hat{p}_i(y)$ partitioned into benign $\mathcal{D}_{\text{cal}}^{(0)}$ and illicit $\mathcal{D}_{\text{cal}}^{(1)}$ subsets (Figure~\ref{fig:operational-workflow}). For error budget $\alpha \in (0, 1)$, class-conditional quantiles are calibrated as:
 \begin{equation}

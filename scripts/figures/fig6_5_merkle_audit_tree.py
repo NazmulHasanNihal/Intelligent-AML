@@ -24,9 +24,9 @@ from common import (
 )
 
 def generate():
-    setup_plt(font_size=8.5, title_size=10.0, label_size=8.5)
-    # Generous canvas for 3-tier hierarchical architecture
-    fig, ax = plt.subplots(figsize=(11.5, 6.2), dpi=300)
+    setup_plt(font_size=9.5, title_size=11.0, label_size=9.5)
+    # 2.00:1 landscape canvas matching A4 landscape figure box (9.69 x 4.85 in)
+    fig, ax = plt.subplots(figsize=(13.2, 6.6), dpi=300)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     ax.axis("off")
@@ -39,10 +39,10 @@ def generate():
         (1.5, 92.5), 97.0, 6.5,
         facecolor=COLOR_DARK, edgecolor="none"
     ))
-    ax.text(50.0, 96.5, "CRYPTOGRAPHIC AUDIT TRAIL: SHA-256 MERKLE TREE & WORM ARCHIVAL STORAGE",
-            ha="center", va="center", fontsize=9.8, fontweight="bold", color="#ffffff")
+    ax.text(50.0, 96.6, "CRYPTOGRAPHIC AUDIT TRAIL: SHA-256 MERKLE TREE & WORM ARCHIVAL STORAGE",
+            ha="center", va="center", fontsize=11.2, fontweight="bold", color="#ffffff")
     ax.text(50.0, 94.0, "Federal Reserve SR 11-7 & FRE Rule 902(11) Self-Authenticating Electronic Evidence Architecture",
-            ha="center", va="center", fontsize=7.2, color="#94a3b8")
+            ha="center", va="center", fontsize=8.4, color="#cbd5e1")
 
     # =========================================================================
     # TIER 1: EVIDENCE LEAVES (Ground-Truth Incident Data) y: 5.0 to 27.5
@@ -57,7 +57,7 @@ def generate():
         facecolor=COLOR_INGEST, edgecolor="none"
     ))
     ax.text(50.0, 6.6, "STEP 1: FORENSIC EVIDENCE ARTIFACTS (CRYPTOGRAPHIC LEAF NODES)",
-            ha="center", va="center", fontsize=7.2, fontweight="bold", color="#ffffff")
+            ha="center", va="center", fontsize=8.4, fontweight="bold", color="#ffffff")
 
     leaves = [
         {
@@ -106,16 +106,16 @@ def generate():
         ax.add_patch(patches.Rectangle((cx - card_w/2, card_y + card_h - 4.0), card_w, 4.0,
                                        facecolor=l["ec"], edgecolor="none"))
         ax.text(cx, card_y + card_h - 2.0, l["title"], ha="center", va="center",
-                fontsize=7.0, fontweight="bold", color="#ffffff")
+                fontsize=8.2, fontweight="bold", color="#ffffff")
         # Content
         ax.text(cx, card_y + card_h - 6.5, l["type"], ha="center", va="center",
-                fontsize=6.8, fontweight="bold", color=COLOR_DARK)
+                fontsize=7.9, fontweight="bold", color=COLOR_DARK)
         ax.text(cx, card_y + card_h - 9.8, l["entity"], ha="center", va="center",
-                fontsize=6.0, color=COLOR_MUTED)
+                fontsize=7.2, color="#475569")
         # Hash Badge
         ax.text(cx, card_y + 2.8, l["hash"], ha="center", va="center",
-                fontsize=6.2, fontweight="bold", color=COLOR_DARK,
-                bbox=dict(boxstyle="square,pad=0.2", fc="#ffffff", ec=l["ec"], lw=0.8))
+                fontsize=7.4, fontweight="bold", color=COLOR_DARK,
+                bbox=dict(boxstyle="square,pad=0.22", fc="#ffffff", ec=l["ec"], lw=0.9))
 
     # =========================================================================
     # GUTTER 1: ORTHOGONAL CONNECTORS LEAVES -> BRANCHES (y: 26.5 to 35.5)
@@ -127,8 +127,8 @@ def generate():
     ax.annotate("", xy=(25.5, 36.0), xytext=(25.5, 31.0),
                 arrowprops=dict(arrowstyle="->", lw=1.6, color=COLOR_DARK))
     ax.text(25.5, 31.0, "PAIRWISE HASH", ha="center", va="center",
-            fontsize=5.5, fontweight="bold", color=COLOR_DARK,
-            bbox=dict(boxstyle="square,pad=0.15", fc="#ffffff", ec=COLOR_BORDER, lw=0.6))
+            fontsize=6.8, fontweight="bold", color=COLOR_DARK,
+            bbox=dict(boxstyle="square,pad=0.18", fc="#ffffff", ec=COLOR_BORDER, lw=0.7))
 
     # Right Pair: Leaves 3 & 4 -> Branch 2 (cx: 74.5, y_in: 36.0)
     ax.plot([62.5, 62.5], [26.5, 31.0], color=COLOR_DARK, lw=1.5)
@@ -137,8 +137,8 @@ def generate():
     ax.annotate("", xy=(74.5, 36.0), xytext=(74.5, 31.0),
                 arrowprops=dict(arrowstyle="->", lw=1.6, color=COLOR_DARK))
     ax.text(74.5, 31.0, "PAIRWISE HASH", ha="center", va="center",
-            fontsize=5.5, fontweight="bold", color=COLOR_DARK,
-            bbox=dict(boxstyle="square,pad=0.15", fc="#ffffff", ec=COLOR_BORDER, lw=0.6))
+            fontsize=6.8, fontweight="bold", color=COLOR_DARK,
+            bbox=dict(boxstyle="square,pad=0.18", fc="#ffffff", ec=COLOR_BORDER, lw=0.7))
 
     # =========================================================================
     # TIER 2: MERKLE INTERMEDIATE BRANCHES (y: 36.0 to 55.5)
@@ -152,7 +152,7 @@ def generate():
         facecolor=COLOR_GNN, edgecolor="none"
     ))
     ax.text(50.0, 37.5, "STEP 2: INTERMEDIATE MERKLE BRANCH AGGREGATION (PAIRWISE VALIDATION)",
-            ha="center", va="center", fontsize=7.2, fontweight="bold", color="#ffffff")
+            ha="center", va="center", fontsize=8.4, fontweight="bold", color="#ffffff")
 
     branches = [
         {
@@ -183,14 +183,14 @@ def generate():
         ax.add_patch(patches.Rectangle((cx - branch_w/2, branch_y + branch_h - 3.8), branch_w, 3.8,
                                        facecolor=b["ec"], edgecolor="none"))
         ax.text(cx, branch_y + branch_h - 1.9, b["title"], ha="center", va="center",
-                fontsize=7.0, fontweight="bold", color="#ffffff")
+                fontsize=8.2, fontweight="bold", color="#ffffff")
         # Content
         ax.text(cx, branch_y + branch_h - 6.2, b["sub"], ha="center", va="center",
-                fontsize=6.5, color=COLOR_DARK)
+                fontsize=7.6, color=COLOR_DARK)
         # Hash Badge
         ax.text(cx, branch_y + 2.5, b["hash"], ha="center", va="center",
-                fontsize=6.4, fontweight="bold", color=COLOR_DARK,
-                bbox=dict(boxstyle="square,pad=0.2", fc="#ffffff", ec=b["ec"], lw=0.8))
+                fontsize=7.6, fontweight="bold", color=COLOR_DARK,
+                bbox=dict(boxstyle="square,pad=0.22", fc="#ffffff", ec=b["ec"], lw=0.9))
 
     # =========================================================================
     # GUTTER 2: ORTHOGONAL CONNECTORS BRANCHES -> MASTER ROOT (y: 54.0 to 65.0)
@@ -208,8 +208,8 @@ def generate():
                 arrowprops=dict(arrowstyle="->", lw=1.8, color=COLOR_DARK))
 
     ax.text(50.0, 59.5, "FINAL ROOT DIGEST PAIRING", ha="center", va="center",
-            fontsize=6.0, fontweight="bold", color=COLOR_DARK,
-            bbox=dict(boxstyle="square,pad=0.2", fc="#ffffff", ec=COLOR_BORDER, lw=0.8))
+            fontsize=7.2, fontweight="bold", color=COLOR_DARK,
+            bbox=dict(boxstyle="square,pad=0.22", fc="#ffffff", ec=COLOR_BORDER, lw=0.8))
 
     # =========================================================================
     # TIER 3: TAMPER-EVIDENT ROOT & WORM ARCHIVAL LEDGER y: 65.0 to 89.5
@@ -223,21 +223,21 @@ def generate():
         facecolor=COLOR_RISK, edgecolor="none"
     ))
     ax.text(50.0, 87.7, "STEP 3: MASTER MERKLE ROOT & WRITE-ONCE-READ-MANY (WORM) COLD STORAGE",
-            ha="center", va="center", fontsize=7.2, fontweight="bold", color="#ffffff")
+            ha="center", va="center", fontsize=8.4, fontweight="bold", color="#ffffff")
 
     # Master Root Card (Centered)
-    root_w = 68.0
+    root_w = 74.0
     root_h = 18.0
     root_y = 66.5
     ax.add_patch(patches.Rectangle((50.0 - root_w/2, root_y), root_w, root_h,
                                    facecolor="#ffffff", edgecolor=COLOR_RISK, lw=1.6))
     ax.text(50.0, root_y + root_h - 3.8, "SEALED REGULATORY MERKLE ROOT DIGEST",
-            ha="center", va="center", fontsize=8.0, fontweight="bold", color=COLOR_RISK)
+            ha="center", va="center", fontsize=9.2, fontweight="bold", color=COLOR_RISK)
     ax.text(50.0, root_y + root_h - 8.5, "Root Digest: 9c72f16eb2befae4bcf1e1b7cbb510a6a13ba5b4d7a8f0aaee5337609c7ad42b",
-            ha="center", va="center", fontsize=6.6, fontweight="bold", color=COLOR_DARK,
-            bbox=dict(boxstyle="square,pad=0.25", fc="#fee2e2", ec=COLOR_RISK, lw=0.8))
+            ha="center", va="center", fontsize=7.6, fontweight="bold", color=COLOR_DARK,
+            bbox=dict(boxstyle="square,pad=0.28", fc="#fee2e2", ec=COLOR_RISK, lw=0.9))
     ax.text(50.0, root_y + 3.2, "Hardware Security Module (HSM) Signed | S3 Object Lock Enforced (7-Year Statutory Hold)",
-            ha="center", va="center", fontsize=6.4, fontweight="bold", color="#15803d")
+            ha="center", va="center", fontsize=7.6, fontweight="bold", color="#15803d")
 
     # Bottom Takeaway Ribbon
     ax.add_patch(patches.Rectangle(
@@ -245,10 +245,10 @@ def generate():
         facecolor=COLOR_DARK, edgecolor="none"
     ))
     ax.text(50.0, 2.4, "LEGAL ADMISSIBILITY: Modifying even one transaction character breaks the Merkle tree, guaranteeing 100% court admissibility.",
-            ha="center", va="center", fontsize=6.8, fontweight="bold", color="#38bdf8")
+            ha="center", va="center", fontsize=7.8, fontweight="bold", color="#38bdf8")
 
-    save_figure(fig, "fig_6_5_merkle_audit_tree", pad_inches=0.12)
-    save_figure(fig, "fig22_merkle_audit_tree", pad_inches=0.12)
+    save_figure(fig, "fig_6_5_merkle_audit_tree", pad_inches=0.05)
+    save_figure(fig, "fig22_merkle_audit_tree", pad_inches=0.05)
     plt.close(fig)
 
 if __name__ == "__main__":

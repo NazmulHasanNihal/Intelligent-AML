@@ -196,7 +196,7 @@ export default function CoreBankingLedgerPage() {
             >
               {customerAccounts.slice(0, 25).map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.id} ({formatNativeMoney(a.availableBalance, a.currency, language)})
+                  {a.id} ({a.currency} · {formatNativeMoney(a.availableBalance, a.currency, language)})
                 </option>
               ))}
             </select>

@@ -16,8 +16,13 @@ describe('C-STGB Mathematical Scoring Engine', () => {
     const inv = compute12DInvariants(tx);
     expect(inv.isStructuring).toBe(true);
     expect(inv.phiFlow).toBeGreaterThan(0);
+    expect(inv.lambdaU).toBeGreaterThan(0.1);
     expect(inv.sFwd).toBe(0.842);
     expect(inv.vA).toBeGreaterThan(0);
+
+    const normalInv = compute12DInvariants({ amount: 1500, burst: false, crossBorder: false });
+    expect(normalInv.lambdaU).toBeGreaterThanOrEqual(0);
+    expect(normalInv.lambdaU).toBeLessThan(0.1);
   });
 
   it('prunes camouflage chaff edges with low edge trust gate', () => {

@@ -43,8 +43,9 @@ export function compute12DInvariants(tx, entityContext = {}) {
   const alphaHwk = 0.75;
   const betaHwk = 1.20;
   const deltaHours = tx.burst ? 0.08 : 4.5;
-  const lambdaRaw = mu + alphaHwk * Math.exp(-betaHwk * (deltaHours / 24.0));
-  const lambdaU = Math.log(Math.min(Math.max(lambdaRaw, 1e-5), 1e4));
+  const burstEvents = tx.burst ? Math.max(degOut, 6) : 1;
+  const lambdaRaw = mu + burstEvents * alphaHwk * Math.exp(-betaHwk * deltaHours);
+  const lambdaU = Math.log1p(Math.min(Math.max(lambdaRaw, 0), 1e4));
 
   // 4. Analytical Causal Taint Scores
   const sFwd = tx.crossBorder || tx.burst ? 0.842 : 0.021;

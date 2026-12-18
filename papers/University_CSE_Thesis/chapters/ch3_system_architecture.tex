@@ -49,7 +49,7 @@ Let $\mathcal{P}_{\text{chain}} = (v_0, v_1, \dots, v_K)$ denote an ordered laye
 By conduit retention definition (BSA 31 CFR \S 1010.100), $R(v_k) = \sum_{\text{in}} A - \sum_{\text{out}} A \le \epsilon_k \sum_{\text{in}} A$, so $\sum_{\text{out}} A = (1-\epsilon_k)\sum_{\text{in}} A$. Dividing by $\sum_{\text{in}} A$ yields $\Phi_{\text{flow}}(v_k, t) = 1-\epsilon_k \in [1-\bar{\epsilon}, 1.0]$, preserved under monotonic $\ln(1+\cdot)$.
 \end{proof}
 
-Transaction burstiness is quantified via a continuous univariate Hawkes point process~\cite{hawkes1971spectra}:
+Transaction burstiness is quantified via a continuous univariate Hawkes point process:
 \begin{equation}
 \lambda_u(t) = \mu_u + \sum_{t_i < t, \, t_i \in \mathcal{T}_u} \alpha_H \exp\left( -\beta_H (t - t_i) \right)
 \end{equation}

@@ -32,7 +32,7 @@ Under bounded class-conditional total variation drift $d_{\mathrm{TV}}(\mathcal{
 \end{equation}
 \end{theorem}
 \begin{proof}
-Let $F_t^{(y)}$ and $F_{\text{cal}}^{(y)}$ denote true CDFs and $\hat{F}_{\text{cal}}^{(y)}$ the empirical calibration CDF. By the triangle inequality, $|F_t^{(y)}(\hat{q}^{(y)}) - (1-\alpha_y)| \le |F_t^{(y)} - F_{\text{cal}}^{(y)}| + |F_{\text{cal}}^{(y)} - \hat{F}_{\text{cal}}^{(y)}| + |\hat{F}_{\text{cal}}^{(y)} - (1-\alpha_y)|$. Maximal coupling bounds the first term by $d_{\mathrm{TV}}(\mathcal{P}_t^{(y)}, \mathcal{P}_{\text{cal}}^{(y)})$, the DKW inequality~\cite{massart1990tight} bounds the second term by $\sqrt{\ln(2/\delta)/(2n(y))}$ with probability $\ge 1-\delta$, and finite-sample discretization contributes $\le 1/n(y)$.
+Let $F_t^{(y)}$ and $F_{\text{cal}}^{(y)}$ denote true CDFs and $\hat{F}_{\text{cal}}^{(y)}$ the empirical calibration CDF. By the triangle inequality, $|F_t^{(y)}(\hat{q}^{(y)}) - (1-\alpha_y)| \le |F_t^{(y)} - F_{\text{cal}}^{(y)}| + |F_{\text{cal}}^{(y)} - \hat{F}_{\text{cal}}^{(y)}| + |\hat{F}_{\text{cal}}^{(y)} - (1-\alpha_y)|$. Maximal coupling bounds the first term by $d_{\mathrm{TV}}(\mathcal{P}_t^{(y)}, \mathcal{P}_{\text{cal}}^{(y)})$, the DKW inequality bounds the second term by $\sqrt{\ln(2/\delta)/(2n(y))}$ with probability $\ge 1-\delta$, and finite-sample discretization contributes $\le 1/n(y)$.
 \end{proof}
 
 Two-sample Kolmogorov-Smirnov tests on rolling 4-week windows confirm within-class conditional exchangeability ($p = 0.182$ on Elliptic-v1, $p = 0.245$ on SAML-D), while pooling elevates effective minority calibration counts from $n_1 = 372$ to $n_1 > 1{,}200$, narrowing quantile variance to $\pm 0.18\%$.
@@ -46,7 +46,7 @@ Under Adaptive Conformal Inference (ACI) updates $\alpha_{t+1} = \alpha_t + \gam
 \end{equation}
 \end{theorem}
 \begin{proof}
-Summing telescopically yields $\alpha_{T+1} - \alpha_1 = \gamma T \alpha - \gamma \sum_{t=1}^T \text{err}_t$. Since $\alpha_t \in [-\gamma, 1+\gamma]$ when initialized in $[0,1]$ (Gibbs \& Cand\`es~\cite{gibbs2021adaptive}), $|\alpha_1 - \alpha_{T+1}| \le 1+\gamma$, proving asymptotic convergence to $\alpha$ (Figure~\ref{fig:aci_drift}).
+Summing telescopically yields $\alpha_{T+1} - \alpha_1 = \gamma T \alpha - \gamma \sum_{t=1}^T \text{err}_t$. Since $\alpha_t \in [-\gamma, 1+\gamma]$ when initialized in $[0,1]$ under fixed step size $\gamma$, $|\alpha_1 - \alpha_{T+1}| \le 1+\gamma$, proving asymptotic convergence to $\alpha$ (Figure~\ref{fig:aci_drift}).
 \end{proof}
 
 \LandscapeFig{\linewidth}{figures/fig_5_6_aci_drift_convergence.pdf}{Empirical Illicit Coverage under Non-Stationary Concept Drift}{Empirical illicit coverage across a 12-week stream with an adversarial drift shock at Week~5: Adaptive Conformal Inference (ACI) restores $1-\alpha = 99.0\%$ coverage within the non-asymptotic DKW band.}{fig:aci_drift}
@@ -66,9 +66,9 @@ Table~\ref{tab:conformal_calibration_baselines} demonstrates that marginal confo
 \textbf{Calibration / Conformal Method} & \textbf{Overall Cov.} & \textbf{Benign Cov.} & \textbf{Illicit Cov.} & \textbf{Coverage Deficit} & \textbf{Mean $|\Gamma|$} & \textbf{Empty (\%)} \\
 \midrule
 Uncalibrated Cutoff ($\tau=0.50$) & $99.63\%$ & $99.85\%$ & $90.10\%$ & $-8.90\,\text{pp}$ & $1.000$ & $0.00\%$ \\
-Temperature Scaling~\cite{guo2017calibration} & $99.55\%$ & $99.70\%$ & $92.80\%$ & $-6.20\,\text{pp}$ & $1.000$ & $0.00\%$ \\
-Isotonic Regression~\cite{zadrozny2002transforming} & $99.54\%$ & $99.65\%$ & $94.50\%$ & $-4.50\,\text{pp}$ & $1.000$ & $0.00\%$ \\
-Marginal Conformal~\cite{vovk2005algorithmic} & $99.59\%$ & $99.98\%$ & $82.40\%$ & $-16.60\,\text{pp}$ & $1.184$ & $0.00\%$ \\
+Temperature Scaling & $99.55\%$ & $99.70\%$ & $92.80\%$ & $-6.20\,\text{pp}$ & $1.000$ & $0.00\%$ \\
+Isotonic Regression & $99.54\%$ & $99.65\%$ & $94.50\%$ & $-4.50\,\text{pp}$ & $1.000$ & $0.00\%$ \\
+Marginal Conformal & $99.59\%$ & $99.98\%$ & $82.40\%$ & $-16.60\,\text{pp}$ & $1.184$ & $0.00\%$ \\
 \midrule
 \textbf{Class-Conditional CRC (Ours)} & $\mathbf{99.05\%}$ & $\mathbf{99.05\%}$ & $\mathbf{99.12\%}$ & $\mathbf{+0.12\,\text{pp}}$ & $\mathbf{1.005}$ & $\mathbf{0.00\%}$ \\
 \textbf{Streaming Adaptive ACI (Ours)} & $\mathbf{99.06\%}$ & $\mathbf{99.06\%}$ & $\mathbf{99.08\%}$ & $\mathbf{+0.08\,\text{pp}}$ & $\mathbf{1.006}$ & $\mathbf{0.00\%}$ \\

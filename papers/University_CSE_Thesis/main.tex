@@ -325,7 +325,8 @@
 % -----------------------------------------------------------------------------
 \clearpage
 \phantomsection
-\addcontentsline{toc}{chapter}{Bibliography}
+\renewcommand{\bibname}{References}
+\addcontentsline{toc}{chapter}{References}
 \begingroup
 \small
 \let\oldbibliography\thebibliography
@@ -334,6 +335,7 @@
   \setlength{\itemsep}{1.5pt}%
   \setlength{\parskip}{0pt}%
 }
+\nocite{*}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \endgroup

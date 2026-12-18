@@ -2,7 +2,7 @@
 \label{ch:xai}
 
 \section{GNNExplainer Attribution \& Four-Agent Forensic Swarm}
-Statutory AML enforcement (SR~11-7, EU AI Act, FinCEN BSA, BFIU) forbids opaque risk scores. For Tier-1/Tier-2 escalations, C-STGB learns sparse edge and feature masks $\mathbf{M} \in [0, 1]^{|\mathcal{E}_c|}, \mathbf{F} \in [0, 1]^d$ over ego-graph $\mathcal{G}_c(u)$ via mutual information maximization~\cite{ying2019gnnexplainer}:
+Statutory AML enforcement (SR~11-7, EU AI Act, FinCEN BSA, BFIU) forbids opaque risk scores. For Tier-1/Tier-2 escalations, C-STGB learns sparse edge and feature masks $\mathbf{M} \in [0, 1]^{|\mathcal{E}_c|}, \mathbf{F} \in [0, 1]^d$ over ego-graph $\mathcal{G}_c(u)$ via mutual information maximization:
 \begin{equation}
 \min_{\mathbf{M}, \mathbf{F}} \mathcal{L}_{\text{expl}}(\mathbf{M}, \mathbf{F}) = -\sum_{c=0}^1 \mathbb{I}(y_u = c) \log \hat{p}_u\left( \mathcal{G}_s(\mathbf{M}), \mathbf{X}_s(\mathbf{F}) \right) + \lambda_{\text{size}} \|\mathbf{M}\|_1 + \lambda_{\text{ent}} H(\mathbf{M})
 \end{equation}

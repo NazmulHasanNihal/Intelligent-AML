@@ -2,22 +2,22 @@
 \label{ch:literature}
 
 \section{Historical Evolution \& Spatial GNN Paradigms}
-Automated AML has progressed from deterministic rule engines (1970s--2000s) and tabular gradient boosters~\cite{chen2016xgboost, ke2017lightgbm, prokhorenkova2018catboost} (2010s) to Graph Neural Networks (2019--present). Table~\ref{tab:lit_matrix} summarizes 18 foundational methods across temporal modeling, camouflage filtering, imbalance handling, cold-start resilience, risk bounds, and explainability.
+Automated AML has progressed from deterministic rule engines (1970s--2000s) and tabular gradient boosters (2010s) to Graph Neural Networks (2019--present). Table~\ref{tab:lit_matrix} summarizes 18 foundational methods across temporal modeling, camouflage filtering, imbalance handling, cold-start resilience, risk bounds, and explainability.
 
 Foundational spatial GNNs operate on static graph snapshots $\mathcal{G}=(\mathcal{V}, \mathcal{E}, \mathbf{X})$:
 \begin{itemize}\setlength{\itemsep}{2pt}
-    \item \textbf{GCN}~\cite{kipf2017semi, weber2019anti} applies symmetric spectral smoothing $\mathbf{H}^{(l+1)} = \sigma(\mathbf{\tilde{D}}^{-\frac{1}{2}} \mathbf{\tilde{A}} \mathbf{\tilde{D}}^{-\frac{1}{2}} \mathbf{H}^{(l)} \mathbf{W}^{(l)})$, making it vulnerable to degree-weighted dilution at high-degree commercial hubs.
-    \item \textbf{GraphSAGE}~\cite{hamilton2017inductive} samples fixed-size neighborhoods $\mathcal{N}_k(u)$, which frequently drops sparse smurfing edges in skewed payment streams.
-    \item \textbf{GAT / GATv2}~\cite{velickovic2018graph, brody2022how} introduces anisotropic attention $\alpha_{uv}^{(\text{v2})} = \text{softmax}_v(\mathbf{a}^T \text{LeakyReLU}(\mathbf{W}[\mathbf{h}_u \,\|\, \mathbf{h}_v]))$, yet omits physical timestamps and continuous transfer amounts.
-    \item \textbf{GIN}~\cite{xu2019powerful} achieves 1-WL multiset injectivity via $\text{MLP}^{(l)}((1+\epsilon^{(l)})\mathbf{h}_u^{(l)} + \sum_v \mathbf{h}_v^{(l)})$, but lacks continuous edge-feature integration.
+    \item \textbf{GCN} applies symmetric spectral smoothing $\mathbf{H}^{(l+1)} = \sigma(\mathbf{\tilde{D}}^{-\frac{1}{2}} \mathbf{\tilde{A}} \mathbf{\tilde{D}}^{-\frac{1}{2}} \mathbf{H}^{(l)} \mathbf{W}^{(l)})$, making it vulnerable to degree-weighted dilution at high-degree commercial hubs.
+    \item \textbf{GraphSAGE} samples fixed-size neighborhoods $\mathcal{N}_k(u)$, which frequently drops sparse smurfing edges in skewed payment streams.
+    \item \textbf{GAT / GATv2} introduces anisotropic attention $\alpha_{uv}^{(\text{v2})} = \text{softmax}_v(\mathbf{a}^T \text{LeakyReLU}(\mathbf{W}[\mathbf{h}_u \,\|\, \mathbf{h}_v]))$, yet omits physical timestamps and continuous transfer amounts.
+    \item \textbf{GIN} achieves 1-WL multiset injectivity via $\text{MLP}^{(l)}((1+\epsilon^{(l)})\mathbf{h}_u^{(l)} + \sum_v \mathbf{h}_v^{(l)})$, but lacks continuous edge-feature integration.
 \end{itemize}
 
 \section{Dynamic GNNs, Imbalanced Oversampling \& Camouflage}
 \subsection{Discrete vs.\ Continuous-Time Graph Models}
-Pareja et al.~\cite{pareja2020evolvegcn} evolve GCN weights over discrete snapshots via $\mathbf{W}_t = \text{GRU}(\mathbf{H}_t, \mathbf{W}_{t-1})$, erasing within-window causal ordering. Continuous models such as \textbf{TGN}~\cite{rossi2020temporal} (evolving node memory $\mathbf{s}_u(t)$) and \textbf{TGAT}~\cite{xu2020inductive} (Bochner harmonic encodings $\Phi_{\text{time}}(\Delta t)$) avoid snapshots, yet apply static exponential decay $w(\Delta t) = \exp(-\lambda \Delta t)$ that vanishes across 30--90 day dormant laundering holds.
+Discrete snapshot architectures such as \textbf{EvolveGCN} evolve GCN weights over fixed intervals via $\mathbf{W}_t = \text{GRU}(\mathbf{H}_t, \mathbf{W}_{t-1})$, erasing within-window causal ordering. Continuous models such as \textbf{TGN} (evolving node memory $\mathbf{s}_u(t)$) and \textbf{TGAT} (Bochner harmonic encodings $\Phi_{\text{time}}(\Delta t)$) avoid snapshots, yet apply static exponential decay $w(\Delta t) = \exp(-\lambda \Delta t)$ that vanishes across 30--90 day dormant laundering holds.
 
 \subsection{Imbalanced Oversampling \& Adversarial Camouflage}
-Classical SMOTE~\cite{chawla2002smote} creates isolated synthetic vectors without graph edges. GraphSMOTE~\cite{zhao2021graphsmote} interpolates latent embeddings $\mathbf{h}_u$ with bilinear edge prediction $\hat{\mathbf{A}}_{uw}$, but suffers three flaws at banking scale: (1) \textit{typology blurring} across distinct crime schemes; (2) intractable $O(|\mathcal{V}_{\text{syn}}|\cdot|\mathcal{V}_{\text{train}}|\cdot d)$ link reconstruction; and (3) violation of physical mass conservation ($\sum \text{Inflow} \neq \sum \text{Outflow}$). Meanwhile, camouflage-filtering models such as CARE-GNN~\cite{dou2020enhancing} and Liu et al.~\cite{liu2021overcoming} score $64.50\%$ F1 on Elliptic-v1 (vs.\ ChronoWave-GNN~\cite{lin2026chronowave} $84.20\%$ and C-STGB $91.42\%$). Figures~\ref{fig:ch2_cam_a} and~\ref{fig:ch2_cam_b} contrast camouflage failure against C-STGB edge-trust pruning.
+Classical SMOTE creates isolated synthetic vectors without graph edges. GraphSMOTE interpolates latent embeddings $\mathbf{h}_u$ with bilinear edge prediction $\hat{\mathbf{A}}_{uw}$, but suffers three flaws at banking scale: (1) \textit{typology blurring} across distinct crime schemes; (2) intractable $O(|\mathcal{V}_{\text{syn}}|\cdot|\mathcal{V}_{\text{train}}|\cdot d)$ link reconstruction; and (3) violation of physical mass conservation ($\sum \text{Inflow} \neq \sum \text{Outflow}$). Meanwhile, camouflage-filtering models such as CARE-GNN and gated multi-view filters score $64.50\%$ F1 on Elliptic-v1 (vs.\ ChronoWave-GNN $84.20\%$ and C-STGB $91.42\%$). Figures~\ref{fig:ch2_cam_a} and~\ref{fig:ch2_cam_b} contrast camouflage failure against C-STGB edge-trust pruning.
 
 \LandscapeFig{\linewidth}{figures/fig2_1a_cam_attack.pdf}{Adversarial Camouflage Attack: Conventional GNN Failure}{Conventional GNN failure under adversarial camouflage: illicit smurfing mules inject spurious low-value transactions into high-degree retail and e-commerce hubs, diluting node representations via Dirichlet over-smoothing ($\text{Recall} < 12\%$).}{fig:ch2_cam_a}
 
@@ -25,14 +25,14 @@ Classical SMOTE~\cite{chawla2002smote} creates isolated synthetic vectors withou
 
 \section{Theoretical Bounds: Conformal, 1-WL, Dirichlet \& Hawkes}
 \subsection{Class-Conditional Conformal Risk Control}
-Split Conformal Prediction~\cite{vovk2005algorithmic, angelopoulos2021gentle} guarantees marginal coverage $\mathbb{P}(Y \in \Gamma(X)) \ge 1 - \alpha$, but under $\pi < 0.05\%$ skew marginal quantiles satisfy coverage solely on benign entities while producing empty illicit sets. Class-Conditional CRC computes per-class quantiles $\hat{q}^{(0)}, \hat{q}^{(1)}$ ensuring $\mathbb{P}(Y \in \Gamma(X) \mid Y = y) \ge 1 - \alpha$ for both classes.
+Split Conformal Prediction guarantees marginal coverage $\mathbb{P}(Y \in \Gamma(X)) \ge 1 - \alpha$, but under $\pi < 0.05\%$ skew marginal quantiles satisfy coverage solely on benign entities while producing empty illicit sets. Class-Conditional CRC computes per-class quantiles $\hat{q}^{(0)}, \hat{q}^{(1)}$ ensuring $\mathbb{P}(Y \in \Gamma(X) \mid Y = y) \ge 1 - \alpha$ for both classes.
 
 \subsection{1-WL Expressiveness, Dirichlet Energy \& Hawkes Intensity}
-The 1-WL test~\cite{morris2019weisfeiler, xu2019powerful} iteratively hashes node multisets $c_u^{(t+1)} = \text{HASH}(c_u^{(t)}, \{\{c_v^{(t)} : v \in \mathcal{N}(u)\}\})$. Degree-equivalent retail merchants and pass-through mules collapse to identical representations under standard spatial aggregators unless disambiguated by continuous physical invariants $\mathbf{z}_{\text{inv}}$ (Figures~\ref{fig:ch2_1wl_a} and~\ref{fig:ch2_1wl_b}). Furthermore, deep GNN over-smoothing collapses graph Dirichlet energy:
+The 1-WL test iteratively hashes node multisets $c_u^{(t+1)} = \text{HASH}(c_u^{(t)}, \{\{c_v^{(t)} : v \in \mathcal{N}(u)\}\})$. Degree-equivalent retail merchants and pass-through mules collapse to identical representations under standard spatial aggregators unless disambiguated by continuous physical invariants $\mathbf{z}_{\text{inv}}$ (Figures~\ref{fig:ch2_1wl_a} and~\ref{fig:ch2_1wl_b}). Furthermore, deep GNN over-smoothing collapses graph Dirichlet energy:
 \begin{equation}
 \mathcal{E}(\mathbf{H}) = \frac{1}{2} \text{Tr}\left( \mathbf{H}^T \mathbf{\Delta}_{\text{norm}} \mathbf{H} \right) = \frac{1}{2} \sum_{(u, v) \in \mathcal{E}} \left\| \frac{\mathbf{h}_u}{\sqrt{\deg(u)}} - \frac{\mathbf{h}_v}{\sqrt{\deg(v)}} \right\|_2^2
 \end{equation}
-toward zero as depth increases; C-STGB preserves $\mathcal{E}(\mathbf{H}) \ge c > 0$ via edge gating. Finally, transaction bursts are modeled via self-exciting Hawkes intensity~\cite{hawkes1971spectra}, $\lambda(t) = \mu_0 + \sum_{t_i < t} \alpha_H \exp(-\beta_H(t - t_i))$, while cross-bank privacy silos motivate invariant-based Split-GNN interfaces. Figure~\ref{fig:ch2_lit_evolution} plots C-STGB's empirical frontier on Elliptic-v1.
+toward zero as depth increases; C-STGB preserves $\mathcal{E}(\mathbf{H}) \ge c > 0$ via edge gating. Finally, transaction bursts are modeled via self-exciting Hawkes intensity, $\lambda(t) = \mu_0 + \sum_{t_i < t} \alpha_H \exp(-\beta_H(t - t_i))$, while cross-bank privacy silos motivate invariant-based Split-GNN interfaces. Figure~\ref{fig:ch2_lit_evolution} plots C-STGB's empirical frontier on Elliptic-v1.
 
 \LandscapeFig{\linewidth}{figures/fig2_2a_1wl_failure.pdf}{1-WL Graph Isomorphism Bottleneck on Equal-Degree Accounts}{1-WL isomorphism bottleneck: standard GNNs assign identical degree multisets ($\deg_{\text{in}}=4$) to a benign retail merchant (Account~A) and a structuring mule (Account~B), producing indistinguishable embeddings $\mathbf{h}_A = \mathbf{h}_B$.}{fig:ch2_1wl_a}
 
@@ -54,33 +54,33 @@ toward zero as depth increases; C-STGB preserves $\mathcal{E}(\mathbf{H}) \ge c 
 \textbf{Methodological Family} & \textbf{Model / Paradigm} & \textbf{Temporal Paradigm} & \textbf{Camouflage Filter} & \textbf{Class Imbalance} & \textbf{Cold-Start Handling} & \textbf{Formal Risk Bounds} & \textbf{Regulatory XAI / SAR} \\
 \midrule
 \multirow{3}{*}{\textbf{(i) Tabular Ensembles}} 
-& XGBoost~\cite{chen2016xgboost} & Static Tabular & \ding{55} & Cost-Sensitive Weight & Tabular Fallback & \ding{55} & SHAP \\
-& CatBoost~\cite{prokhorenkova2018catboost} & Static Tabular & \ding{55} & Ordered Target Enc. & Tabular Fallback & \ding{55} & TreeSHAP \\
-& LightGBM~\cite{ke2017lightgbm} & Static Tabular & \ding{55} & GOSS / EFB & Tabular Fallback & \ding{55} & TreeSHAP \\
+& XGBoost & Static Tabular & \ding{55} & Cost-Sensitive Weight & Tabular Fallback & \ding{55} & SHAP \\
+& CatBoost & Static Tabular & \ding{55} & Ordered Target Enc. & Tabular Fallback & \ding{55} & TreeSHAP \\
+& LightGBM & Static Tabular & \ding{55} & GOSS / EFB & Tabular Fallback & \ding{55} & TreeSHAP \\
 \midrule
 \multirow{5}{*}{\textbf{(ii) Spatial GNNs}} 
-& GCN~\cite{kipf2017semi} & Static Graph & \ding{55} & \ding{55} & \ding{55} & \ding{55} & \ding{55} \\
-& GraphSAGE~\cite{hamilton2017inductive} & Static Graph & Uniform Neighbor Sample & \ding{55} & Node Feature Fallback & \ding{55} & \ding{55} \\
-& GAT / GATv2~\cite{velickovic2018graph, brody2022how} & Static Graph & Dynamic Attention & \ding{55} & \ding{55} & \ding{55} & Attention Saliency \\
-& GIN~\cite{xu2019powerful} & Static Graph & \ding{55} & \ding{55} & \ding{55} & \ding{55} & \ding{55} \\
-& HGT~\cite{hu2020heterogeneous} & Heterogeneous Meta-Path & Type-Specific Attention & \ding{55} & Schema Projection & \ding{55} & Type Attention \\
+& GCN & Static Graph & \ding{55} & \ding{55} & \ding{55} & \ding{55} & \ding{55} \\
+& GraphSAGE & Static Graph & Uniform Neighbor Sample & \ding{55} & Node Feature Fallback & \ding{55} & \ding{55} \\
+& GAT / GATv2 & Static Graph & Dynamic Attention & \ding{55} & \ding{55} & \ding{55} & Attention Saliency \\
+& GIN & Static Graph & \ding{55} & \ding{55} & \ding{55} & \ding{55} & \ding{55} \\
+& HGT & Heterogeneous Meta-Path & Type-Specific Attention & \ding{55} & Schema Projection & \ding{55} & Type Attention \\
 \midrule
 \multirow{4}{*}{\textbf{(iii) Dynamic \& Temporal}} 
-& EvolveGCN~\cite{pareja2020evolvegcn} & Discrete Snapshots & \ding{55} & \ding{55} & Recurrent Memory & \ding{55} & \ding{55} \\
-& TGN~\cite{rossi2020temporal} & Continuous Memory & Uniform Sampling & \ding{55} & Zero-Memory Init & \ding{55} & \ding{55} \\
-& TGAT~\cite{xu2020inductive} & Harmonic Positional & Self-Attention & \ding{55} & Temporal Encoding & \ding{55} & Attention Saliency \\
-& ChronoWave-GNN~\cite{lin2026chronowave} & Wavelet Continuous & Frequency Bandpass & \ding{55} & Wavelet Fallback & \ding{55} & Wavelet Energy \\
+& EvolveGCN & Discrete Snapshots & \ding{55} & \ding{55} & Recurrent Memory & \ding{55} & \ding{55} \\
+& TGN & Continuous Memory & Uniform Sampling & \ding{55} & Zero-Memory Init & \ding{55} & \ding{55} \\
+& TGAT & Harmonic Positional & Self-Attention & \ding{55} & Temporal Encoding & \ding{55} & Attention Saliency \\
+& ChronoWave-GNN & Wavelet Continuous & Frequency Bandpass & \ding{55} & Wavelet Fallback & \ding{55} & Wavelet Energy \\
 \midrule
 \multirow{4}{*}{\textbf{(iv) Camouflage GNNs}} 
-& CARE-GNN~\cite{dou2020enhancing} & Multi-Relational & RL Neighbor Selector & \ding{55} & \ding{55} & \ding{55} & Relation Saliency \\
-& Liu et al.~\cite{liu2021overcoming} & Multi-View Graph & Gated Edge Filtering & \ding{55} & \ding{55} & \ding{55} & Gate Weights \\
-& Johannessen \& Jullum~\cite{johannessen2023predicting} & Heterogeneous Snapshot & Edge-Type Attention & Cost-Sensitive Loss & \ding{55} & \ding{55} & \ding{55} \\
-& Skip-GCN~\cite{weber2019anti} & Static Graph & Skip Residuals & \ding{55} & Highway Fallback & \ding{55} & \ding{55} \\
+& CARE-GNN & Multi-Relational & RL Neighbor Selector & \ding{55} & \ding{55} & \ding{55} & Relation Saliency \\
+& Gated Multi-View Filter & Multi-View Graph & Gated Edge Filtering & \ding{55} & \ding{55} & \ding{55} & Gate Weights \\
+& Heterogeneous Attn. GNN & Heterogeneous Snapshot & Edge-Type Attention & Cost-Sensitive Loss & \ding{55} & \ding{55} & \ding{55} \\
+& Skip-GCN & Static Graph & Skip Residuals & \ding{55} & Highway Fallback & \ding{55} & \ding{55} \\
 \midrule
 \multirow{3}{*}{\textbf{(v) Imbalance \& Conformal}} 
-& GraphSMOTE~\cite{zhao2021graphsmote} & Static Graph & \ding{55} & Latent SMOTE & \ding{55} & \ding{55} & \ding{55} \\
-& Split Conformal CRC~\cite{angelopoulos2021gentle} & Point Estimator & \ding{55} & Marginal Quantile & \ding{55} & Marginal ($1-\alpha$) & Conformal Sets \\
-& GNNExplainer~\cite{ying2019gnnexplainer} & Post-Hoc Mask & \ding{55} & \ding{55} & \ding{55} & \ding{55} & Topological Mask \\
+& GraphSMOTE & Static Graph & \ding{55} & Latent SMOTE & \ding{55} & \ding{55} & \ding{55} \\
+& Split Conformal CRC & Point Estimator & \ding{55} & Marginal Quantile & \ding{55} & Marginal ($1-\alpha$) & Conformal Sets \\
+& GNNExplainer & Post-Hoc Mask & \ding{55} & \ding{55} & \ding{55} & \ding{55} & Topological Mask \\
 \midrule
 \rowcolor{blue!6}\textbf{(vi) Proposed Framework} & \textbf{C-STGB (Ours)} & \textbf{Tri-Band + Hawkes} & \textbf{Context-Aware Gate ($\hat{g}_{ij}$)} & \textbf{Typology GraphSMOTE} & \textbf{Evidence Gate ($\alpha_u$)} & \textbf{Class-Cond. CRC + DKW} & \textbf{AST-Enforced Swarm} \\
 \bottomrule

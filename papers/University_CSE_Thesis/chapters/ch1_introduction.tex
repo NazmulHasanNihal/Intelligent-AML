@@ -2,7 +2,7 @@
 \label{ch:introduction}
 
 \section{Global Economic Impact \& The Regulatory Imperative}
-Money laundering accounts for an estimated \textbf{$2.0\%$--$5.0\%$ of global GDP} (\textbf{$\$800\,\text{billion}$ to $\$2.0\,\text{trillion}$ USD} annually)~\cite{weber2019anti}, originating from narcotics trafficking, cyber-extortion, corruption, and tax evasion. To combat these flows, supranational and national authorities enforce strict statutory mandates:
+Money laundering accounts for an estimated \textbf{$2.0\%$--$5.0\%$ of global GDP} (\textbf{$\$800\,\text{billion}$ to $\$2.0\,\text{trillion}$ USD} annually), originating from narcotics trafficking, cyber-extortion, corruption, and tax evasion. To combat these flows, supranational and national authorities enforce strict statutory mandates:
 \begin{enumerate}\setlength{\itemsep}{2pt}
     \item \textbf{FATF 40 Recommendations:} Mandates continuous transaction monitoring (Rec.~10), originator/beneficiary Travel Rule traceability (Rec.~16), and Suspicious Transaction Reporting (Rec.~20).
     \item \textbf{EU 6AMLD \& US FinCEN BSA / SR 11-7:} 6AMLD standardizes 22 predicate offences with corporate dual liability; the Bank Secrecy Act (AMLA 2020) and Federal Reserve SR~11-7 / SR~21-8 enforce conceptual soundness, ongoing outcome verification, and deterministic explainability.
@@ -15,14 +15,14 @@ Despite >\$20B in annual Tier-1 compliance expenditure, legacy SQL rule engines 
 
 \section{Limitations of Existing Paradigms \& Five GNN Failure Modes}
 \label{sec:failure_modes}
-Early AML systems deployed tabular tree ensembles (XGBoost~\cite{chen2016xgboost}, LightGBM~\cite{ke2017lightgbm}, CatBoost~\cite{prokhorenkova2018catboost}), which assume i.i.d.\ observations and remain blind to circular washing rings and multi-hop layering paths. Standard Graph Neural Networks (GNNs)~\cite{kipf2017semi, hamilton2017inductive, velickovic2018graph, brody2022how, hu2020heterogeneous, xu2019powerful} aggregate neighborhood embeddings via:
+Early AML systems deployed tabular tree ensembles (XGBoost, LightGBM, CatBoost), which assume i.i.d.\ observations and remain blind to circular washing rings and multi-hop layering paths. Standard Graph Neural Networks (GNNs) aggregate neighborhood embeddings via:
 \begin{equation}
 \mathbf{h}_u^{(l)} = \text{UPDATE}^{(l)}\left( \mathbf{h}_u^{(l-1)}, \text{AGGREGATE}^{(l)}\left( \left\{ \mathbf{h}_v^{(l-1)} : v \in \mathcal{N}(u) \right\} \right) \right)
 \end{equation}
 Yet deploying standard GNNs into live banking switches exposes five foundational failure modes (separated into Figures~\ref{fig:ch1_failure_modes_a} and~\ref{fig:ch1_failure_modes_b} for visual clarity):
 \begin{enumerate}\setlength{\itemsep}{2pt}
     \item \textbf{Long-Dwell Hibernation Evasion (30--90+ Days):} Monotonic exponential kernels ($\exp(-\lambda \Delta t)$) decay to zero over multi-month holding periods.
-    \item \textbf{Adversarial Topological Camouflage:} Routing illicit funds through high-degree merchant/exchange hubs causes Dirichlet over-smoothing~\cite{dou2020enhancing}.
+    \item \textbf{Adversarial Topological Camouflage:} Routing illicit funds through high-degree merchant/exchange hubs causes Dirichlet over-smoothing.
     \item \textbf{Bayes Risk Imbalance Barrier ($\pi < 0.05\%$):} Cross-entropy optimization under extreme skew triggers an $88\%$ \textit{Recall Collapse} at default cutoff $\tau = 0.50$.
     \item \textbf{$k$-Hop Latency \& VRAM Explosion:} Hubs with $\deg > 10{,}000$ trigger exponential neighbor expansion exceeding GPU memory and the $10\,\text{ms}$ Tier-1 banking SLA.
     \item \textbf{Uncalibrated Uncertainty \& Queue Saturation:} Marginal conformal prediction ignores minority skew and floods manual review queues with up to $18\%$ of payment volume.
